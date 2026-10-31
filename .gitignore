@@ -1,0 +1,39 @@
+# Dependencies
+/frontend/node_modules/
+
+# Build output
+/frontend/dist/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment
+.env
+.env.production
+backend/.env
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Logs & cache
+logs/
+backend/cache/
+backend/logs/
+*.log
+
+# Images
+*.png
+
+# Claude
+.claude/
+CLAUDE.md
+
+# 计费/定价敏感文件
+计费会员技术方案.html
+兑换码系统技术方案.html

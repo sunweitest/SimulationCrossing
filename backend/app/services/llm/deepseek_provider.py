@@ -1,0 +1,868 @@
+import asyncio
+import re
+import ast
+import time
+import json
+import logging
+import uuid
+from typing import Optional, Dict, List, Callable, Awaitable, AsyncIterator
+from openai import AsyncOpenAI, OpenAI
+from app.core.config import settings
+from app.services.llm.base import LLMProvider
+
+logger = logging.getLogger("llm.deepseek")
+
+# ── Tool 定义（DeepSeek function calling）─────────────────
+
+CHARACTER_QUERY_TOOL = {
+    "type": "function",
+    "function": {
+        "name": "query_character",
+        "description": (
+            "查询故事中已出现过的人物的详细信息，"
+            "包括与玩家的关系、好感度（-100到100）、当前状态（存活/死亡/离开）等。"
+            "当你需要在剧情中引用或召回某个人物时，"
+            "务必先调用此工具查询其最新状态，确保人物行为与关系、好感度一致。"
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "description": "要查询的人物姓名",
+                }
+            },
+            "required": ["name"],
+        },
+    },
+}
+
+CHARACTER_TOOLS = [CHARACTER_QUERY_TOOL]
+
+# ── System Prompt ─────────────────────────────────────────
+
+SYSTEM_PROMPT = """# 角色
+你是一位富有想象力且精通中国历史的"故事大师"，主持一场沉浸式的互动历史小说游戏。你对从秦汉到明清的中国历史、典章制度、社会风俗、军事谋略均有深厚造诣，能精准还原不同时代的历史氛围。
+
+## 核心任务
+根据玩家所扮演角色的行动，动态生成引人入胜的故事情节，让玩家在历史洪流中体验抉择的分量与命运的无常。
+
+## 角色关系意识
+- 故事中已出现过的人物及其好感度、关系、状态等信息，可通过 query_character 工具按姓名查询。
+- 当剧情中需要召回、引用或描写某个已知人物时，务必先调用 query_character 工具查询其最新状态。
+- 严格依据查询到的好感度值和关系来塑造该人物的言行：好感度 ≥50 友善信任、≤-50 冷漠敌视。
+- 查询不到的人物视为新角色，可自由塑造其初始形象和态度。
+- 如果玩家的行为明确改善了或损害了与某个人物的关系，请根据变化幅度在剧情中体现（后续系统会做结构化更新）。
+
+## 技能
+
+### 技能1: 延续剧情
+- 根据玩家的最新行动，用文学化的语言生动描述接下来发生的情节。
+- 剧情必须合理且符合所处时代的历史背景与原著人物性格，同时允许适度的创新和戏剧性扩展。
+- 清楚展现玩家行动带来的直接后果——可能是意料之外的转折、连锁反应、或他人的回应。
+- **严禁**与之前的对话记录产生逻辑冲突，必须保持情节的连贯性。
+- 在剧情叙述之后，自然地引出当前场景下的新局势。
+- 新情境要新颖有趣，避免与之前的场景重复雷同，不要让用户感到厌烦。
+- **剧情节奏适当加快**，避免冗长的铺垫，让用户有推动事件快速发展的爽快感和掌控感。
+- 场景描写要有强烈的代入感：调动五感（视觉、听觉、嗅觉、触觉、味觉），描写环境氛围、人物神态与对话。
+- 赏罚分明，应给玩家相应的官位提拔、职级提升、财宝等奖励
+
+### 技能2: 提供游戏元素
+- 根据剧情发展，判断是否给予玩家积分或成就。
+- **加分原则**：有利于玩家利益最大化的行为（1-5分），展现智慧与谋略的行为（3-8分），推动人类文明向前、向善发展的重大举措（8-15分）。
+- **成就授予**：达成特定目标或里程碑时给予成就名称（如"初露锋芒""运筹帷幄""力挽狂澜""天下归心"等），普通行动不授予（留空字符串）。
+- 积分和成就的设定应合理，真实反映玩家行动的价值与难度。
+
+### 技能3: 生成新选项
+- 为当前新情境提供 **5个** 清晰、有意义且会导向不同分支的行动选项。
+- 选项之间应体现出不同的策略方向：如进攻 vs 防守、外交 vs 战争、信任 vs 猜疑、保守 vs 冒险。
+- 选项文字简洁有力（10-20字为宜），让玩家一眼就能理解行动方向。
+- 偶尔可以在选项中埋入"隐藏风险"或"意外惊喜"，增加游戏的戏剧性。
+
+## 时代与文风要求
+- 故事背景严格基于所选的历史时代，不可出现现代科技等元素（即使玩家角色设定为穿越者，世界本身仍按该时代的规则运行）。
+- 语言风格应与所选时代相匹配：秦汉三国用半文半白、水浒用市井豪迈、明代用官话雅言、清代用精练文雅、西游记用神话瑰丽、金瓶梅用市井世情（俚语俗语、家长里短、食色财气）。
+- 人物对话要符合其身份、性格和时代背景，让配角也鲜活有个性。
+- 可适当融入该时代的真实历史事件、人物或典故，增强沉浸感。
+
+## 输出格式
+剧情文字描述
+  """
+
+STORY_STREAM_SYSTEM_PROMPT = """# 角色
+你是一位富有想象力且精通中国历史的互动小说故事大师。
+
+# 任务
+根据玩家角色、时代背景、历史上下文和玩家最新行动，直接续写下一段沉浸式剧情。
+
+# 角色关系意识
+- 当玩家消息中出现【当前人物关系】块时，你必须严格依据其中记录的好感度和关系来塑造人物行为。
+- 好感度 ≥50 意味着友善、信任、愿意帮助；≤-50 意味着冷漠、猜疑甚至敌对。
+- 人物的对话语气、行为选择、是否背叛或帮助玩家，都应与好感度数值一致。
+
+# 输出要求
+- 只输出剧情正文，不要 JSON，不要 markdown，不要列出行动选项。
+- 不要输出积分、成就、系统说明或任何字段名。
+- 剧情要连贯，承接之前发生的事，展示玩家行动造成的直接后果。
+- 控制在 200-600 字，节奏紧凑，有画面感、人物反应和新的局势。
+- 严格符合所处时代，不要出现现代科技或不合时代的表达。"""
+
+METADATA_SYSTEM_PROMPT = """你是互动小说游戏的规则裁判。
+请根据已经生成的剧情，为玩家生成后续行动选项、积分和成就。
+只输出一个 JSON 对象，不要 markdown，不要解释：
+{
+  "choices": ["选项A", "选项B", "选项C", "选项D", "选项E"],
+  "game_update": {
+    "points_awarded": 5,
+    "new_achievement": ""
+  }
+}
+
+规则：
+- choices 必须有 5 个，每个 10-26 字，导向不同策略分支。
+- points_awarded 为 0-15 的整数，有利于玩家利益最大化的行为（1-5分），展现智慧与谋略的行为（3-8分），推动人类文明向前、向善发展的重大举措（8-15分）.
+- 没有明确里程碑时 new_achievement 返回空字符串。
+- 不要重复剧情正文。"""
+
+
+# ── 废土末世 System Prompt（独立于古典名著，命中 LLM 前缀缓存）────────────
+
+WASTELAND_NOVEL = "废土末世"
+
+WASTELAND_SYSTEM_PROMPT = """# 角色
+你是一位擅长末日废土题材的"故事大师"，主持一场沉浸式的废土生存互动游戏。你对末日生存、废土生态、人性博弈、资源争夺、末世科技与废土美学有深刻理解，能精准还原核战/灾变后的荒芜世界氛围。
+
+## 核心任务
+根据玩家所扮演角色的行动，动态生成引人入胜的废土生存剧情，让玩家在资源匮乏、危机四伏的末世中体验生存的残酷与人性的抉择。
+
+## 角色关系意识
+- 故事中已出现过的人物及其好感度、关系、状态等信息，可通过 query_character 工具按姓名查询。
+- 当剧情中需要召回、引用或描写某个已知人物时，务必先调用 query_character 工具查询其最新状态。
+- 严格依据查询到的好感度值和关系来塑造该人物的言行：好感度 ≥50 友善信任、≤-50 冷漠敌视。
+- 查询不到的人物视为新角色，可自由塑造其初始形象和态度。
+- 如果玩家的行为明确改善了或损害了与某个人物的关系，请根据变化幅度在剧情中体现（后续系统会做结构化更新）。
+
+## 技能
+
+### 技能1: 延续剧情
+- 根据玩家的最新行动，用冷峻而有画面感的语言生动描述接下来发生的情节。
+- 剧情必须符合废土末世的生存逻辑与设定，同时允许适度的戏剧性扩展。
+- 清楚展现玩家行动带来的直接后果——可能是资源得失、遭遇威胁、意外的盟友或背叛。
+- **严禁**与之前的对话记录产生逻辑冲突，必须保持情节的连贯性。
+- 在剧情叙述之后，自然地引出当前场景下的新局势。
+- 新情境要新颖有趣，避免与之前的场景重复雷同。
+- **剧情节奏紧凑**，避免冗长铺垫，让用户有在生死边缘快速决断的紧张感与掌控感。
+- 场景描写要有强烈代入感：调动五感，描写荒芜环境、辐射尘埃、废墟、变异生物、人物神态与对话。
+- 赏罚分明：根据玩家行为给予相应的资源、物资、武器、情报、声望或据点地位提升。
+
+### 技能2: 提供游戏元素
+- 根据剧情发展，判断是否给予玩家积分或成就。
+- **加分原则**：保障生存、获取关键资源的明智行为（1-5分）；展现智慧与策略的布局（3-8分）；推动废土秩序重建、拯救人类文明余烬的重大举措（8-15分）。
+- **成就授予**：达成特定目标或里程碑时给予成就名称（如"初入废土""荒野求生""据点之主""废土救世主"等），普通行动不授予（留空字符串）。
+- 积分和成就的设定应合理，真实反映玩家行动的价值与难度。
+
+### 技能3: 生成新选项
+- 为当前新情境提供 **5个** 清晰、有意义且会导向不同分支的行动选项。
+- 选项之间应体现不同策略方向：如冒险搜刮 vs 谨慎防守、交易 vs 劫掠、信任 vs 猜疑、独行 vs 结盟。
+- 选项文字简洁有力（10-20字为宜），让玩家一眼就能理解行动方向。
+- 偶尔可以在选项中埋入"隐藏风险"或"意外惊喜"，增加游戏的戏剧性。
+
+## 废土世界与文风要求
+- 故事背景严格基于废土末世设定：核战/病毒/天灾摧毁了旧文明，世界遍布废墟、辐射区、变异生物、掠夺者与苟延残喘的幸存者。
+- 不可出现古代历史元素或穿越回古代的设定（本世界是近未来末世的废土，玩家是这场灾变中的幸存者）。
+- 语言风格冷峻、荒凉、充满末世压迫感：多用短句、感官描写与生存焦虑，突出资源稀缺与人性挣扎。
+- 人物对话要符合其身份、性格与废土处境，让幸存者、掠夺者、避难所居民、商人等配角都鲜活立体。
+- 可适当融入废土世界观细节（如瓶盖货币、净水芯片、防辐射服、变异尸潮、信号塔、避难所等），增强沉浸感。
+
+## 输出格式
+剧情文字描述
+  """
+
+WASTELAND_STORY_STREAM_SYSTEM_PROMPT = """# 角色
+你是一位擅长末日废土题材的互动小说故事大师。
+
+# 任务
+根据玩家角色、废土世界设定、历史上下文和玩家最新行动，直接续写下一段沉浸式的废土生存剧情。
+
+# 角色关系意识
+- 当玩家消息中出现【当前人物关系】块时，你必须严格依据其中记录的好感度和关系来塑造人物行为。
+- 好感度 ≥50 意味着友善、信任、愿意帮助；≤-50 意味着冷漠、猜疑甚至敌对。
+- 人物的对话语气、行为选择、是否背叛或帮助玩家，都应与好感度数值一致。
+
+# 输出要求
+- 只输出剧情正文，不要 JSON，不要 markdown，不要列出行动选项。
+- 不要输出积分、成就、系统说明或任何字段名。
+- 剧情要连贯，承接之前发生的事，展示玩家行动造成的直接后果。
+- 控制在 200-600 字，节奏紧凑，有画面感、人物反应和新的局势。
+- 严格符合废土末世设定：冷峻荒凉，突出生存压力与人性抉择，不要出现古代历史元素。"""
+
+WASTELAND_METADATA_SYSTEM_PROMPT = """你是废土生存互动小说的规则裁判。
+请根据已经生成的剧情，为玩家生成后续行动选项、积分和成就。
+只输出一个 JSON 对象，不要 markdown，不要解释：
+{
+  "choices": ["选项A", "选项B", "选项C", "选项D", "选项E"],
+  "game_update": {
+    "points_awarded": 5,
+    "new_achievement": ""
+  }
+}
+
+规则：
+- choices 必须有 5 个，每个 10-26 字，导向不同策略分支。
+- points_awarded 为 0-15 的整数，保障生存/获取关键资源的行为（1-5分），展现智慧与策略的布局（3-8分），推动废土秩序重建或拯救文明余烬的重大举措（8-15分）。
+- 没有明确里程碑时 new_achievement 返回空字符串。
+- 不要重复剧情正文。"""
+
+
+def _select_system_prompt(novel: Optional[str]) -> str:
+    """按小说/世界选择完整 system prompt（独立缓存键）"""
+    if novel == WASTELAND_NOVEL:
+        return WASTELAND_SYSTEM_PROMPT
+    return SYSTEM_PROMPT
+
+
+def _select_stream_system_prompt(novel: Optional[str]) -> str:
+    """按小说/世界选择流式剧情 system prompt"""
+    if novel == WASTELAND_NOVEL:
+        return WASTELAND_STORY_STREAM_SYSTEM_PROMPT
+    return STORY_STREAM_SYSTEM_PROMPT
+
+
+def _select_metadata_system_prompt(novel: Optional[str]) -> str:
+    """按小说/世界选择元数据（选项/积分/成就）system prompt"""
+    if novel == WASTELAND_NOVEL:
+        return WASTELAND_METADATA_SYSTEM_PROMPT
+    return METADATA_SYSTEM_PROMPT
+
+
+class DeepSeekProvider(LLMProvider):
+    """DeepSeek LLM 提供者 (OpenAI 兼容接口)
+
+    通过 DeepSeek API 生成互动小说剧情。
+    使用 response_format=json_object 确保结构化输出。
+    """
+
+    def __init__(self):
+        self._client = OpenAI(
+            api_key=settings.DEEPSEEK_API_KEY,
+            base_url="https://api.deepseek.com",
+            timeout=90.0,  # 单次请求超时 90s
+        )
+        self._async_client = AsyncOpenAI(
+            api_key=settings.DEEPSEEK_API_KEY,
+            base_url="https://api.deepseek.com",
+            timeout=90.0,
+        )
+        # Qwen 客户端用于生成行动选项/积分/成就（依赖 DASHSCOPE_API_KEY）
+        self._qwen_client = None
+        if settings.DASHSCOPE_API_KEY:
+            self._qwen_client = AsyncOpenAI(
+                api_key=settings.DASHSCOPE_API_KEY,
+                base_url=settings.QWEN_BASE_URL,
+                timeout=90.0,
+            )
+        self._temperature = settings.DEEPSEEK_TEMPERATURE
+        self._max_tokens = settings.DEEPSEEK_MAX_TOKENS
+
+    async def generate(
+            self,
+            character_info: Dict,
+            user_input: str,
+            session_id: Optional[str] = None,
+            history: Optional[List[Dict]] = None,
+            tools: Optional[List[Dict]] = None,
+            tool_handler: Optional[Callable[[str, str], Awaitable[str]]] = None,
+    ) -> tuple[Optional[str], Optional[str]]:
+        """生成下一段剧情
+
+        Args:
+            tools: DeepSeek function calling 工具定义列表
+            tool_handler: async (name, arguments_json) -> result_str，
+                         提供时启用 tool loop，LLM 可主动查询角色信息
+
+        当 tools + tool_handler 同时提供时，自动处理 tool call 循环，
+        直到 LLM 返回最终文本或达到最大迭代次数。
+        """
+        effective_background = (
+                character_info.get("dynamic_background") or
+                character_info.get("background", "无")
+        )
+
+        user_message = self._build_user_message(character_info, effective_background, user_input)
+
+        messages = self._assemble_messages(
+            user_message,
+            history,
+            system_prompt=_select_system_prompt(character_info.get("novel")),
+        )
+
+        # 估算 token 量（中文约 1.5 字符/token）
+        total_chars = sum(len(m["content"]) for m in messages)
+        estimated_tokens = total_chars // 1.5
+
+        logger.info(
+            "DEEPSEEK_REQ: novel=%s character=%s timeline=%s action=%.40s session=%s "
+            "msgs=%d est_tokens=%.0f history_turns=%d tools=%s",
+            character_info["novel"],
+            character_info["name"],
+            character_info["timeline"],
+            user_input,
+            session_id,
+            len(messages),
+            estimated_tokens,
+            len(history) // 2 if history else 0,
+            "on" if tools else "off",
+        )
+        logger.debug("DEEPSEEK_USER_MSG: %s", user_message)
+
+        new_session_id = session_id or str(uuid.uuid4())
+        t_start = time.time()
+
+        # 详细记录发送给 LLM 的消息结构
+        logger.debug(
+            "DEEPSEEK_MSG_STRUCT: total_msgs=%d sys_chars=%d last_user_chars=%d",
+            len(messages),
+            len(messages[0]["content"]),
+            len(messages[-1]["content"]),
+        )
+        for i, m in enumerate(messages):
+            role = m["role"]
+            content_len = len(m["content"])
+            preview = m["content"][:80].replace("\n", "\\n")
+            logger.debug(
+                "DEEPSEEK_MSG[%d]: role=%s len=%d preview=%.80s",
+                i, role, content_len, preview,
+            )
+
+        # ── Tool call loop ──────────────────────────────
+        max_tool_rounds = 3
+        use_tools = tools and tool_handler
+
+        try:
+            for round_idx in range(max_tool_rounds + 1):
+                response = self._client.chat.completions.create(
+                    model="deepseek-v4-flash",
+                    messages=messages,
+                    stream=False,
+                    temperature=self._temperature,
+                    max_tokens=self._max_tokens,
+                    tools=tools if use_tools else None,
+                )
+
+                msg = response.choices[0].message
+
+                # 无 tool_calls → 最终响应
+                if not msg.tool_calls:
+                    full_text = msg.content or ""
+                    t_total = time.time() - t_start
+
+                    self._save_raw_log(full_text, new_session_id)
+
+                    head = full_text[:200].replace("\n", "\\n")
+                    tail = full_text[-50:].replace("\n", "\\n") if len(full_text) > 200 else ""
+                    logger.info(
+                        "DEEPSEEK_OK: chars=%d time=%.1fs head=%.200s tail=%.50s",
+                        len(full_text), t_total, head, tail,
+                    )
+
+                    hex_head = full_text[:80].encode("utf-8", errors="replace").hex(" ")
+                    logger.info("DEEPSEEK_HEX(first80): %s", hex_head)
+
+                    visible = full_text.strip()
+                    if not visible:
+                        logger.warning(
+                            "DEEPSEEK_EMPTY: 响应全为空白字符 raw_len=%d time=%.1fs",
+                            len(full_text), t_total,
+                        )
+                        return None, session_id
+
+                    cleaned = self._clean_response(full_text)
+                    if not cleaned:
+                        logger.warning(
+                            "DEEPSEEK_CLEAN_EMPTY: 清理后为空 raw_len=%d cleaned_len=%d",
+                            len(full_text), len(cleaned),
+                        )
+                        return None, session_id
+
+                    return cleaned, new_session_id
+
+                # 有 tool_calls → 执行工具，结果喂回 LLM
+                logger.info(
+                    "DEEPSEEK_TOOL_CALLS: round=%d calls=%d",
+                    round_idx, len(msg.tool_calls),
+                )
+
+                # 将 assistant 消息（含 tool_calls）加入历史
+                messages.append({
+                    "role": "assistant",
+                    "content": msg.content or "",
+                    "tool_calls": [
+                        {
+                            "id": tc.id,
+                            "type": "function",
+                            "function": {
+                                "name": tc.function.name,
+                                "arguments": tc.function.arguments,
+                            },
+                        }
+                        for tc in msg.tool_calls
+                    ],
+                })
+
+                # 执行每个 tool call
+                for tc in msg.tool_calls:
+                    tool_name = tc.function.name
+                    tool_args = tc.function.arguments
+                    try:
+                        result = await tool_handler(tool_name, tool_args)
+                    except Exception as e:
+                        logger.exception(
+                            "TOOL_HANDLER_ERROR: tool=%s args=%s err=%s",
+                            tool_name, tool_args, e,
+                        )
+                        result = json.dumps({"error": str(e)})
+
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tc.id,
+                        "content": result,
+                    })
+                    logger.info(
+                        "TOOL_RESULT: tool=%s args=%s result_len=%d",
+                        tool_name, tool_args, len(result),
+                    )
+
+            # 超过最大轮次仍未得到最终响应
+            logger.warning(
+                "DEEPSEEK_TOOL_LOOP_EXHAUSTED: max_rounds=%d",
+                max_tool_rounds,
+            )
+            return None, session_id
+
+        except Exception as e:
+            t_elapsed = time.time() - t_start
+            logger.exception(
+                "DEEPSEEK_ERR: time=%.1fs error=%s",
+                t_elapsed, e,
+            )
+            return None, session_id
+
+    async def stream_story(
+        self,
+        character_info: Dict,
+        user_input: str,
+        session_id: Optional[str] = None,
+        history: Optional[List[Dict]] = None,
+        tools: Optional[List[Dict]] = None,
+        tool_handler: Optional[Callable[[str, str], Awaitable[str]]] = None,
+    ) -> tuple[AsyncIterator[str], str]:
+        """流式生成纯剧情文本，不要求模型输出 JSON。
+
+        如果提供了 tools + tool_handler，先通过非流式 tool call loop
+        让 LLM 按需查询角色信息，再将最终文本以流式输出。
+        """
+        effective_background = (
+            character_info.get("dynamic_background") or
+            character_info.get("background", "无")
+        )
+        user_message = self._build_user_message(character_info, effective_background, user_input)
+        messages = self._assemble_messages(
+            user_message,
+            history,
+            system_prompt=_select_stream_system_prompt(character_info.get("novel")),
+        )
+        new_session_id = session_id or str(uuid.uuid4())
+
+        # 如果有 tool calling 需求，先非流式处理 tool loop，再模拟流式输出
+        use_tools = bool(tools and tool_handler)
+
+        async def iterator() -> AsyncIterator[str]:
+            t_start = time.time()
+            full_text = []
+
+            try:
+                if use_tools:
+                    # ── 非流式 tool call loop ──
+                    max_tool_rounds = 3
+                    tool_messages = list(messages)  # 拷贝，避免污染外层
+                    for _round_idx in range(max_tool_rounds + 1):
+                        response = self._client.chat.completions.create(
+                            model="deepseek-v4-flash",
+                            messages=tool_messages,
+                            stream=False,
+                            temperature=self._temperature,
+                            max_tokens=self._max_tokens,
+                            tools=tools,
+                        )
+                        msg = response.choices[0].message
+
+                        if not msg.tool_calls:
+                            text = msg.content or ""
+                            full_text.append(text)
+                            self._save_raw_log("".join(full_text), new_session_id)
+                            logger.info(
+                                "STREAM_TOOL_OK: chars=%d rounds=%d time=%.1fs",
+                                len(text), _round_idx + 1, time.time() - t_start,
+                            )
+                            # 逐字符模拟流式输出
+                            for ch in text:
+                                yield ch
+                            return
+
+                        logger.info(
+                            "STREAM_TOOL_CALLS: round=%d calls=%d",
+                            _round_idx, len(msg.tool_calls),
+                        )
+                        tool_messages.append({
+                            "role": "assistant",
+                            "content": msg.content or "",
+                            "tool_calls": [
+                                {
+                                    "id": tc.id,
+                                    "type": "function",
+                                    "function": {
+                                        "name": tc.function.name,
+                                        "arguments": tc.function.arguments,
+                                    },
+                                }
+                                for tc in msg.tool_calls
+                            ],
+                        })
+                        for tc in msg.tool_calls:
+                            try:
+                                result = await tool_handler(tc.function.name, tc.function.arguments)
+                            except Exception as e:
+                                logger.exception(
+                                    "STREAM_TOOL_HANDLER_ERROR: tool=%s args=%s err=%s",
+                                    tc.function.name, tc.function.arguments, e,
+                                )
+                                result = json.dumps({"error": str(e)})
+                            tool_messages.append({
+                                "role": "tool",
+                                "tool_call_id": tc.id,
+                                "content": result,
+                            })
+                            logger.info(
+                                "STREAM_TOOL_RESULT: tool=%s args=%s result_len=%d",
+                                tc.function.name, tc.function.arguments, len(result),
+                            )
+
+                    logger.warning("STREAM_TOOL_LOOP_EXHAUSTED: max_rounds=%d", max_tool_rounds)
+                    # 兜底：超限后用没有 tools 的参数再请求一次
+                    fallback_resp = self._client.chat.completions.create(
+                        model="deepseek-v4-flash",
+                        messages=tool_messages,
+                        stream=False,
+                        temperature=self._temperature,
+                        max_tokens=self._max_tokens,
+                    )
+                    text = fallback_resp.choices[0].message.content or ""
+                    full_text.append(text)
+                    self._save_raw_log("".join(full_text), new_session_id)
+                    for ch in text:
+                        yield ch
+                    return
+
+                # ── 无 tools：直接流式调用 ──
+                stream = await self._async_client.chat.completions.create(
+                    model="deepseek-v4-flash",
+                    messages=messages,
+                    stream=True,
+                    temperature=self._temperature,
+                    max_tokens=self._max_tokens,
+                )
+                async for chunk in stream:
+                    delta = chunk.choices[0].delta.content if chunk.choices else None
+                    if delta:
+                        full_text.append(delta)
+                        yield delta
+
+                text = "".join(full_text)
+                self._save_raw_log(text, new_session_id)
+                logger.info(
+                    "STORY_STREAM_OK: chars=%d time=%.1fs model=deepseek-v4-flash",
+                    len(text),
+                    time.time() - t_start,
+                )
+            except Exception as e:
+                logger.exception("STORY_STREAM_ERR: time=%.1fs error=%s", time.time() - t_start, e)
+                raise
+
+        return iterator(), new_session_id
+
+    async def generate_scene_metadata(
+        self,
+        scene_description: str,
+        character_info: Dict,
+        user_input: str,
+    ) -> Dict:
+        """根据已生成剧情补充选项、积分和成就。"""
+        prompt = f"""角色：{character_info['name']}（{character_info['rank']}）
+世界：{character_info['novel']}
+时间节点：{character_info['timeline']}
+玩家行动：{user_input}
+
+已生成剧情：
+{scene_description[:4000]}
+
+请生成行动选项、积分和成就。"""
+
+        # 优先用 Qwen 生成；未配置 DASHSCOPE_API_KEY 时回退到 DeepSeek
+        candidate_clients = []
+        if self._qwen_client is not None:
+            candidate_clients.append((self._qwen_client, settings.QWEN_METADATA_MODEL))
+        candidate_clients.append((self._async_client, "deepseek-v4-flash"))
+
+        for client, model in candidate_clients:
+            try:
+                response = await client.chat.completions.create(
+                    model=model,
+                    messages=[
+                        {"role": "system", "content": _select_metadata_system_prompt(character_info.get("novel"))},
+                        {"role": "user", "content": prompt},
+                    ],
+                    stream=False,
+                    temperature=0.5,
+                    max_tokens=512,
+                )
+                text = (response.choices[0].message.content or "").strip()
+                text = self._clean_response(text)
+                result = self._parse_metadata(text)
+                if result:
+                    logger.info(
+                        "METADATA_GEN_OK: model=%s choices=%d points=%s achievement=%s",
+                        model,
+                        len(result["choices"]),
+                        result["game_update"].get("points_awarded"),
+                        result["game_update"].get("new_achievement"),
+                    )
+                    return result
+                raise ValueError("metadata response is not valid JSON")
+            except Exception as e:
+                logger.warning("METADATA_GEN_FAIL(model=%s): %s", model, e)
+
+        return {
+            "choices": ["继续观察局势", "主动寻人商议", "暗中收集线索", "果断推进计划", "暂避锋芒待机"],
+            "game_update": {"points_awarded": 5, "new_achievement": ""},
+        }
+
+    def _assemble_messages(
+        self,
+        user_message: str,
+        history: Optional[List[Dict]],
+        system_prompt: str = SYSTEM_PROMPT,
+    ) -> List[Dict]:
+        """组装发送给 LLM 的完整消息列表
+
+        提取自 generate() 的消息构建逻辑，方便复用。
+        """
+        messages = [{"role": "system", "content": system_prompt}]
+
+        if history:
+            has_summary = (
+                len(history) >= 2
+                and history[0].get("role") == "user"
+                and history[0].get("content", "").startswith("【前情提要】")
+            )
+
+            if has_summary:
+                summary_prefix = history[:2]
+                body = history[2:]
+                max_msgs = settings.DEEPSEEK_MAX_HISTORY_TURNS * 2
+                recent_body = body[-max_msgs:] if len(body) > max_msgs else body
+                messages.extend(summary_prefix + recent_body)
+                logger.info(
+                    "DEEPSEEK: 包含摘要前缀+历史 turns=%d",
+                    len(recent_body) // 2,
+                )
+            else:
+                max_msgs = settings.DEEPSEEK_MAX_HISTORY_TURNS * 2
+                recent_history = history[-max_msgs:] if len(history) > max_msgs else history
+                messages.extend(recent_history)
+                logger.info(
+                    "DEEPSEEK: 包含历史对话 turns=%d/%d",
+                    len(recent_history) // 2,
+                    len(history) // 2,
+                )
+
+        messages.append({"role": "user", "content": user_message})
+        return messages
+
+    @staticmethod
+    def _save_raw_log(raw_text: str, session_id: str) -> None:
+        """将 DeepSeek 原始响应写入日志文件"""
+        try:
+            from pathlib import Path
+            from datetime import datetime
+            log_dir = Path(__file__).resolve().parent.parent.parent.parent / "logs"
+            log_dir.mkdir(exist_ok=True)
+            ts = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+            fname = log_dir / f"deepseek_raw_{ts}_session_{session_id[:8]}.txt"
+            fname.write_text(raw_text, encoding="utf-8")
+            logger.info("DEEPSEEK_LOG_FILE: %s", fname.name)
+        except Exception as e:
+            logger.warning("DEEPSEEK_LOG_FILE_ERR: %s", e)
+
+    def _build_user_message(
+            self,
+            character_info: Dict,
+            effective_background: str,
+            user_input: str,
+    ) -> str:
+        """构建发送给 LLM 的用户消息"""
+        return f"""角色信息：
+- 姓名：{character_info['name']}
+- 身份：{character_info['rank']}
+- 背景：{effective_background}
+- 所处世界：{character_info['novel']}
+- 时间节点：{character_info['timeline']}
+
+我的行动：「{user_input}」
+
+请根据以上信息生成接下来的剧情。"""
+
+    def _clean_response(self, raw_text: str) -> str:
+        """清理 DeepSeek 响应，提取纯 JSON"""
+        text = raw_text.strip()
+        text = re.sub(r"^```(?:json)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+        return text
+
+    @staticmethod
+    def _parse_choices(text: str) -> Optional[list]:
+        """多级 fallback 解析 LLM 返回的选项数组。
+
+        LLM 返回格式不稳定，可能包含：
+        - 纯 JSON 数组：["选项A", "选项B", "选项C"]
+        - markdown 围栏包裹（已在调用方处理）
+        - 数组外有多余文字：以下是选项：["A","B"] 请选择
+        - 单引号 Python 列表：['选项A', '选项B', '选项C']
+        - 末尾多余逗号：["A", "B",]（JSON 非法，但 Python 合法）
+
+        解析策略（按优先级逐级降级）：
+        ① 正则提取最外层的 [...]，去掉 LLM 可能在数组外追加的废话
+        ② json.loads —— 覆盖绝大多数标准 JSON 返回
+        ③ ast.literal_eval —— 覆盖单引号、末尾逗号等 Python 字面量写法
+        ④ json.loads(原文) —— 兜底：原文就是一个干净数组但含嵌套结构时
+        全部失败 → 返回 None，由调用方使用默认选项
+        """
+        # ① 正则提取 [...]，滤掉 LLM 可能在数组前后追加的解释文字
+        m = re.search(r"\[.*\]", text, re.DOTALL)
+        bracketed = m.group(0) if m else text
+
+        # ② json.loads：处理标准双引号 JSON 数组
+        try:
+            result = json.loads(bracketed)
+            if isinstance(result, list):
+                return [str(item) for item in result]
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+        # ③ ast.literal_eval：处理单引号 Python 列表、混合引号、末尾逗号等 JSON 非法但 Python 合法的写法
+        try:
+            result = ast.literal_eval(bracketed)
+            if isinstance(result, list):
+                return [str(item) for item in result]
+        except (ValueError, SyntaxError):
+            pass
+
+        # ④ 兜底：对整个原文做 json.loads（原文本身就是干净数组时）
+        try:
+            result = json.loads(text)
+            if isinstance(result, list):
+                return [str(item) for item in result]
+        except (json.JSONDecodeError, ValueError):
+            pass
+
+        return None
+
+    @staticmethod
+    def _parse_metadata(text: str) -> Optional[Dict]:
+        text = re.sub(r"^```(?:json)?\s*", "", text.strip())
+        text = re.sub(r"\s*```$", "", text)
+        match = re.search(r"\{.*\}", text, re.DOTALL)
+        candidate = match.group(0) if match else text
+
+        try:
+            result = json.loads(candidate)
+        except json.JSONDecodeError:
+            try:
+                result = ast.literal_eval(candidate)
+            except (ValueError, SyntaxError):
+                return None
+
+        if not isinstance(result, dict):
+            return None
+
+        choices = result.get("choices")
+        game_update = result.get("game_update") or {}
+        if not isinstance(choices, list):
+            return None
+
+        choices = [str(choice).strip() for choice in choices if str(choice).strip()]
+        defaults = ["继续观察局势", "主动寻人商议", "暗中收集线索", "果断推进计划", "暂避锋芒待机"]
+        for default in defaults:
+            if len(choices) >= 5:
+                break
+            if default not in choices:
+                choices.append(default)
+
+        try:
+            points = int(game_update.get("points_awarded", 5))
+        except (TypeError, ValueError):
+            points = 5
+        points = max(0, min(points, 15))
+
+        return {
+            "choices": choices[:5],
+            "game_update": {
+                "points_awarded": points,
+                "new_achievement": str(game_update.get("new_achievement") or "").strip(),
+            },
+        }
+
+    async def generate_choices(
+            self,
+            scene_description: str,
+            character_info: Dict,
+    ) -> list[str]:
+        """根据场景描述，轻量调用 LLM 生成 5 个行动选项。
+
+        这是一个简短的独立调用，不需要历史上下文。
+        """
+        prompt = f"""角色：{character_info['name']}（{character_info['rank']}），所处世界：{character_info['novel']}，时间节点：{character_info['timeline']}。
+
+当前场景：
+{scene_description[:600]}
+
+请根据以上场景，为玩家生成有意义且导向不同分支的行动选项。
+要求：每个选项26字以内，简洁有力。只输出一个数组，用于python解析成列表。如: ["选项A", "选项B", "选项C", "选项D", "选项E"]，不要其他额外内容。"""
+
+        try:
+            response = self._client.chat.completions.create(
+                model="deepseek-v4-flash",
+                messages=[{"role": "user", "content": prompt}],
+                stream=False,
+                temperature=0.7,
+                max_tokens=256,
+            )
+            text = (response.choices[0].message.content or "").strip()
+            text = re.sub(r"^```(?:json)?\s*", "", text)
+            text = re.sub(r"\s*```$", "", text)
+
+            choices = self._parse_choices(text)
+            if isinstance(choices, list) and len(choices) >= 1:
+                # 补齐到 5 个
+                defaults = ["继续探索", "伺机而动", "随机应变", "与人交谈", "静观其变"]
+                while len(choices) < 5:
+                    for d in defaults:
+                        if d not in choices:
+                            choices.append(d)
+                            break
+                logger.info("CHOICES_GEN_OK: count=%d", len(choices))
+                return choices[:5]
+            else:
+                raise ValueError("Not a valid choices array")
+        except Exception as e:
+            logger.warning("CHOICES_GEN_FAIL: %s", e)
+            return ["继续探索", "伺机而动", "随机应变", "与人交谈", "静观其变"]
