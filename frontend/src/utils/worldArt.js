@@ -6,7 +6,7 @@ export const WORLD_ART = {
   '三国演义': { slug: 'sanguo', caption: '赤壁风起，天下三分' },
   '水浒传': { slug: 'shuihu', caption: '梁山泊上，聚义听潮' },
   '明代': { slug: 'mingdai', caption: '宫阙深处，风云暗涌' },
-  '清代': { slug: 'qingdai', caption: '盛世帘影，旧梦将醒' },
+  '清代': { slug: 'qingdai', caption: '旧梦将醒，破晓在即' },
   '西游记': { slug: 'xiyou', caption: '西行路上，妖雾重重' },
   '金瓶梅': { slug: 'jinpingmei', caption: '清河县里，浮世众生' },
   '废土末世': { slug: 'wasteland', caption: '废土荒原，文明余烬' },
