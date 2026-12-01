@@ -7,7 +7,7 @@ import redis.asyncio as redis
 from redis.exceptions import RedisError
 from app.core.config import settings
 from app.services.pro_engine import ProEngine, enabled_for
-from app.services.quota import get_quota_status
+from app.services.quota import get_quota_status, is_paid_user
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, delete
@@ -192,6 +192,29 @@ async def create_game_session(
         raise HTTPException(status_code=400, detail="mode 只能是 fun 或 pro")
     if mode == "pro" and not enabled_for(character.novel):
         raise HTTPException(status_code=400, detail="这个世界暂未开放专业模式")
+    if mode == "pro":
+        # 专业模式一回合要 4-5 次模型调用，只对付费用户开放
+        if current_user is None:
+            raise HTTPException(
+                status_code=403,
+                detail={"code": "pro_login_required", "message": "专业模式需要登录并开通付费", "pricing": "/pricing"},
+            )
+        paid_client = redis.Redis(
+            host=settings.REDIS_HOST, port=settings.REDIS_PORT,
+            db=settings.REDIS_DB, decode_responses=True,
+        )
+        try:
+            paid = await is_paid_user(paid_client, current_user)
+        except RedisError as exc:
+            logger.warning("PRO_PAID_CHECK_FAIL: %s", exc)
+            paid = False
+        finally:
+            await paid_client.aclose()
+        if not paid:
+            raise HTTPException(
+                status_code=403,
+                detail={"code": "pro_paid_required", "message": "专业模式只对付费用户开放", "pricing": "/pricing"},
+            )
 
     # 如果是预设角色，获取完整信息
     character_info = None

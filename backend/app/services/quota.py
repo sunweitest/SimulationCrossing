@@ -53,6 +53,19 @@ def guest_daily_key(request) -> str:
 
 # ── 状态查询 ──────────────────────────────────────────────
 
+async def is_paid_user(redis_client, user) -> bool:
+    """是否付费用户：有不限次卡（月/年卡）或买过次数包。
+
+    专业模式按这个判定放行——只认已到账的权益，不看注册渠道或账号年龄。
+    """
+    if user is None:
+        return False
+    if await redis_client.exists(user_unlimited_key(user.id)):
+        return True
+    extra = int(await redis_client.get(user_extra_key(user.id)) or 0)
+    return extra > 0
+
+
 async def get_quota_status(redis_client, request, user=None) -> dict:
     """返回当前身份的次数状态。
 

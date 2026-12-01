@@ -282,13 +282,19 @@
             <button
               type="button"
               class="mode-option"
-              :class="{ active: createMode === 'pro' }"
+              :class="{ active: createMode === 'pro', locked: !proUnlocked }"
+              :disabled="!proUnlocked"
               @click="createMode = 'pro'"
             >
-              <strong>专业模式 <em>灰度</em></strong>
+              <strong>专业模式 <em>灰度</em> <span v-if="!proUnlocked" class="mode-lock">🔒 付费</span></strong>
               <span>角色各有目标，行动要结算，胜负看依据</span>
             </button>
           </div>
+
+          <p v-if="currentProAvailable && !proUnlocked" class="mode-locked-hint">
+            专业模式对付费用户开放（一回合要跑导演、NPC 与裁判，成本是娱乐模式的数倍）。
+            <router-link to="/pricing">查看开通方式 →</router-link>
+          </p>
 
           <div v-if="error" class="error-message">{{ error }}</div>
 
@@ -429,6 +435,21 @@ const currentProAvailable = computed(() => {
   const n = novelsData.value.find(x => x.novel_name === form.value.novel)
   return !!n?.pro_available
 })
+// 专业模式只对付费用户开放：有不限次卡或买过次数包（以服务端 /quota 为准）
+const paidUser = ref(false)
+const proUnlocked = computed(() => authStore.isAuthenticated && paidUser.value)
+const loadPaidState = async () => {
+  if (!authStore.isAuthenticated) {
+    paidUser.value = false
+    return
+  }
+  try {
+    const q = await gameAPI.getQuota()
+    paidUser.value = !!(q?.is_unlimited || (q?.extra_quota || 0) > 0)
+  } catch {
+    paidUser.value = false
+  }
+}
 
 // 硬编码兜底（API 不可用时使用）
 const FALLBACK_NOVELS = {
@@ -738,6 +759,7 @@ const loadCharacters = async () => {
 }
 
 onMounted(async () => {
+  loadPaidState()
   // 加载动态小说/时间节点数据
   try {
     const data = await gameAPI.getNovels()
@@ -926,6 +948,22 @@ const startGame = async () => {
   color: #ffcf87;
 }
 .mode-option span { font-size: 12px; opacity: 0.72; line-height: 1.5; }
+.mode-option.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.mode-lock {
+  font-size: 11px;
+  color: #ffcf87;
+  margin-left: 4px;
+}
+.mode-locked-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  opacity: 0.7;
+}
+.mode-locked-hint a { color: #9ecbff; }
 .mode-option.active {
   border-color: rgba(140, 200, 255, 0.7);
   background: rgba(90, 160, 255, 0.14);
