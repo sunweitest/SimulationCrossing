@@ -111,6 +111,15 @@ class ProEngine:
                 ),
             )
             text = (resp.choices[0].message.content or "").strip()
+            u = getattr(resp, "usage", None)
+            if u is not None:
+                logger.info(
+                    "PRO_USAGE in=%s out=%s reasoning=%s think=%s",
+                    getattr(u, "prompt_tokens", None),
+                    getattr(u, "completion_tokens", None),
+                    getattr(getattr(u, "completion_tokens_details", None), "reasoning_tokens", None),
+                    thinking,
+                )
         except Exception as exc:  # noqa: BLE001
             logger.warning("PRO_LLM_FAIL: %s", exc)
             return None
