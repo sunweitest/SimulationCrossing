@@ -5,7 +5,7 @@ from typing import List
 class Settings(BaseSettings):
     # 应用配置
     APP_NAME: str = "AI Interactive Novel Game"
-    VERSION: str = "1.0.0"
+    VERSION: str = "1.6.0"
 
     # 数据库配置
     DATABASE_URL: str = "postgresql+asyncpg://postgres:mysecretpassword@localhost:5432/simulation_crossing"
@@ -46,7 +46,8 @@ class Settings(BaseSettings):
     # 关闭推理模型的思考：reasoning 计入 max_tokens，偶发把预算吃光导致 content 为空；
     # 关掉后延迟明显下降、输出更稳定，代价是复杂剧情的推理略弱
     # 专业模式灰度：只允许这些世界开专业局（逗号分隔，空=全关）
-    PRO_MODE_WORLDS: str = "三国演义"
+    # "*" = 所有世界上线专业模式；也可写逗号分隔的世界名做定向灰度
+    PRO_MODE_WORLDS: str = "*"
     # 专业模式哪些节点开思考：director_resolver（默认）/ all / off
     PRO_THINKING: str = "director_resolver"
     PRO_REASONING_EFFORT: str = "high"

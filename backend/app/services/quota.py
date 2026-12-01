@@ -66,6 +66,22 @@ async def is_paid_user(redis_client, user) -> bool:
     return extra > 0
 
 
+def pro_trial_key(user_id) -> str:
+    return f"rate_limit:user:{user_id}:pro_trial:{date.today()}"
+
+
+async def consume_pro_trial(redis_client, user) -> bool:
+    """已登录账号每天 1 次免费专业局：拿到算 1 次，当天已用过返回 False。
+
+    用 SET NX 保证并发下也只有一局能拿到体验名额；到期时间给到次日凌晨。
+    """
+    if user is None:
+        return False
+    key = pro_trial_key(user.id)
+    seconds_left = 24 * 3600
+    return bool(await redis_client.set(key, "1", nx=True, ex=seconds_left))
+
+
 async def charge_units(redis_client, user, units: int) -> int:
     """专业模式按 agent 行动次数补扣。
 

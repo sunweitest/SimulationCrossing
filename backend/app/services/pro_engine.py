@@ -37,7 +37,8 @@ def pro_worlds() -> set:
 
 
 def enabled_for(novel: str) -> bool:
-    return novel in pro_worlds()
+    worlds = pro_worlds()
+    return bool(worlds) and ("*" in worlds or novel in worlds)
 
 
 @dataclass

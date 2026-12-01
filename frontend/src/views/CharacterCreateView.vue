@@ -286,13 +286,17 @@
               :disabled="!proUnlocked"
               @click="createMode = 'pro'"
             >
-              <strong>专业模式 <em>灰度</em> <span v-if="!proUnlocked" class="mode-lock">🔒 付费</span></strong>
+              <strong>专业模式 <span v-if="!proUnlocked" class="mode-lock">🔒 需登录</span></strong>
               <span>角色各有目标，行动要结算，胜负看依据</span>
             </button>
           </div>
 
           <p v-if="currentProAvailable && !proUnlocked" class="mode-locked-hint">
-            专业模式对付费用户开放（一回合要跑导演、NPC 与裁判，成本是娱乐模式的数倍）。
+            专业模式需要登录：登录后每天可免费体验 1 局。
+            <router-link :to="{ path: '/login', query: { redirect: route.fullPath } }">去登录 →</router-link>
+          </p>
+          <p v-else-if="currentProAvailable && !paidUser" class="mode-locked-hint">
+            已登录：每天可免费体验 1 局专业模式；开通后不限局数。
             <router-link to="/pricing">查看开通方式 →</router-link>
           </p>
 
@@ -437,7 +441,7 @@ const currentProAvailable = computed(() => {
 })
 // 专业模式只对付费用户开放：有不限次卡或买过次数包（以服务端 /quota 为准）
 const paidUser = ref(false)
-const proUnlocked = computed(() => authStore.isAuthenticated && paidUser.value)
+const proUnlocked = computed(() => authStore.isAuthenticated)
 const loadPaidState = async () => {
   if (!authStore.isAuthenticated) {
     paidUser.value = false

@@ -7,7 +7,7 @@ import redis.asyncio as redis
 from redis.exceptions import RedisError
 from app.core.config import settings
 from app.services.pro_engine import ProEngine, enabled_for
-from app.services.quota import charge_units, get_quota_status, is_paid_user
+from app.services.quota import charge_units, consume_pro_trial, get_quota_status, is_paid_user
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, delete
@@ -211,10 +211,28 @@ async def create_game_session(
         finally:
             await paid_client.aclose()
         if not paid:
-            raise HTTPException(
-                status_code=403,
-                detail={"code": "pro_paid_required", "message": "专业模式只对付费用户开放", "pricing": "/pricing"},
+            # 未付费也能体验：已登录账号每天 1 局
+            trial_client = redis.Redis(
+                host=settings.REDIS_HOST, port=settings.REDIS_PORT,
+                db=settings.REDIS_DB,
+                decode_responses=True,
             )
+            try:
+                granted = await consume_pro_trial(trial_client, current_user)
+            except RedisError as exc:
+                logger.warning("PRO_TRIAL_CHECK_FAIL: %s", exc)
+                granted = False
+            finally:
+                await trial_client.aclose()
+            if not granted:
+                raise HTTPException(
+                    status_code=403,
+                    detail={
+                        "code": "pro_trial_used",
+                        "message": "今天的 1 次专业模式体验已用完，开通后不限次数",
+                        "pricing": "/pricing",
+                    },
+                )
 
     # 如果是预设角色，获取完整信息
     character_info = None
