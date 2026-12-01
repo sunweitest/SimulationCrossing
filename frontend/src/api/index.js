@@ -88,8 +88,8 @@ export const adminAPI = {
   addQuota: (userId, amount, adminKey) =>
     api.post('/admin/add-quota', null, { params: { user_id: userId, amount }, headers: { 'X-Admin-Key': adminKey } }),
 
-  setUnlimited: (userId, adminKey) =>
-    api.post('/admin/monthly-unlimited', null, { params: { user_id: userId }, headers: { 'X-Admin-Key': adminKey } }),
+  setUnlimited: (userId, adminKey, days = 30) =>
+    api.post('/admin/monthly-unlimited', null, { params: { user_id: userId, days }, headers: { 'X-Admin-Key': adminKey } }),
 
   cancelUnlimited: (userId, adminKey) =>
     api.delete('/admin/monthly-unlimited', { params: { user_id: userId }, headers: { 'X-Admin-Key': adminKey } }),

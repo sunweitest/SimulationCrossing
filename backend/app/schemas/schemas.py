@@ -268,6 +268,7 @@ class NovelUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=100)
     description: Optional[str] = None
     sort_order: Optional[int] = None
+    is_active: Optional[bool] = Field(None, description="False = 下架（列表与 sitemap 都不再出现）")
 
 
 class NovelResponse(BaseModel):
@@ -275,6 +276,7 @@ class NovelResponse(BaseModel):
     name: str
     description: Optional[str] = None
     sort_order: int = 0
+    is_active: bool = True
     timeline_count: int = 0
     character_count: int = 0
     created_at: Optional[datetime] = None

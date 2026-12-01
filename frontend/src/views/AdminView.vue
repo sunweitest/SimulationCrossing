@@ -127,10 +127,11 @@
               </div>
             </div>
             <div class="action-card">
-              <h4>30天不限次数</h4>
+              <h4>不限次数（月卡 / 年卡）</h4>
               <div class="action-row">
-                <button v-if="!user.is_unlimited" class="btn btn-delete-danger" @click="setUnlimited" :disabled="settingUnlimited">{{ settingUnlimited ? '处理中...' : '开通' }}</button>
-                <button v-else class="btn btn-secondary" @click="cancelUnlimited" :disabled="cancelingUnlimited">{{ cancelingUnlimited ? '处理中...' : '取消' }}</button>
+                <button v-if="!user.is_unlimited" class="btn btn-delete-danger" @click="setUnlimited(30)" :disabled="settingUnlimited">{{ settingUnlimited ? '处理中...' : '开通 30 天' }}</button>
+                <button v-if="!user.is_unlimited" class="btn btn-primary" @click="setUnlimited(365)" :disabled="settingUnlimited">{{ settingUnlimited ? '处理中...' : '开通 1 年' }}</button>
+                <button v-if="user.is_unlimited" class="btn btn-secondary" @click="cancelUnlimited" :disabled="cancelingUnlimited">{{ cancelingUnlimited ? '处理中...' : '取消不限次' }}</button>
               </div>
             </div>
           </div>
@@ -150,7 +151,9 @@
               <span class="novel-sort">{{ n.sort_order }}</span>
               <span class="novel-name">{{ n.name }}</span>
               <span class="novel-meta">{{ n.timeline_count }} 时间线</span>
+              <span :class="['novel-status', n.is_active === false ? 'off' : 'on']">{{ n.is_active === false ? '已下架' : '上架中' }}</span>
               <div class="novel-actions">
+                <button class="btn-icon" @click.stop="toggleNovelActive(n)" :title="n.is_active === false ? '上架' : '下架'">{{ n.is_active === false ? '⬆️' : '⬇️' }}</button>
                 <button class="btn-icon" @click.stop="moveNovel(i, -1)" :disabled="i===0" title="上移">▲</button>
                 <button class="btn-icon" @click.stop="moveNovel(i, 1)" :disabled="i===novels.length-1" title="下移">▼</button>
                 <button class="btn-icon" @click.stop="openNovelForm(n)" title="编辑">✏️</button>
@@ -430,9 +433,23 @@ const addQuota = async () => {
   finally { addingQuota.value = false }
 }
 
-const setUnlimited = async () => {
+// 上架 / 下架：只动 is_active，不删内容
+const toggleNovelActive = async (novel) => {
+  const next = novel.is_active === false
+  try {
+    const updated = await adminAPI.updateNovel(novel.id, { is_active: next }, adminKey.value)
+    const idx = novels.value.findIndex((x) => x.id === novel.id)
+    if (idx >= 0) novels.value[idx] = { ...novels.value[idx], ...updated }
+    if (selectedNovel.value?.id === novel.id) selectedNovel.value = novels.value[idx]
+    showMessage(next ? `已上架「${novel.name}」` : `已下架「${novel.name}」`)
+  } catch (err) {
+    showMessage(err.response?.data?.detail || '操作失败', 'error')
+  }
+}
+
+const setUnlimited = async (days = 30) => {
   settingUnlimited.value = true
-  try { await adminAPI.setUnlimited(user.value.id, adminKey.value); showMessage('已开通'); await refreshUser() }
+  try { await adminAPI.setUnlimited(user.value.id, adminKey.value, days); showMessage(`已开通 ${days} 天不限次`); await refreshUser() }
   catch (err) { showMessage(err.response?.data?.detail || '操作失败', 'error') }
   finally { settingUnlimited.value = false }
 }
@@ -890,6 +907,14 @@ textarea.input { resize: vertical; font-family: inherit; }
   text-align: center;
 }
 .novel-name { font-weight: 600; flex: 1; }
+.novel-status {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.novel-status.on { color: #7ee787; border-color: rgba(126, 231, 135, 0.4); }
+.novel-status.off { color: #ff9b9b; border-color: rgba(255, 155, 155, 0.4); }
 .novel-meta { font-size: 0.82rem; color: #8b949e; }
 .novel-actions { display: flex; gap: 4px; opacity: 0.3; transition: opacity 0.15s; }
 .novel-item:hover .novel-actions { opacity: 1; }

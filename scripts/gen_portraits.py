@@ -73,6 +73,9 @@ WORLD_ART = {
     "都市霸总": "现代电影感，冷灰蓝基底与暖窗光，高定西装面料纹理清晰，浅景深，克制的戏剧光",
     "都市修真": "赛博水墨美学，靛蓝与朱砂渐变的体积光，霓虹与灵气交织，粒子发光消散",
     "日常生活": "当代纪实电影感，自然光与真实城市背景，色彩克制，皮肤质感真实",
+    "魔戒远征": "史诗奇幻电影概念设定，冷灰蓝与暮金对比，山雾与石砌建筑，写实厚重，体积光",
+    "春秋战国": "春秋战国壁画与青铜纹样，土黄与暗青，竹简与戈矛，写实质朴，颗粒粗糙",
+    "楚汉争霸": "汉代画像石质感，玄黑与赭红，铁甲与旌旗，沉厚笔触，戏剧侧光",
 }
 
 # 服饰/行头：按身份关键词匹配，越靠前优先级越高。
@@ -118,6 +121,21 @@ ANCIENT_ATTIRE = [
 ]
 
 WASTE_WORLDS = {"废土末世"}
+FANTASY_WORLDS = {"魔戒远征"}
+NEG_FANTASY = (
+    "text, letters, watermark, logo, signature, UI, frame, border, cartoon, anime, "
+    "cel shading, oversaturated, lowres, jpeg artifacts, blurry, deformed face, extra limbs, "
+    "duplicate subject, hanfu, ancient chinese clothing, palace, chinese armor, "
+    "modern clothing, plastic skin"
+)
+
+FANTASY_ATTIRE = [
+    (r"法师|巫师", "灰色长袍与尖顶兜帽，袍角磨破沾着泥，手指干瘦，拄一根弯曲的木杖，腰间挂着药囊"),
+    (r"游侠|斥候|猎人", "旧斗篷与轻皮甲，肩上背着长弓和箭囊，皮靴上全是泥，脸被风霜磨得粗糙"),
+    (r"矮人|铁匠", "锁子甲外系着厚皮围裙，肩背宽阔，手里一把铁锤，浓密胡须编着小铁环"),
+    (r"半身人|邮差", "合身的小号马甲与背带短裤，斜挎鼓鼓的邮袋，赤脚或穿旧皮鞋，个子矮小圆润"),
+    (r"精灵", "银灰与苔绿的长衣，轻薄如纱的斗篷，长发编着细辫，佩短弓或细剑"),
+]
 NEG_WASTE = (
     "text, letters, watermark, logo, signature, UI, frame, border, cartoon, anime, "
     "cel shading, oversaturated, lowres, jpeg artifacts, blurry, deformed face, extra limbs, "
@@ -196,6 +214,11 @@ def infer_attire(world: str, ch: dict) -> str:
     rank = ch.get("rank") or ""
     bg = ch.get("background") or ""
     blob = f"{rank} {bg[:80]}"
+    if world in FANTASY_WORLDS:
+        for pattern, text in FANTASY_ATTIRE:
+            if re.search(pattern, blob):
+                return text
+        return "粗布长衣外罩旧斗篷，布带束腰，脚上是走烂了的皮靴，衣料有磨旧与旅行的痕迹"
     if world in WASTE_WORLDS:
         for pattern, text in WASTE_ATTIRE:
             if re.search(pattern, blob):
@@ -222,6 +245,8 @@ def infer_props(world: str, ch: dict) -> str:
 
 
 def negative_for(world: str, ch: dict) -> str:
+    if world in FANTASY_WORLDS:
+        return NEG_FANTASY
     if world in WASTE_WORLDS:
         return NEG_WASTE
     base = NEG_MODERN if world in MODERN_WORLDS else NEG
@@ -249,6 +274,8 @@ def build_prompt(world: str, ch: dict) -> str:
         else "眼神有故事，姿态放松但有气场"
     )
     bg = (ch.get("background") or "").strip().rstrip("。")
+    # 奇幻世界的角色不一定是人类（半身人、精灵、矮人），别硬写「中国人」
+    face = "奇幻世界的人形种族，五官写实、非现代东亚都市感" if world in FANTASY_WORLDS else "东亚面孔的中国人"
     age = int(ch.get("age") or 20)
     age_txt = f"{age}岁" if age >= 18 else "二十岁上下的青年"
 
@@ -257,7 +284,7 @@ def build_prompt(world: str, ch: dict) -> str:
         f"风格：{art}。",
         f"服饰：{attire}。",
         (f"道具：{prop}。" if prop else ""),
-        f"人物：半身肖像，东亚面孔的中国人，{ch.get('name')}，{ch.get('gender') or ''}，{age_txt}，身份是{ch.get('rank') or '普通人'}；{mood}。",
+        f"人物：半身肖像，{face}，{ch.get('name')}，{ch.get('gender') or ''}，{age_txt}，身份是{ch.get('rank') or '普通人'}；{mood}。",
         (f"线索：{bg[:60]}。" if bg else ""),
         "构图到腰部，能看清服饰的纹样、材质与配饰；" + ("双手入画，手指与袖口细节清晰；" if royal else "") + "侧前方一束光打在脸上，形成明暗对比，",
         "背景虚化但保留环境信息，浅景深，35mm，真实光影与细腻质感，画面高级不廉价。",

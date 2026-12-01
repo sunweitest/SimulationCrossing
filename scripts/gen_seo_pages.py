@@ -35,7 +35,7 @@ SLUGS = {
     "西游记": "xiyou", "金瓶梅": "jinpingmei", "废土末世": "wasteland",
     "红楼梦": "hongloumeng", "封神演义": "fengshen", "武侠江湖": "wuxia",
     "仙侠修真": "xianxia", "大唐长安·天宝末年": "datang", "北宋汴京之变": "bianjing",
-    "都市修真": "urban", "日常生活": "daily", "都市霸总": "bazong",
+    "都市修真": "urban", "日常生活": "daily", "都市霸总": "bazong", "魔戒远征": "mojie", "春秋战国": "chunqiu", "楚汉争霸": "chuhan",
 }
 
 STATIC_PAGES = [
@@ -94,6 +94,40 @@ footer{color:#7c7466;font-size:13px;padding:26px 0 40px}
 
 def esc(text) -> str:
     return html.escape(str(text or ""), quote=True)
+
+
+
+def _inactive_novels() -> set[str]:
+    """下架的世界（novel_configs.is_active = false）。
+
+    直接读库，失败就当全部上架——SEO 生成不能因为连不上库而中断。
+    """
+    import asyncio
+    import re as _re
+
+    env = REPO / "backend" / ".env"
+    if not env.exists():
+        return set()
+    m = _re.search(r"^DATABASE_URL=(.+)$", env.read_text(encoding="utf-8"), _re.M)
+    if not m:
+        return set()
+    dsn = m.group(1).strip().strip('"').replace("postgresql+asyncpg://", "postgresql://")
+
+    async def _q():
+        import asyncpg
+
+        conn = await asyncpg.connect(dsn)
+        try:
+            rows = await conn.fetch("select name, is_active from novel_configs")
+        finally:
+            await conn.close()
+        return {r["name"] for r in rows if r["is_active"] is False}
+
+    try:
+        return asyncio.run(_q())
+    except Exception as exc:  # noqa: BLE001
+        print(f"（读不到世界上下架状态，按全部上架处理：{exc}）")
+        return set()
 
 
 def world_page(novel: str, data: dict) -> str:
@@ -198,6 +232,11 @@ def main() -> None:
         worlds.append((novel, data))
     worlds.sort(key=lambda x: x[1].get("sort_order", 999))
 
+    inactive = _inactive_novels()
+    if inactive:
+        print("已下架，不生成页面：" + "、".join(sorted(inactive)))
+    worlds = [(n, d) for n, d in worlds if n not in inactive]
+
     key_path = REPO / "content" / "indexnow_key.txt"
     if key_path.exists():
         index_key = key_path.read_text().strip()
@@ -212,6 +251,12 @@ def main() -> None:
         return
 
     out_dir = PUBLIC / "w"
+    if out_dir.exists():
+        keep = {SLUGS.get(n, "") for n, _ in worlds}
+        for old in out_dir.glob("*.html"):
+            if old.stem not in keep:
+                old.unlink()
+                print(f"删除下架世界页 {old.name}")
     out_dir.mkdir(parents=True, exist_ok=True)
     for novel, data in worlds:
         slug = SLUGS.get(novel, "sanguo")

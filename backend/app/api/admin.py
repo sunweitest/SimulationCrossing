@@ -226,6 +226,7 @@ async def add_quota(
 @router.post("/monthly-unlimited", summary="开通本月不限次")
 async def set_monthly_unlimited(
     user_id: int,
+    days: int = 30,
     db: AsyncSession = Depends(get_db),
     _: bool = Depends(_verify_admin),
 ):
@@ -242,19 +243,20 @@ async def set_monthly_unlimited(
     r = _get_redis()
     key = _unlimited_key(user_id)
 
-    # 30 天包月
-    ttl = 30 * 86400
+    # 30 天月卡 / 365 天年卡，都走同一个标记
+    days = max(1, min(int(days), 400))
+    ttl = days * 86400
 
     await r.set(key, "1", ex=ttl)
     # 清除当天的计数缓存
     today_key = f"rate_limit:user:{user_id}:{date.today()}"
     await r.delete(today_key)
 
-    logger.info("ADMIN: monthly_unlimited user=%s days=30", user_id)
+    logger.info("ADMIN: unlimited user=%s days=%s", user_id, days)
 
     return {
-        "message": f"已为用户 {user.email or user.phone} 开通30天不限次数",
-        "days_left": 30,
+        "message": f"已为用户 {user.email or user.phone} 开通 {days} 天不限次数",
+        "days_left": days,
     }
 
 
@@ -306,7 +308,7 @@ async def list_novels(db: AsyncSession = Depends(get_db), _: bool = Depends(_ver
             id=n.id,
             name=n.name,
             description=n.description,
-            sort_order=n.sort_order,
+            sort_order=n.sort_order, is_active=n.is_active,
             timeline_count=len(n.timelines) if n.timelines else 0,
             character_count=0,
             created_at=n.created_at,
@@ -338,7 +340,7 @@ async def create_novel(
     await db.refresh(novel)
     return NovelResponse(
         id=novel.id, name=novel.name, description=novel.description,
-        sort_order=novel.sort_order, timeline_count=0, character_count=0, created_at=novel.created_at,
+        sort_order=novel.sort_order, is_active=novel.is_active, timeline_count=0, character_count=0, created_at=novel.created_at,
     )
 
 
@@ -361,7 +363,7 @@ async def get_novel(
         raise HTTPException(status_code=404, detail="小说不存在")
     return NovelResponse(
         id=novel.id, name=novel.name, description=novel.description,
-        sort_order=novel.sort_order,
+        sort_order=novel.sort_order, is_active=novel.is_active,
         timeline_count=len(novel.timelines) if novel.timelines else 0,
         character_count=0,
         created_at=novel.created_at,
@@ -392,11 +394,13 @@ async def update_novel(
         novel.description = data.description
     if data.sort_order is not None:
         novel.sort_order = data.sort_order
+    if data.is_active is not None:
+        novel.is_active = data.is_active
     await db.commit()
     await db.refresh(novel)
     return NovelResponse(
         id=novel.id, name=novel.name, description=novel.description,
-        sort_order=novel.sort_order,
+        sort_order=novel.sort_order, is_active=novel.is_active,
         timeline_count=len(novel.timelines) if novel.timelines else 0,
         character_count=0,
         created_at=novel.created_at,

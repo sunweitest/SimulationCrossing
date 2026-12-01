@@ -116,6 +116,7 @@ async def get_novels(db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(NovelConfig)
         .options(selectinload(NovelConfig.timelines))
+        .where(NovelConfig.is_active.is_(True))
         .order_by(NovelConfig.sort_order, NovelConfig.id)
     )
     novels = result.scalars().all()

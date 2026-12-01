@@ -78,6 +78,17 @@ async def register(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
             detail="必须提供邮箱或手机号"
         )
 
+    # 手机号必须是中国大陆手机号：之前后台里出现了 33333333333 这种乱填的号码，
+    # 既不能用也不能联系，等于占位数据
+    if user_data.phone:
+        import re as _re
+        if not _re.fullmatch(r"1[3-9]\d{9}", user_data.phone.strip()):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="手机号格式不正确（请填 11 位中国大陆手机号）"
+            )
+        user_data.phone = user_data.phone.strip()
+
     # 检查用户是否已存在
     if user_data.email:
         result = await db.execute(select(User).where(User.email == user_data.email))

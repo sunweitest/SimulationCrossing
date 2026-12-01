@@ -18,7 +18,10 @@ export const WORLD_ART = {
   '北宋汴京之变': { slug: 'bianjing', caption: '汴河千帆，终成旧梦' },
   '都市修真': { slug: 'urban', caption: '写字楼里，灵气初醒' },
   '日常生活': { slug: 'daily', caption: '周一早高峰，日子照旧' },
-  '都市霸总': { slug: 'bazong', caption: '三十亿的价码，和一纸婚约' }
+  '都市霸总': { slug: 'bazong', caption: '三十亿的价码，和一纸婚约' },
+  '魔戒远征': { slug: 'mojie', caption: '把戒指带回它出生的山' },
+  '春秋战国': { slug: 'chunqiu', caption: '五百年乱世，礼崩乐坏' },
+  '楚汉争霸': { slug: 'chuhan', caption: '楚河汉界，四年定天下' }
 }
 
 export const FALLBACK_SLUG = 'sanguo'

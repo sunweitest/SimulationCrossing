@@ -5,6 +5,9 @@
 
       <header class="head">
         <h1>定价</h1>
+        <p class="order-hint">
+          想开通：加作者 QQ 后备注「穿越」，把「套餐 + 注册手机号」发过去，我照账号直接开通，不用截图不用转账说明。
+        </p>
         <p class="sub">
           这不是订阅制小说，是每一次 AI 生成都要付钱的服务。所以价格按真实成本定，而不是按章节卖。
         </p>
@@ -113,6 +116,14 @@ function openContact() {
 .head {
   text-align: center;
   margin-bottom: 26px;
+}
+
+.order-hint {
+  margin: 10px auto 0;
+  max-width: 620px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(240, 230, 211, 0.62);
 }
 
 .head h1 {

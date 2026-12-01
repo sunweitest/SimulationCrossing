@@ -1,0 +1,25 @@
+{
+  "size": "1664*928",
+  "style": "电影级概念设定图，写实厚重，低饱和，斜射体积光，胶片颗粒与轻微暗角，16:9 宽画幅。主体位于画面中下部，上方留出天空与远景层次，便于叠加文字。不要出现任何文字、水印、logo、界面元素，不要卡通或二次元风格。",
+  "negative": "text, letters, watermark, logo, signature, UI, HUD, border, frame, cartoon, anime, cel shading, oversaturated, lowres, jpeg artifacts, blurry, deformed hands, extra limbs, duplicate subject",
+  "items": [
+    {
+      "name": "魔戒远征封面-雪山远征",
+      "kind": "cover",
+      "cover_target": "mojie",
+      "prompt": "一行旅人沿着积雪的山脊向前，最前面是个矮小的身影背着邮袋，后面跟着灰袍法师的尖顶帽、背长弓的游侠和宽肩矮人。远处天际线有一座孤山，山顶隐隐透出红光，云层被压得很低。冷灰蓝的雪与暮金色的天光对比，风雪在脚边打旋，史诗感，宽画幅远景，人物剪影小而坚定。"
+    },
+    {
+      "name": "春秋战国封面-诸侯车马",
+      "kind": "cover",
+      "cover_target": "chunqiu",
+      "prompt": "黄土高原上的诸侯会盟：一排战车与旌旗在风里立着，青铜纹样的旗面被吹得绷直，甲士持戈列阵，远处城墙与烽燧。土黄与暗青的色阶，傍晚的斜光把车辙照得很清楚，空气里有尘土。写实的春秋战国壁画质感，宽画幅，庄重、荒凉、有礼器的重量。"
+    },
+    {
+      "name": "楚汉争霸封面-垓下楚歌",
+      "kind": "cover",
+      "cover_target": "chuhan",
+      "prompt": "夜色中的军营与残破旌旗，篝火把铁甲照出赭红的反光，一个披甲的将军背对镜头站在高坡上，远处四面都是火光，围成一个大圈。玄黑与赭红的对比，烟与火星向上飘，画面沉厚，有汉代画像石的粗粝质感，宽画幅史诗夜景。"
+    }
+  ]
+}

@@ -181,28 +181,54 @@
       </div>
     </Transition>
 
-    <!-- 登录用户次数用完：弹窗引导充值 -->
+    <!-- 登录用户次数用完：弹窗直接给三档价 + 一键复制开通信息 -->
     <Transition name="fade">
       <div v-if="showQuotaModal" class="quota-modal-mask" @click.self="showQuotaModal = false">
         <div class="quota-modal">
           <div class="quota-modal-icon">⏳</div>
           <h3>今天的次数用完了</h3>
           <p class="quota-modal-desc">
-            免费次数每天 0 点自动恢复。<br>
-            想现在继续，可以买次数包或开通月卡。
+            每天 0 点自动恢复。想现在继续，选一档，把下面这段发我 QQ 就行。
           </p>
-          <div class="quota-modal-qq">
-            <span class="qq-label">作者 QQ</span>
-            <span class="qq-number">{{ QQ_NUMBER }}</span>
+
+          <div class="plan-list">
+            <button
+              v-for="plan in paidPlans"
+              :key="plan.id"
+              :class="['plan-row', { picked: selectedPlan === plan.id }]"
+              @click="selectedPlan = plan.id"
+            >
+              <span class="plan-name">{{ plan.name }}</span>
+              <span class="plan-price">¥{{ plan.price }}</span>
+              <span class="plan-tag">{{ plan.tag }}</span>
+            </button>
           </div>
-          <p class="quota-modal-tip">
-            {{ qqCopied ? 'QQ 号已复制，去 QQ 搜索添加即可' : '加好友时备注「穿越次数」，作者会尽快回复' }}
-          </p>
+
+          <label class="account-row">
+            <span>我的账号</span>
+            <input
+              v-model="accountInput"
+              class="account-input"
+              type="text"
+              maxlength="40"
+              placeholder="注册用的手机号，方便我找到你"
+            />
+          </label>
+
           <div class="quota-modal-actions">
-            <button class="btn-pricing" @click="goPricing">查看定价与开通</button>
-            <button class="btn-copy-qq" @click="copyQQ">{{ qqCopied ? '✅ 已复制' : '复制 QQ 号' }}</button>
+            <button class="btn-pricing" @click="copyOrder">
+              {{ orderCopied ? '✅ 已复制，去 QQ 粘贴' : '复制开通信息' }}
+            </button>
+            <button class="btn-copy-qq" @click="copyQQ">
+              {{ qqCopied ? '✅ 已复制' : '复制作者 QQ' }}
+            </button>
             <button class="btn-later" @click="showQuotaModal = false">明天再说</button>
           </div>
+
+          <p class="quota-modal-tip">
+            作者 QQ：<strong>{{ QQ_NUMBER }}</strong> · 加好友备注「穿越」，通过后把上一条粘过去，
+            我照账号直接开通（一般当天处理）。
+          </p>
         </div>
       </div>
     </Transition>
@@ -375,6 +401,7 @@ import { useAuthStore } from '@/stores/auth'
 import { gameAPI, communityAPI } from '@/api'
 import { WORLD_AMBIENCE, AMBIENCE_VOLUME, AMBIENCE_DUCKED } from '@/content/ambience'
 import { WORLD_ART, heroOf, thumbOf, captionOf, bgLayers } from '@/utils/worldArt'
+import { PLANS } from '@/content/pricing'
 import { AUTHOR_QQ } from '@/content/contact'
 
 const router = useRouter()
@@ -441,18 +468,39 @@ const goPricing = () => {
   router.push('/pricing')
 }
 const qqCopied = ref(false)
-const copyQQ = async () => {
+const orderCopied = ref(false)
+// 只列需要付钱的三档；免费档没有购买动作
+const paidPlans = computed(() => PLANS.filter((p) => p.id !== 'free'))
+const selectedPlan = ref('pack')
+const accountInput = ref(authStore.user?.phone || authStore.user?.email || '')
+
+const copyText = async (text) => {
   try {
-    await navigator.clipboard.writeText(QQ_NUMBER)
+    await navigator.clipboard.writeText(text)
   } catch (e) {
-    // 非 https 或旧浏览器：退化到选中文本复制
     const el = document.createElement('textarea')
-    el.value = QQ_NUMBER
+    el.value = text
     document.body.appendChild(el)
     el.select()
     document.execCommand('copy')
     document.body.removeChild(el)
   }
+}
+
+const copyOrder = async () => {
+  const plan = paidPlans.value.find((p) => p.id === selectedPlan.value) || paidPlans.value[0]
+  const account = (accountInput.value || '').trim()
+  const text = [
+    `我要开通：${plan.name}（${plan.price} ${plan.unit}，${plan.tag}）`,
+    `账号：${account || '（这里填注册手机号）'}`,
+    '来源：wanchuanyue.com',
+  ].join('\n')
+  await copyText(text)
+  orderCopied.value = true
+  setTimeout(() => { orderCopied.value = false }, 4000)
+}
+const copyQQ = async () => {
+  await copyText(QQ_NUMBER)
   qqCopied.value = true
   setTimeout(() => { qqCopied.value = false }, 3000)
 }
@@ -1404,6 +1452,48 @@ const backToHome = () => {
   user-select: all;
 }
 .quota-modal-tip { margin: 0 0 16px; font-size: 0.81rem; line-height: 1.6; color: #a6a29a; }
+.plan-list { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
+.plan-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "name price" "tag tag";
+  gap: 2px 10px;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 215, 150, 0.22);
+  background: rgba(255, 255, 255, 0.03);
+  color: #f0e6d3;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.plan-row .plan-name { grid-area: name; font-weight: 600; letter-spacing: 1px; }
+.plan-row .plan-price { grid-area: price; color: #ffe9a8; font-weight: 700; }
+.plan-row .plan-tag { grid-area: tag; font-size: 12px; color: rgba(240, 230, 211, 0.6); }
+.plan-row.picked {
+  border-color: rgba(255, 215, 150, 0.7);
+  background: rgba(255, 215, 150, 0.1);
+}
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: rgba(240, 230, 211, 0.75);
+}
+.account-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 215, 150, 0.22);
+  background: rgba(0, 0, 0, 0.35);
+  color: #f0e6d3;
+  font-size: 13px;
+}
+.account-input:focus { outline: none; border-color: rgba(255, 215, 150, 0.6); }
+
 .quota-modal-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .quota-modal-actions button {
   flex: 1;

@@ -17,7 +17,7 @@ export const PLANS = [
     price: '0',
     unit: '元',
     tag: '先玩再说',
-    quota: ['未登录 5 次 / 天', '登录 8 次 / 天', '回溯、看剧情不消耗'],
+    quota: ['未登录 4 次 / 天', '登录后共 6 次 / 天', '回溯、看剧情不消耗'],
     note: '每天 0 点恢复额度',
     cta: '直接开玩',
     highlight: false,

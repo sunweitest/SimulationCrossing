@@ -144,6 +144,8 @@ class NovelConfig(Base):
     name = Column(String, unique=True, nullable=False, index=True)
     description = Column(Text, nullable=True)
     sort_order = Column(Integer, default=0)
+    # 下架：不删内容、不进世界列表、不进 sitemap，老存档仍可继续玩
+    is_active = Column(Boolean, default=True, nullable=False, server_default="true")
     created_at = Column(DateTime, default=now_cn)
 
     timelines = relationship("TimelineConfig", back_populates="novel", cascade="all, delete-orphan")
