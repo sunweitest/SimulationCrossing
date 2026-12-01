@@ -40,6 +40,8 @@ class GameSession(Base):
     novel = Column(String, nullable=False)  # 三国演义/水浒传/明代/清代
     timeline = Column(String, nullable=False)
     character_type = Column(String)  # preset/custom
+    # 对局模式：fun 娱乐（默认）/ pro 专业（导演+多NPC+裁判）
+    mode = Column(String, nullable=False, default="fun", server_default="fun")
 
     # 游戏状态
     points = Column(Integer, default=0)
@@ -136,6 +138,39 @@ class CharacterTimeline(Base):
     initial_choices = Column(JSON, nullable=True)
 
     character = relationship("PresetCharacter", back_populates="timelines")
+
+
+class ProTurnRun(Base):
+    """专业模式的回合运行记录：阶段产物即恢复点，同一 turn_request_id 幂等。"""
+    __tablename__ = "pro_turn_runs"
+    __table_args__ = (UniqueConstraint("session_id", "turn_request_id", name="uq_pro_turn_request"),)
+
+    id = Column(Integer, primary_key=True)
+    session_id = Column(Integer, ForeignKey("game_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
+    turn_request_id = Column(String, nullable=False)
+    stage = Column(String, default="director")     # director / resolved / done
+    status = Column(String, default="running")     # running / done / failed
+    request = Column(JSON, nullable=True)
+    products = Column(JSON, nullable=True)         # brief / npc_actions / resolution
+    scene = Column(JSON, nullable=True)            # 已完成回合的最终场景（重试直接回放）
+    created_at = Column(DateTime, default=now_cn)
+    updated_at = Column(DateTime, default=now_cn, onupdate=now_cn)
+
+
+class ProFact(Base):
+    """专业模式的事实与知情范围：NPC 只能看到 known_by 里有自己的记录。"""
+    __tablename__ = "pro_facts"
+
+    id = Column(Integer, primary_key=True)
+    session_id = Column(Integer, ForeignKey("game_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
+    turn = Column(Integer, default=0)
+    character_key = Column(String, nullable=True)   # 稳定角色键（当前用姓名）
+    text = Column(Text, nullable=False)
+    kind = Column(String, default="event")          # event / rumor / secret
+    visibility = Column(String, default="private")  # public / private
+    source_event = Column(String, nullable=True)
+    known_by = Column(JSON, default=list)
+    created_at = Column(DateTime, default=now_cn)
 
 
 class NovelConfig(Base):

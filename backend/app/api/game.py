@@ -6,6 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 import redis.asyncio as redis
 from redis.exceptions import RedisError
 from app.core.config import settings
+from app.services.pro_engine import ProEngine, enabled_for
 from app.services.quota import get_quota_status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -126,6 +127,7 @@ async def get_novels(db: AsyncSession = Depends(get_db)):
             novel_name=n.name,
             description=n.description,
             timelines=[t.name for t in sorted(n.timelines, key=lambda x: x.sort_order)],
+            pro_available=enabled_for(n.name),
         )
         for n in novels
     ]
@@ -185,6 +187,11 @@ async def create_game_session(
     - **错误**：`404` 世界或时间节点不存在；`422` 参数缺失（预设角色也要求传 gender/age）
     """
     character = data.character
+    mode = (data.mode or "fun").strip().lower()
+    if mode not in ("fun", "pro"):
+        raise HTTPException(status_code=400, detail="mode 只能是 fun 或 pro")
+    if mode == "pro" and not enabled_for(character.novel):
+        raise HTTPException(status_code=400, detail="这个世界暂未开放专业模式")
 
     # 如果是预设角色，获取完整信息
     character_info = None
@@ -233,6 +240,7 @@ async def create_game_session(
         novel=character.novel,
         timeline=character.timeline,
         character_type=character.character_type,
+        mode=mode,
         points=session_character["starting_points"],
         achievements=[]
     )
@@ -408,6 +416,16 @@ async def perform_action(
             context.turns_for_compression,
             context.total_turns,
         )
+
+    # 专业模式：同步接口走同一套导演/NPC/裁判，避免绕过
+    if (game_session.mode or "fun") == "pro":
+        try:
+            pro_plan = await ProEngine.plan(db, game_session, action_data.action)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("PRO_PLAN_FALLBACK_SYNC: %s", exc)
+            pro_plan = None
+        if pro_plan and not pro_plan.fallback_used:
+            character_info = {**character_info, "pro_context": pro_plan.to_context()}
 
     # 调用LLM（使用预组装的 messages，启用按需角色查询）
     raw_response, new_session_id = await GameService.call_llm_api(
@@ -666,12 +684,43 @@ async def perform_action_stream(
 
         new_session_id = game_session_local.session_id
 
+        # 专业模式：导演 → NPC → 裁判，结算结论作为硬约束注入叙事
+        pro_run = None
+        pro_plan = None
+        scene_info = character_info
+        if (game_session_local.mode or "fun") == "pro":
+            pro_run = await ProEngine.begin_run(
+                db, game_session_local, action_data.action, action_data.turn_request_id
+            )
+            if pro_run and pro_run.status == "done" and pro_run.scene:
+                logger.info("PRO_REPLAY: session=%d req=%s", game_session_local.id, action_data.turn_request_id)
+                yield _sse("scene", pro_run.scene)
+                yield _sse("done", {"ok": True, "replayed": True})
+                return
+            yield _sse("status", {"phase": "pro_director", "message": "整理局势"})
+            try:
+                pro_plan = await ProEngine.plan(db, game_session_local, action_data.action)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("PRO_PLAN_FALLBACK: %s", exc)
+                pro_plan = None
+            if pro_plan and pro_plan.fallback_used:
+                pro_plan = None
+            if pro_plan:
+                await ProEngine.save_plan(db, pro_run, pro_plan)
+                yield _sse("agent_activity", {
+                    "brief": pro_plan.brief.get("public_brief", ""),
+                    "pressure": pro_plan.brief.get("pressure", ""),
+                    "cards": pro_plan.cards(),
+                })
+                yield _sse("status", {"phase": "pro_settled", "message": "结果结算完成"})
+                scene_info = {**character_info, "pro_context": pro_plan.to_context()}
+
         yield _sse("status", {"phase": "story", "message": "剧情生成中"})
 
         try:
             story_iter, generated_session_id = await GameService.stream_story_text(
                 action_data.action,
-                character_info,
+                scene_info,
                 game_session_local.session_id,
                 history=context.messages,
                 characters_state=game_session_local.characters_state,
@@ -787,6 +836,15 @@ async def perform_action_stream(
 
         await db.commit()
         await db.refresh(game_session_local)
+
+        if pro_plan:
+            try:
+                await ProEngine.persist_facts(db, game_session_local, pro_plan, turn_index)
+                await db.commit()
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("PRO_FACTS_FAIL: %s", exc)
+            new_scene["pro"] = {"mode": "pro", "resolution": pro_plan.resolution.get("outcome")}
+            await ProEngine.finish_run(db, pro_run, new_scene)
 
         logger.info(
             "ACTION_STREAM_DONE: session_id=%d action=%.30s time=%.1fs points=%d achievements=%d",

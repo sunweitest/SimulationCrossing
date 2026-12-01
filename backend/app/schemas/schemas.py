@@ -147,6 +147,8 @@ class UserAction(BaseModel):
         }
     )
 
+    # 专业模式：同一次行动的重试复用同一个 id，服务端据此幂等，不重复结算
+    turn_request_id: Optional[str] = Field(None, max_length=64)
     action: str = Field(
         ...,
         min_length=1,
@@ -165,6 +167,8 @@ class RewindRequest(BaseModel):
 class GameSessionCreate(BaseModel):
     """创建游戏会话"""
     character: CharacterCreate
+    # fun 娱乐（默认）/ pro 专业；专业模式仅对灰度世界开放
+    mode: Optional[str] = Field("fun", description="fun 娱乐 / pro 专业")
 
 
 class GameSessionResponse(BaseModel):
@@ -179,6 +183,7 @@ class GameSessionResponse(BaseModel):
     novel: str
     timeline: str
     character_type: str
+    mode: str = "fun"
     points: int
     achievements: List[str]
     current_scene: Optional[dict]
@@ -366,3 +371,4 @@ class NovelTimelineResponse(BaseModel):
     novel_name: str
     description: Optional[str] = None
     timelines: List[str] = []
+    pro_available: bool = False

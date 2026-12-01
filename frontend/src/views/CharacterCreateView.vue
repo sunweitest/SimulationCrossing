@@ -269,6 +269,27 @@
             </div>
           </template>
 
+          <div v-if="currentProAvailable" class="mode-picker">
+            <button
+              type="button"
+              class="mode-option"
+              :class="{ active: createMode === 'fun' }"
+              @click="createMode = 'fun'"
+            >
+              <strong>娱乐模式</strong>
+              <span>一口气看故事，AI 顺着你的行动写</span>
+            </button>
+            <button
+              type="button"
+              class="mode-option"
+              :class="{ active: createMode === 'pro' }"
+              @click="createMode = 'pro'"
+            >
+              <strong>专业模式 <em>灰度</em></strong>
+              <span>角色各有目标，行动要结算，胜负看依据</span>
+            </button>
+          </div>
+
           <div v-if="error" class="error-message">{{ error }}</div>
 
           <button
@@ -402,6 +423,12 @@ const form = ref({
 
 // 动态小说/时间节点数据（从 API 加载）
 const novelsData = ref([])
+// 专业模式只对灰度世界开放，是否显示开关由 /api/game/novels 的 pro_available 决定
+const createMode = ref('fun')
+const currentProAvailable = computed(() => {
+  const n = novelsData.value.find(x => x.novel_name === form.value.novel)
+  return !!n?.pro_available
+})
 
 // 硬编码兜底（API 不可用时使用）
 const FALLBACK_NOVELS = {
@@ -854,7 +881,10 @@ const startGame = async () => {
       }
     }
 
-    const session = await gameStore.createGameSession(characterData)
+    const session = await gameStore.createGameSession(
+      characterData,
+      currentProAvailable.value ? createMode.value : 'fun'
+    )
     // 必须把 id 带进 URL：否则刷新页面 / 登录回跳都会丢掉会话，被守卫打回主界面
     router.replace(`/game/${session.id}`)
   } catch (err) {
@@ -866,6 +896,43 @@ const startGame = async () => {
 </script>
 
 <style scoped>
+.mode-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 4px;
+}
+.mode-option {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.mode-option strong { font-size: 15px; }
+.mode-option em {
+  font-style: normal;
+  font-size: 11px;
+  padding: 1px 6px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: rgba(255, 190, 90, 0.18);
+  color: #ffcf87;
+}
+.mode-option span { font-size: 12px; opacity: 0.72; line-height: 1.5; }
+.mode-option.active {
+  border-color: rgba(140, 200, 255, 0.7);
+  background: rgba(90, 160, 255, 0.14);
+}
+@media (max-width: 640px) {
+  .mode-picker { grid-template-columns: 1fr; }
+}
 /* ===== 全屏沉浸布局 ===== */
 .create-immersive {
   position: fixed;

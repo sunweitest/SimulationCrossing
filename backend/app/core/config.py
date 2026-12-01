@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     DEEPSEEK_MAX_HISTORY_TURNS: int = 5      # 保留的最近对话轮数（减少上下文减少出错）
     # 关闭推理模型的思考：reasoning 计入 max_tokens，偶发把预算吃光导致 content 为空；
     # 关掉后延迟明显下降、输出更稳定，代价是复杂剧情的推理略弱
+    # 专业模式灰度：只允许这些世界开专业局（逗号分隔，空=全关）
+    PRO_MODE_WORLDS: str = "三国演义"
     DEEPSEEK_DISABLE_THINKING: bool = True
 
     # 上下文压缩配置

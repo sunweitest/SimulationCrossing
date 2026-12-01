@@ -9,8 +9,8 @@ export const useGameStore = defineStore('game', () => {
   const mySessions = ref([])
   const isSessionsLoading = ref(false)
 
-  const createGameSession = async (characterData) => {
-    const response = await gameAPI.createSession({ character: characterData })
+  const createGameSession = async (characterData, mode = 'fun') => {
+    const response = await gameAPI.createSession({ character: characterData, mode })
     currentSession.value = response
     return response
   }
@@ -50,7 +50,9 @@ export const useGameStore = defineStore('game', () => {
         headers,
         body: JSON.stringify({
           action,
-          game_session_id: currentSession.value.id
+          game_session_id: currentSession.value.id,
+          // 专业模式：同一次行动的重试复用同一个 id，服务端不重复结算
+          turn_request_id: callbacks.turnRequestId || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`)
         })
       })
 
@@ -100,6 +102,7 @@ export const useGameStore = defineStore('game', () => {
         const payload = JSON.parse(dataText)
 
         if (eventName === 'status') callbacks.onStatus?.(payload)
+        if (eventName === 'agent_activity') callbacks.onAgentActivity?.(payload)
         if (eventName === 'story_chunk') callbacks.onStoryChunk?.(payload.delta || '')
         if (eventName === 'scene') {
           finalScene = payload

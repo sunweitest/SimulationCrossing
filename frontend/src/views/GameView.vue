@@ -18,6 +18,7 @@
         <span>{{ gameStore.currentSession?.character_rank }}</span>
         <span class="top-divider">|</span>
         <span>{{ gameStore.currentSession?.novel }} · {{ gameStore.currentSession?.timeline }}</span>
+        <span v-if="isProMode" class="pro-badge" title="专业模式：角色各自行动，结果按依据结算">专业</span>
         <span v-if="gameStore.isGenerating" class="top-streaming-dot" :title="streamStatus"></span>
       </div>
       <div class="top-bar-right">
@@ -83,6 +84,18 @@
       >👁</button>
       <div class="story-text" ref="storyTextEl">
         <p>{{ displayedScene }}</p>
+      </div>
+      <div v-if="proActivity" class="pro-panel">
+        <button class="pro-toggle" @click="proOpen = !proOpen">
+          ⚔ 本回合公开行动 {{ proOpen ? '▾' : '▸' }}
+        </button>
+        <div v-if="proOpen" class="pro-body">
+          <p v-if="proActivity.brief" class="pro-brief">{{ proActivity.brief }}</p>
+          <p v-if="proActivity.pressure" class="pro-pressure">压力：{{ proActivity.pressure }}</p>
+          <p v-for="c in proActivity.cards" :key="c.character" class="pro-card">
+            <strong>{{ c.character }}</strong>{{ c.public ? '：' + c.public : '' }}
+          </p>
+        </div>
       </div>
     </div>
 
@@ -647,6 +660,10 @@ const playSfx = (sfx, sceneKey = '') => {
   }
 }
 const streamStatus = ref('AI正在生成剧情...')
+// 专业模式：本回合的公开行动卡（只有公开动作，不含 NPC 私密意图）
+const proActivity = ref(null)
+const proOpen = ref(true)
+const isProMode = computed(() => (gameStore.currentSession?.mode || 'fun') === 'pro')
 const showSidebar = ref(false)
 
 // ── 回合回溯 ──────────────────────────────────────────────
@@ -892,6 +909,7 @@ const performAction = async (action) => {
   needsLogin.value = false
   isAwaitingOptions.value = true
   streamStatus.value = 'AI正在生成剧情...'
+  proActivity.value = null
 
   try {
     // 保留上一段剧情直到新内容到达：中途失败也不会变成空白页
@@ -910,6 +928,9 @@ const performAction = async (action) => {
           displayedScene.value = ''
         }
         displayedScene.value += delta
+      },
+      onAgentActivity: (payload) => {
+        proActivity.value = payload
       },
       onScene: (scenePayload) => {
         // 流式文本已通过 onStoryChunk 逐字累积，这里只补图片和状态；
@@ -2254,4 +2275,35 @@ const backToHome = () => {
   color: #1d1a12;
   font-weight: 600;
 }
+.pro-badge {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(120, 180, 255, 0.18);
+  color: #a9d3ff;
+  letter-spacing: 1px;
+}
+.pro-panel {
+  margin-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 10px;
+}
+.pro-toggle {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+.pro-body { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.pro-brief { font-size: 13px; opacity: 0.9; }
+.pro-pressure { font-size: 12px; opacity: 0.62; }
+.pro-card {
+  font-size: 13px;
+  line-height: 1.6;
+  padding-left: 10px;
+  border-left: 2px solid rgba(140, 190, 255, 0.5);
+}
+.pro-card strong { margin-right: 2px; color: #bcd9ff; }
 </style>

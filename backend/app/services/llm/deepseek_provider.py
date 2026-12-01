@@ -1235,13 +1235,15 @@ class DeepSeekProvider(LLMProvider):
     ) -> str:
         """构建发送给 LLM 的用户消息"""
         mission_block = self._build_mission_block(character_info)
+        pro_block = character_info.get("pro_context") or ""
+        pro_block = f"\n【本回合裁判结论（已定，不可改写胜负）】\n{pro_block}\n" if pro_block else ""
         return f"""角色信息：
 - 姓名：{character_info['name']}
 - 身份：{character_info['rank']}
 - 背景：{effective_background}
 - 所处世界：{character_info['novel']}
 - 时间节点：{character_info['timeline']}
-{mission_block}
+{mission_block}{pro_block}
 我的行动：「{user_input}」
 
 请根据以上信息生成接下来的剧情。"""

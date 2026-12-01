@@ -1,0 +1,301 @@
+"""专业模式（灰度）：导演 → NPC 各自决策 → 裁判结算 → 交给叙事模型。
+
+只做一件事：把「这一回合场上谁在动、他们各自想干什么、结果怎么判」算清楚，
+然后把这套结论作为硬约束交给现有的叙事链路。叙事、选项、使命、配额、存档全部复用原有实现。
+
+设计取舍（对应 docs/专业模式技术方案-v0.2.md）：
+- 不做第二套行动接口、不引入 LangGraph；阶段产物落 pro_turn_runs。
+- NPC 只拿到自己知道的事实（pro_facts.known_by 过滤），导演的全局视角不下发。
+- 只展示公开行动卡，不返回思维链；失败就降级回娱乐模式，不阻断玩家。
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import re
+import time
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import settings
+from app.models.models import GameSession, PresetCharacter, ProFact, ProTurnRun
+from app.services.game_service import get_provider
+
+logger = logging.getLogger(__name__)
+
+MAX_NPCS = 3
+
+
+def pro_worlds() -> set:
+    raw = (settings.PRO_MODE_WORLDS or "三国演义").replace("，", ",")
+    return {w.strip() for w in raw.split(",") if w.strip()}
+
+
+def enabled_for(novel: str) -> bool:
+    return novel in pro_worlds()
+
+
+@dataclass
+class ProPlan:
+    brief: Dict
+    npc_actions: List[Dict] = field(default_factory=list)
+    resolution: Dict = field(default_factory=dict)
+    fallback_used: bool = False
+
+    def cards(self) -> List[Dict]:
+        """给前端的公开行动卡：只有公开描述，不含意图与私密信息。"""
+        return [
+            {"character": a.get("character"), "public": a.get("public"), "target": a.get("target")}
+            for a in self.npc_actions
+            if a.get("public")
+        ]
+
+    def to_context(self) -> str:
+        lines = []
+        if self.brief.get("public_brief"):
+            lines.append(f"局势：{self.brief['public_brief']}")
+        if self.brief.get("pressure"):
+            lines.append(f"压力：{self.brief['pressure']}")
+        if self.npc_actions:
+            lines.append("本回合其他人的行动：")
+            for a in self.npc_actions:
+                if a.get("public"):
+                    lines.append(f"- {a.get('character')}：{a.get('public')}")
+        r = self.resolution or {}
+        if r:
+            verdict = {"success": "得手", "partial": "部分得手", "fail": "失手"}.get(
+                r.get("outcome"), r.get("outcome", "")
+            )
+            lines.append(f"裁判结论：{verdict}")
+            for reason in (r.get("reasons") or [])[:3]:
+                lines.append(f"依据：{reason}")
+            for cost in (r.get("costs") or [])[:3]:
+                lines.append(f"代价：{cost}")
+            lines.append(
+                "写作要求：以上结论已定，不得改写胜负；把其他人的行动写进场面，"
+                "让读者能从细节里看出这些行动发生过。"
+            )
+        return "\n".join(lines)
+
+
+class ProEngine:
+    # ── 基础调用 ────────────────────────────────────────────
+    @staticmethod
+    async def _json_call(prompt: str, *, max_tokens: int = 700, temperature: float = 0.8,
+                         timeout: float = 45) -> Optional[dict]:
+        provider = get_provider()
+        if not hasattr(provider, "_acreate"):
+            return None
+        try:
+            resp = await provider._acreate(
+                model=settings.DEEPSEEK_MODEL,
+                messages=[
+                    {"role": "system", "content": "你是互动小说的裁判与导演，只输出 JSON，不解释。"},
+                    {"role": "user", "content": prompt},
+                ],
+                stream=False,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                timeout=timeout,
+                extra_body={"thinking": {"type": "disabled"}},
+            )
+            text = (resp.choices[0].message.content or "").strip()
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("PRO_LLM_FAIL: %s", exc)
+            return None
+        match = re.search(r"\{.*\}", text, re.S)
+        if not match:
+            logger.warning("PRO_LLM_NOJSON: %s", text[:120])
+            return None
+        try:
+            return json.loads(match.group(0))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("PRO_LLM_BADJSON: %s | %s", exc, text[:120])
+            return None
+
+    # ── 在场角色 ────────────────────────────────────────────
+    @staticmethod
+    async def pick_present(db: AsyncSession, session: GameSession) -> List[Dict]:
+        rows = (
+            await db.execute(
+                select(PresetCharacter).where(PresetCharacter.novel == session.novel)
+            )
+        ).scalars().all()
+        scene_text = ""
+        if isinstance(session.current_scene, dict):
+            scene_text = session.current_scene.get("scene_description") or ""
+        candidates = [c for c in rows if c.name != session.character_name]
+        if not candidates:
+            return []
+
+        def score(c: PresetCharacter) -> tuple:
+            mentioned = 1 if c.name in scene_text else 0
+            return (mentioned, c.starting_points or 0)
+
+        candidates.sort(key=score, reverse=True)
+        return [
+            {"key": c.name, "name": c.name, "rank": c.rank or "", "background": (c.background or "")[:160]}
+            for c in candidates[:MAX_NPCS]
+        ]
+
+    @staticmethod
+    async def known_facts(db: AsyncSession, session_id: int, character_key: str) -> List[str]:
+        rows = (
+            await db.execute(select(ProFact).where(ProFact.session_id == session_id))
+        ).scalars().all()
+        out = []
+        for f in rows:
+            known = f.known_by or []
+            if character_key in known:
+                out.append(f.text)
+        return out[-8:]
+
+    # ── 编排 ────────────────────────────────────────────────
+    @staticmethod
+    async def plan(db: AsyncSession, session: GameSession, action: str) -> ProPlan:
+        t0 = time.time()
+        present = await ProEngine.pick_present(db, session)
+        scene = (session.current_scene or {}).get("scene_description", "")
+        names = "、".join(p["name"] for p in present) or "无"
+
+        brief_prompt = f"""世界：{session.novel}｜时间节点：{session.timeline}
+玩家角色：{session.character_name}（{session.character_rank}）
+当前场面：{scene[:500]}
+玩家这一回合做了：{action}
+场上其他角色：{names}
+
+请以导演视角整理这一回合：
+- public_brief：一句话说清此刻场上的局势（谁占上风、什么还没解决），不超过 40 字。
+- pressure：这一回合的时间/恶化压力，不超过 25 字。
+- stakes：玩家失败会失去什么，不超过 20 字。
+- present：这一回合真正会出手的角色名，从「场上其他角色」里选，最多 3 个，宁少勿多。
+
+只输出 JSON：{{"public_brief": "...", "pressure": "...", "stakes": "...", "present": ["名字"]}}"""
+        brief = await ProEngine._json_call(brief_prompt, max_tokens=400) or {}
+        if not brief.get("public_brief"):
+            # 导演失败 → 交由调用方降级
+            return ProPlan(brief={}, fallback_used=True)
+
+        wanted = [n for n in (brief.get("present") or []) if n]
+        acting = [p for p in present if p["name"] in wanted][:MAX_NPCS] or present[:1]
+
+        async def npc_turn(p: Dict) -> Optional[Dict]:
+            facts = await ProEngine.known_facts(db, session.id, p["key"])
+            fact_text = "\n".join(f"- {f}" for f in facts) or "（你只知道眼前看到的事）"
+            prompt = f"""你是{session.novel}里的{p['name']}，{p['rank']}。
+你的底色：{p['background']}
+你此刻知道的事（只有这些，别的一概不知）：
+{fact_text}
+
+场上局势：{brief.get('public_brief')}
+压力：{brief.get('pressure')}
+{session.character_name}刚刚：{action}
+
+按你自己的目标行动一次。你看不到别人的计划，也不许知道你没被告知的事。
+- intent：你这一步想达成什么，不超过 20 字。
+- action：你具体做什么，不超过 30 字。
+- target：动作指向的人或物。
+- public：旁人一眼能看见的动作描述，不超过 24 字（这句会给玩家看）。
+
+只输出 JSON：{{"intent": "...", "action": "...", "target": "...", "public": "..."}}"""
+            data = await ProEngine._json_call(prompt, max_tokens=300, temperature=0.9, timeout=40)
+            if not data:
+                return None
+            data["character"] = p["name"]
+            data["key"] = p["key"]
+            return data
+
+        npc_results = await asyncio.gather(*(npc_turn(p) for p in acting), return_exceptions=True)
+        npc_actions = [r for r in npc_results if isinstance(r, dict)]
+
+        resolver_prompt = f"""你是裁判。判定这一回合的结果。
+
+玩家：{session.character_name}（{session.character_rank}）
+玩家行动：{action}
+局势：{brief.get('public_brief')}｜压力：{brief.get('pressure')}｜赌注：{brief.get('stakes')}
+其他角色的行动：
+{chr(10).join(f"- {a['character']}：{a.get('action')}（意图：{a.get('intent')}）" for a in npc_actions) or '- 无'}
+
+判定规则：行动与局势、身份相符才算得手；力量或信息明显不足只能是部分得手或失手；
+不能让玩家一句话解决整场冲突。给出 outcome（success / partial / fail）、reasons（1-3 条依据）、
+costs（0-2 条代价）、facts（0-2 条本回合产生的新事实，每条要写 known_by 名单，只能包含亲历者）。
+
+只输出 JSON：{{"outcome": "partial", "reasons": ["..."], "costs": ["..."],
+"facts": [{{"text": "<=30字", "known_by": ["角色名"]}}]}}"""
+        resolution = await ProEngine._json_call(resolver_prompt, max_tokens=500, temperature=0.6) or {}
+        if resolution.get("outcome") not in ("success", "partial", "fail"):
+            resolution = {**resolution, "outcome": "partial", "reasons": resolution.get("reasons") or ["裁判输出无效，按部分得手处理"]}
+
+        plan = ProPlan(brief=brief, npc_actions=npc_actions, resolution=resolution)
+        logger.info(
+            "PRO_PLAN_OK: session=%d npcs=%d outcome=%s %.1fs",
+            session.id, len(npc_actions), resolution.get("outcome"), time.time() - t0,
+        )
+        return plan
+
+    # ── 事实写回 ────────────────────────────────────────────
+    @staticmethod
+    async def persist_facts(db: AsyncSession, session: GameSession, plan: ProPlan,
+                            turn_index: int) -> None:
+        participants = {session.character_name} | {a["character"] for a in plan.npc_actions}
+        for item in (plan.resolution.get("facts") or [])[:2]:
+            text = (item.get("text") or "").strip()
+            if not text:
+                continue
+            known = [n for n in (item.get("known_by") or []) if n in participants] or [session.character_name]
+            db.add(ProFact(
+                session_id=session.id, turn=turn_index, character_key=known[0],
+                text=text, kind="event", visibility="private",
+                source_event=f"turn:{turn_index}", known_by=known,
+            ))
+
+    # ── 运行记录（幂等 / 恢复点）────────────────────────────
+    @staticmethod
+    async def begin_run(db: AsyncSession, session: GameSession, action: str,
+                        turn_request_id: Optional[str]) -> Optional[ProTurnRun]:
+        if not turn_request_id:
+            return None
+        existing = (
+            await db.execute(
+                select(ProTurnRun).where(
+                    ProTurnRun.session_id == session.id,
+                    ProTurnRun.turn_request_id == turn_request_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if existing:
+            return existing
+        run = ProTurnRun(
+            session_id=session.id, turn_request_id=turn_request_id,
+            stage="director", status="running", request={"action": action},
+        )
+        db.add(run)
+        await db.commit()
+        await db.refresh(run)
+        return run
+
+    @staticmethod
+    async def save_plan(db: AsyncSession, run: Optional[ProTurnRun], plan: ProPlan) -> None:
+        if not run:
+            return
+        run.stage = "resolved"
+        run.products = {
+            "brief": plan.brief, "npc_actions": plan.npc_actions,
+            "resolution": plan.resolution, "fallback_used": plan.fallback_used,
+        }
+        run.status = "running"
+        await db.commit()
+
+    @staticmethod
+    async def finish_run(db: AsyncSession, run: Optional[ProTurnRun], scene: dict) -> None:
+        if not run:
+            return
+        run.stage = "done"
+        run.status = "done"
+        run.scene = scene
+        await db.commit()
