@@ -23,7 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.models.models import GameSession, PresetCharacter, ProFact, ProTurnRun
+from app.models.models import CharacterTimeline, GameSession, PresetCharacter, ProFact, ProTurnRun
 from app.services.game_service import get_provider
 
 logger = logging.getLogger(__name__)
@@ -114,23 +114,36 @@ class ProEngine:
             logger.warning("PRO_LLM_FAIL: %s", exc)
             return None
         match = re.search(r"\{.*\}", text, re.S)
-        if not match:
+        parsed = None
+        if match:
+            try:
+                parsed = json.loads(match.group(0))
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("PRO_LLM_BADJSON: %s | %s", exc, text[:120])
+        if parsed is None:
             logger.warning("PRO_LLM_NOJSON: %s", text[:120])
+            # 开了思考的那一次，思维链会吃掉 max_tokens 导致 JSON 被截断；关思考重试一次
+            if thinking:
+                return await ProEngine._json_call(
+                    prompt, max_tokens=max_tokens, temperature=temperature,
+                    timeout=timeout, thinking=False,
+                )
             return None
-        try:
-            return json.loads(match.group(0))
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("PRO_LLM_BADJSON: %s | %s", exc, text[:120])
-            return None
+        return parsed
 
     # ── 在场角色 ────────────────────────────────────────────
     @staticmethod
     async def pick_present(db: AsyncSession, session: GameSession) -> List[Dict]:
         rows = (
             await db.execute(
-                select(PresetCharacter).where(PresetCharacter.novel == session.novel)
+                select(PresetCharacter)
+                .join(CharacterTimeline, CharacterTimeline.character_id == PresetCharacter.id)
+                .where(
+                    PresetCharacter.novel == session.novel,
+                    CharacterTimeline.timeline == session.timeline,
+                )
             )
-        ).scalars().all()
+        ).scalars().unique().all()
         scene_text = ""
         if isinstance(session.current_scene, dict):
             scene_text = session.current_scene.get("scene_description") or ""
@@ -145,7 +158,8 @@ class ProEngine:
         candidates.sort(key=score, reverse=True)
         return [
             {"key": c.name, "name": c.name, "rank": c.rank or "", "background": (c.background or "")[:160]}
-            for c in candidates[:MAX_NPCS]
+            # 候选给 5 个，真正出手最多 3 个：让导演有得选，也别让场面变成一锅粥
+            for c in candidates[:5]
         ]
 
     @staticmethod
@@ -166,7 +180,7 @@ class ProEngine:
         t0 = time.time()
         present = await ProEngine.pick_present(db, session)
         scene = (session.current_scene or {}).get("scene_description", "")
-        names = "、".join(p["name"] for p in present) or "无"
+        names = "、".join(f"{p['name']}（{p['rank']}）" for p in present) or "无"
 
         brief_prompt = f"""世界：{session.novel}｜时间节点：{session.timeline}
 玩家角色：{session.character_name}（{session.character_rank}）
@@ -178,19 +192,31 @@ class ProEngine:
 - public_brief：一句话说清此刻场上的局势（谁占上风、什么还没解决），不超过 40 字。
 - pressure：这一回合的时间/恶化压力，不超过 25 字。
 - stakes：玩家失败会失去什么，不超过 20 字。
-- present：这一回合真正会出手的角色名，从「场上其他角色」里选，最多 3 个，宁少勿多。
+- present：这一回合真正会出手的角色名，从「场上其他角色」里选 **2–3 个**——同一场面里坐着/站着的其他人都能对玩家这一动作做出反应，别只给一个人。
+- solo：只有当场面里确实只剩一个人能行动（单人对峙、其他人都已离场/无关）时才填 true，并在 present 里只留 1 个。
 
-只输出 JSON：{{"public_brief": "...", "pressure": "...", "stakes": "...", "present": ["名字"]}}"""
+只输出 JSON：{{"public_brief": "...", "pressure": "...", "stakes": "...", "present": ["名字"], "solo": false}}"""
         think_director = settings.PRO_THINKING in ("director_resolver", "all")
         # 导演要协调全局，值得开思考；思考链不落库、不下发
-        brief = await ProEngine._json_call(brief_prompt, max_tokens=400, timeout=90,
-                                          thinking=think_director) or {}
+        brief = await ProEngine._json_call(
+            brief_prompt, max_tokens=900 if think_director else 400,
+            timeout=90, thinking=think_director,
+        ) or {}
         if not brief.get("public_brief"):
             # 导演失败 → 交由调用方降级
             return ProPlan(brief={}, fallback_used=True)
 
         wanted = [n for n in (brief.get("present") or []) if n]
-        acting = [p for p in present if p["name"] in wanted][:MAX_NPCS] or present[:1]
+        acting = [p for p in present if p["name"] in wanted][:MAX_NPCS]
+        if not acting:
+            acting = present[:2]
+        # 导演偷懒只点一个人时补到 2 个：一个人唱独角戏不像"多角色在场"，玩家会觉得亏
+        if len(acting) < 2 and not brief.get("solo") and len(present) >= 2:
+            for p in present:
+                if p not in acting:
+                    acting.append(p)
+                if len(acting) >= 2:
+                    break
 
         async def npc_turn(p: Dict) -> Optional[Dict]:
             facts = await ProEngine.known_facts(db, session.id, p["key"])
@@ -236,8 +262,10 @@ costs（0-2 条代价）、facts（0-2 条本回合产生的新事实，每条�
 只输出 JSON：{{"outcome": "partial", "reasons": ["..."], "costs": ["..."],
 "facts": [{{"text": "<=30字", "known_by": ["角色名"]}}]}}"""
         think_resolver = settings.PRO_THINKING in ("director_resolver", "all")
-        resolution = await ProEngine._json_call(resolver_prompt, max_tokens=500, temperature=0.6,
-                                                timeout=90, thinking=think_resolver) or {}
+        resolution = await ProEngine._json_call(
+            resolver_prompt, max_tokens=1100 if think_resolver else 500,
+            temperature=0.6, timeout=90, thinking=think_resolver,
+        ) or {}
         if resolution.get("outcome") not in ("success", "partial", "fail"):
             resolution = {**resolution, "outcome": "partial", "reasons": resolution.get("reasons") or ["裁判输出无效，按部分得手处理"]}
 
