@@ -1550,6 +1550,46 @@ class DeepSeekProvider(LLMProvider):
             logger.warning("NEXT_ACT_GEN_FAIL: %s", str(e)[:160])
             return None
 
+    async def generate_initial_choices(self, character_info: Dict) -> Optional[list]:
+        """自定义角色：开局现拟三条贴合身份的具体行动（调用方负责超时与兜底）。"""
+        prompt = f"""你要给一个刚穿越的人写 3 条开局可以立刻做的具体行动。
+
+人物：{character_info.get('name')}，{character_info.get('rank')}，{character_info.get('age')}岁，{character_info.get('gender')}
+世界：{character_info.get('novel')}　时间节点：{character_info.get('timeline')}
+背景：{(character_info.get('background') or '')[:300]}
+
+要求：
+- 三条各走一个方向：①先处理眼前最急的事 ②冒险、对抗或赌一把 ③从人嘴里或现场摸清情况。
+- 每条 8~16 个汉字，动词开头，写"做什么"，不写心理，不加标点结尾，不写序号。
+- 必须落到这个身份此刻真能碰到的具体物件或人物上，不要写"观察环境"这类空话。
+- 三条里最多一条用"问"，抓人的动词最多一次，其余用递、放、挡、听、数、藏、不出声这类更冷的动作。
+
+只输出 JSON 数组，例如 ["把账本翻到最后一页", "当着众人撕了那份名单", "给门口的老仆递一碗水"]"""
+
+        try:
+            resp = await self._acreate(
+                model=settings.DEEPSEEK_MODEL,
+                messages=[{"role": "user", "content": prompt}],
+                stream=False,
+                temperature=0.95,
+                max_tokens=220,
+                timeout=8,
+                extra_body={"thinking": {"type": "disabled"}},
+            )
+            text = (resp.choices[0].message.content or "").strip()
+            match = re.search(r"\[.*\]", text, re.DOTALL)
+            if not match:
+                raise ValueError(f"no array: {text[:80]}")
+            arr = json.loads(match.group(0))
+            out = [str(x).strip().strip(".!?。！？\"'“”") for x in arr]
+            out = [x for x in out if 4 <= len(x) <= 24]
+            if len(out) < 3:
+                raise ValueError(f"too few: {arr}")
+            return out[:3]
+        except Exception as e:  # noqa: BLE001
+            logger.warning("CUSTOM_CHOICES_FAIL: %s", e)
+            return None
+
     async def generate_mission(self, character_info: Dict) -> Optional[Dict]:
         """给自定义角色按背景生成一条使命（开局时调用一次）。"""
         prompt = f"""你要给一个自定义角色设计这一局的主线使命。

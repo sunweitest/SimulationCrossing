@@ -250,18 +250,31 @@ async def create_game_session(
         })
     game_session.mission_state = GameService.init_mission_state(mission_def)
 
+    # 自定义角色：开局现拟三条行动（失败回退通用三条，不阻塞开局）
+    initial_choices = GameService.DEFAULT_INITIAL_CHOICES
+    if not (character.character_type == "preset" and character_info):
+        initial_choices = await GameService.generate_custom_choices({
+            "name": session_character["name"],
+            "rank": session_character["rank"],
+            "age": session_character["age"],
+            "gender": session_character["gender"],
+            "background": session_character.get("background") or "",
+            "novel": character.novel,
+            "timeline": character.timeline,
+        })
+
     # 创建初始场景
     if character.character_type == "preset" and character_info:
         initial_scene = {
             "scene_description": character_info['initial_scene_desc'],
-            "choices": ["开始按原剧情初始发展", "尝试改变剧情走向", "先观察环境"],
+            "choices": character_info.get("initial_choices") or GameService.DEFAULT_INITIAL_CHOICES,
             "game_update": {"points_awarded": 0, "new_achievement": f"成为{session_character['name']}"}
         }
         game_session.achievements.append(f"成为{session_character['name']}")
     else:
         initial_scene = {
             "scene_description": f"你穿越到了{character.novel}的{character.timeline}时期，成为了{character.rank}。你需要决定下一步的行动",
-            "choices": ["开始按原剧情初始发展", "尝试改变剧情走向", "先观察环境"],
+            "choices": initial_choices,
             "game_update": {"points_awarded": 0, "new_achievement": "穿越开始"}
         }
         game_session.achievements.append("穿越开始")

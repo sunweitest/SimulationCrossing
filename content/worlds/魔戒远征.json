@@ -62,7 +62,13 @@
             ],
             "deadline_turns": 10,
             "stakes": "一个村子，和一枚戒指"
-          }
+          },
+          "initial_choices": [
+            "把戒指倒进邮袋夹层",
+            "推开后窗翻进菜窖",
+            "数村口马蹄声有几匹"
+          ],
+          "initial_choices_hash": "0ba29de3f2af"
         },
         "迷雾山道": {
           "background": "你们在山里走了十一天，向导跑了，粮食只剩三天的。",
@@ -86,7 +92,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "三天口粮，一座山"
-          }
+          },
+          "initial_choices": [
+            "按住咳血那人的肩递水袋",
+            "摸黑钻进左边矮人矿道",
+            "数剩下的三天粮问谁还咳"
+          ],
+          "initial_choices_hash": "00a356f89715"
         },
         "精灵王庭": {
           "background": "精灵的城在林子里，光是绿的。他们待你客气，但你的武器被留在门外。",
@@ -110,7 +122,13 @@
             ],
             "deadline_turns": 10,
             "stakes": "一句理由，和一支箭"
-          }
+          },
+          "initial_choices": [
+            "把戒指推回桌边不松手",
+            "攥紧邮袋往门口挪半步",
+            "问精灵王谁替半身人送信"
+          ],
+          "initial_choices_hash": "a5f3797d5fd6"
         },
         "白城围城": {
           "background": "白城的墙很高，敌人更多。城里开始缺粮，也开始有人开门。",
@@ -134,7 +152,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一座城，和一排房子"
-          }
+          },
+          "initial_choices": [
+            "下令守军推断墙堵门洞",
+            "点火炸掉东门旁那排民房",
+            "问第一个开门的守兵谁下的令"
+          ],
+          "initial_choices_hash": "000667e30fa8"
         },
         "火之山": {
           "background": "最后的路上只剩两个人。火在下面，戒指在你手里，它在说话。",
@@ -158,7 +182,13 @@
             ],
             "deadline_turns": 8,
             "stakes": "一枚戒指，和所有你想要的"
-          }
+          },
+          "initial_choices": [
+            "捏紧戒指举到火口边缘",
+            "把戒指朝岩浆扔过去",
+            "回头听同伴喊什么"
+          ],
+          "initial_choices_hash": "66069f216033"
         }
       }
     },
@@ -194,7 +224,13 @@
             ],
             "deadline_turns": 10,
             "stakes": "一队人，和一条假路"
-          }
+          },
+          "initial_choices": [
+            "让年轻人先去村口挡追兵",
+            "把戒指藏进半身人邮袋里",
+            "问半身人邮袋里最沉的信是谁的"
+          ],
+          "initial_choices_hash": "ccec3fbc1a7b"
         },
         "迷雾山道": {
           "background": "山里的风把你的袍子吹得像旗子。你感觉到戒指在往东边拽你们。",
@@ -218,7 +254,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一条暗道，几盏不该有的灯"
-          }
+          },
+          "initial_choices": [
+            "伸手按住石门上的新划痕",
+            "把灰袍铺在雪里盖住矮人刻纹",
+            "数门缝里透出的火光有几点"
+          ],
+          "initial_choices_hash": "77ede8d4188d"
         },
         "精灵王庭": {
           "background": "精灵认得你，也记得你上一次带走的东西。他们不为难你，只是让你坐了很久。",
@@ -242,7 +284,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一圈痕迹，一支队伍的信任"
-          }
+          },
+          "initial_choices": [
+            "把手伸到王面前摊开指节",
+            "把戒指推过石桌推向队伍",
+            "问精灵王上次我带走了什么"
+          ],
+          "initial_choices_hash": "b67db1532ba9"
         },
         "白城围城": {
           "background": "守城的将军不信法师，只信人多。他能用的只有墙和火。",
@@ -266,7 +314,13 @@
             ],
             "deadline_turns": 8,
             "stakes": "一段墙，一句不信"
-          }
+          },
+          "initial_choices": [
+            "俯身贴地把耳朵按在墙根砖上",
+            "把火油罐推给将军指向东墙根",
+            "数将军脚边还剩几桶水"
+          ],
+          "initial_choices_hash": "9eab40163f7c"
         },
         "火之山": {
           "background": "你的力气只够走到半山。你知道自己会死在这里，这不算坏结局。",
@@ -290,7 +344,13 @@
             ],
             "deadline_turns": 8,
             "stakes": "二十步，一只手"
-          }
+          },
+          "initial_choices": [
+            "把法杖横插进熔岩挡在他身前",
+            "高举法杖烧断他脚下的岩桥",
+            "低声问他戒指此刻在说什么"
+          ],
+          "initial_choices_hash": "f91f097faf83"
         }
       }
     },
@@ -326,7 +386,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "三支箭，二十户人家"
-          }
+          },
+          "initial_choices": [
+            "数村口未熄的灯有几户",
+            "把三支箭插在河岸泥里",
+            "问树下等的人马蹄声几匹"
+          ],
+          "initial_choices_hash": "9da271ce7ab2"
         },
         "迷雾山道": {
           "background": "你在最后面走，这样谁掉队你都看得见。",
@@ -350,7 +416,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一串脚印，一条队"
-          }
+          },
+          "initial_choices": [
+            "蹲下用手掌量脚印的宽度",
+            "抽出短刀横在脚印来路上",
+            "数前面队伍的人头少了谁"
+          ],
+          "initial_choices_hash": "2e2221dc3834"
         },
         "精灵王庭": {
           "background": "精灵收走了你的弓，说会还。你不太信，但你没得选。",
@@ -374,7 +446,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一把短刀，一座城"
-          }
+          },
+          "initial_choices": [
+            "握短刀贴墙挪到门侧",
+            "推门缝递出半块干粮",
+            "数门外脚步与呼吸间隔"
+          ],
+          "initial_choices_hash": "feb429bb98c1"
         },
         "白城围城": {
           "background": "你在城墙上守了六天，射空了四壶箭。第七天，箭没了。",
@@ -398,7 +476,13 @@
             ],
             "deadline_turns": 8,
             "stakes": "一段墙，一个孩子"
-          }
+          },
+          "initial_choices": [
+            "抬脚把第一架梯子踹离墙头",
+            "抽出短刀扑向墙上爬来的敌人",
+            "把九岁传令兵按在垛口后问他后面还有几队"
+          ],
+          "initial_choices_hash": "5859c14f9fe8"
         },
         "火之山": {
           "background": "你断后断到最后，箭壶空了，刀也卷了口。",
@@ -422,7 +506,13 @@
             ],
             "deadline_turns": 8,
             "stakes": "三十步，一次"
-          }
+          },
+          "initial_choices": [
+            "搭箭对准半身人的后脚跟",
+            "把空箭壶砸向碎石坡引开注意",
+            "数前面还剩几个能站着的"
+          ],
+          "initial_choices_hash": "1dc107deb35d"
         }
       }
     },
@@ -458,7 +548,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "七根钉子，一条河"
-          }
+          },
+          "initial_choices": [
+            "抡锤砸正桥桩断口",
+            "扛起钉子跳进河里",
+            "问岸边谁有粗绳"
+          ],
+          "initial_choices_hash": "fa2e1e883a02"
         },
         "迷雾山道": {
           "background": "矿道是矮人开的，你认得墙上的刻纹，也认得那些不该出现的新的凿痕。",
@@ -482,7 +578,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一个洞，几把锤子"
-          }
+          },
+          "initial_choices": [
+            "侧耳贴住矿壁数洞那边的话音",
+            "抽铁锤磕碎洞口松动的凿痕",
+            "递火把给身后人先探洞里深浅"
+          ],
+          "initial_choices_hash": "7248f1c5f4e0"
         },
         "精灵王庭": {
           "background": "精灵的锻造比你见过的都好，你一边看一边生气。",
@@ -506,7 +608,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一把锤子，一把刀"
-          }
+          },
+          "initial_choices": [
+            "把师父的锤子搁上精灵的砧台",
+            "抡起卷口刀劈王庭的铁砧",
+            "问匠人这锤子他们打算怎么供"
+          ],
+          "initial_choices_hash": "530bb7dd256c"
         },
         "白城围城": {
           "background": "城门被撞得直响时，你在门后顶着那根横木。",
@@ -530,7 +638,13 @@
             ],
             "deadline_turns": 8,
             "stakes": "一根横木，一扇门"
-          }
+          },
+          "initial_choices": [
+            "用肩膀顶住横木裂缝处",
+            "拆下自己铠甲垫在门后",
+            "问守门士兵城里哪户存有木料"
+          ],
+          "initial_choices_hash": "6dae0cad1fe3"
         },
         "火之山": {
           "background": "你的腿在上一场里断了，是你自己接的，接歪了。",
@@ -554,7 +668,13 @@
             ],
             "deadline_turns": 8,
             "stakes": "一条石脊，一副断腿"
-          }
+          },
+          "initial_choices": [
+            "把断腿别在石脊缝里卡死",
+            "抡铁锤砸碎脚下石棱",
+            "数身后追兵脚步声还剩几下"
+          ],
+          "initial_choices_hash": "701a09ffba26"
         }
       }
     }

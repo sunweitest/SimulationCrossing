@@ -62,7 +62,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "迟到被老板当众点名，季度评优直接没你的份"
-          }
+          },
+          "initial_choices": [
+            "按住车门缝硬挤上去",
+            "把背包甩到两排外空座",
+            "问旁边大妈这站停多久"
+          ],
+          "initial_choices_hash": "fd3e3df56183"
         },
         "项目上线前夜": {
           "background": "版本明天早上八点发，你负责的那块三个月没动过，今天突然报错。",
@@ -86,7 +92,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "发版失败全组背锅，你负责的模块被永久移出主线"
-          }
+          },
+          "initial_choices": [
+            "把凉泡面推一边盯住日志刷屏",
+            "拔网线掐断泄漏地址的上下文",
+            "翻小周亮着的显示器看提交记录"
+          ],
+          "initial_choices_hash": "418320a05c56"
         },
         "年底考核": {
           "background": "述职报告写了七页，PPT 三十张，你的名字排在组里最后一个。",
@@ -110,7 +122,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "排名垫底进末位，年终奖砍半，明年调薪轮不到你"
-          }
+          },
+          "initial_choices": [
+            "抬手把空调出风口挡板拨向自己",
+            "把七页述职报告推过桌面",
+            "问老板上个月支付超时投诉数"
+          ],
+          "initial_choices_hash": "17c6dd5b25e3"
         }
       },
       "image": "/images/characters/日常生活/林一.webp"
@@ -146,7 +164,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "林一团队通宵崩溃离职，项目上线即崩盘。"
-          }
+          },
+          "initial_choices": [
+            "把老板刚加回的五个需求标红发群里",
+            "推给林一一句保你们但得砍到九",
+            "数研发今晚还剩几个人在线"
+          ],
+          "initial_choices_hash": "69bd41e7aaba"
         },
         "年底考核": {
           "background": "你带的项目上线三次，崩了两次，第三次没人知道是你连夜改的回滚方案。",
@@ -170,7 +194,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "功劳永远归别人，明年考核依旧「还行」。"
-          }
+          },
+          "initial_choices": [
+            "把回滚方案推回老板面前",
+            "替老板把第三次上线的故障单翻到凌晨那页",
+            "问旁边同事谁记得第三次崩了多久"
+          ],
+          "initial_choices_hash": "041a5d869b72"
         }
       },
       "image": "/images/characters/日常生活/何晴.webp"
@@ -206,7 +236,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "凑不齐房租，店被收回，红烧肉秘方压箱底。"
-          }
+          },
+          "initial_choices": [
+            "进后厨数出三十份红烧肉的分量",
+            "把传单上的买一送一价格抄到黑板",
+            "递根烟给房东问隔壁月租多少"
+          ],
+          "initial_choices_hash": "345b21b5a71c"
         },
         "春节回家": {
           "background": "你三年没回老家过年，今年媳妇说必须回。店交给谁，是个问题。",
@@ -230,7 +266,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "找不到人看店，只能关门，老顾客流失，妈失望。"
-          }
+          },
+          "initial_choices": [
+            "拨通店里伙计电话问明天能不能顶班",
+            "把身份证拍在案板上让媳妇去车站排队",
+            "翻出手机通话记录数这月谁问过招工"
+          ],
+          "initial_choices_hash": "8d4c0ed82e0a"
         }
       },
       "image": "/images/characters/日常生活/王富贵.webp"
@@ -266,7 +308,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "客人闹到老板回来，这桌六百块免单，你半天白干，老板娘还会记你一笔。"
-          }
+          },
+          "initial_choices": [
+            "把拖把横在八号桌边挡住过道",
+            "端一盘凉菜推到八号桌客人面前",
+            "问八号桌客人头发是在哪道菜里"
+          ],
+          "initial_choices_hash": "c8a9ee32097e"
         },
         "春节回家": {
           "background": "你答应了家里，今年带钱回去。箱子最底下压着一个信封。",
@@ -290,7 +338,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "数不清楚就上车，钱不够家里失望；留下加班，妈年夜饭多摆一副空碗筷。"
-          }
+          },
+          "initial_choices": [
+            "蹲下拉开箱子数信封里的钱",
+            "按掉群里消息改买返程票",
+            "问检票员今天最晚一班几点"
+          ],
+          "initial_choices_hash": "1065f755326b"
         }
       },
       "image": "/images/characters/日常生活/李小满.webp"
@@ -326,7 +380,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "考察资格被取消，下次提级至少再等三年，老刘直接上位。"
-          }
+          },
+          "initial_choices": [
+            "按住桌上最上面那张材料",
+            "把考察名单推到老刘面前",
+            "问老刘名额消息从哪听来"
+          ],
+          "initial_choices_hash": "983ff7e5615d"
         },
         "周一早高峰": {
           "background": "你要在八点半前赶到一个小区，居民投诉楼下烧烤摊熏得开不了窗。",
@@ -350,7 +410,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "工单超时通报，本月绩效扣光，烧烤摊照常熏楼上的老太太。"
-          }
+          },
+          "initial_choices": [
+            "接起12345工单问清烧烤摊具体楼号",
+            "拧电门闯过红灯抄近道",
+            "拦住路口卖煎饼的大姐打听摊主脾气"
+          ],
+          "initial_choices_hash": "9795a653c44d"
         }
       },
       "image": "/images/characters/日常生活/周正.webp"
@@ -386,7 +452,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "签名发版后缺陷流到线上，背锅的是你，不是改断言的人。"
-          }
+          },
+          "initial_choices": [
+            "调出日志比对断言修改时间戳",
+            "把四十七个用例的原始记录打包锁进本地加密盘",
+            "问最后提交代码的研发今晚谁碰过分支"
+          ],
+          "initial_choices_hash": "801e1fc340ee"
         }
       },
       "image": "/images/characters/日常生活/沈舟.webp"
@@ -422,7 +494,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "包里若有合同或现金，丢了他赔不起，头两小时的车钱也白跑"
-          }
+          },
+          "initial_choices": [
+            "翻公文包夹层找名片",
+            "抄小巷别住那辆地铁接驳车",
+            "问地铁口卖煎饼的大姐"
+          ],
+          "initial_choices_hash": "1cdc812e1832"
         }
       },
       "image": "/images/characters/日常生活/老陈.webp"
@@ -458,7 +536,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "考核垫底，全年绩效扣光，六个小区的经费也悬了。"
-          }
+          },
+          "initial_choices": [
+            "拧开保温杯去接满热水",
+            "把编好的台账整本塞进碎纸机",
+            "拨通李阿姨电话问三号楼谁常在家"
+          ],
+          "initial_choices_hash": "88a2a2609a2e"
         }
       },
       "image": "/images/characters/日常生活/张桂兰.webp"
@@ -494,7 +578,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "再吃一张罚单，今天白跑半天，还可能被站点降星。"
-          }
+          },
+          "initial_choices": [
+            "拎起两袋餐冲下六楼",
+            "把餐挂便利店门把手上就跑",
+            "问便利店店员第三单取餐口在哪"
+          ],
+          "initial_choices_hash": "76b9b04051a4"
         },
         "春节回家": {
           "background": "你买了腊月二十九的站票。今年攒了两万一，给爸妈一人买了一件羽绒服。",

@@ -62,7 +62,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "画院裁撤此画，画师被逐，你失去一次警醒的机会。"
-          }
+          },
+          "initial_choices": [
+            "提笔在虹桥图上落款题跋",
+            "把画中挑担人指给画院待诏看",
+            "递给画院押班一锭墨问挑担人是谁"
+          ],
+          "initial_choices_hash": "d92917d334bb"
         },
         "靖康之变": {
           "background": "城破了，你被押着往北走。",
@@ -86,7 +92,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "画被搜走焚毁，挑担人的画样从此失传，无人再记得汴京的桥。"
-          }
+          },
+          "initial_choices": [
+            "把虹桥图残卷塞进衣内贴住腰",
+            "朝金兵马蹄前推过去半幅画样",
+            "问身后哭的人挑担画样在哪"
+          ],
+          "initial_choices_hash": "833fc331ffc3"
         }
       },
       "image": "/images/characters/北宋汴京之变/赵佶.webp"
@@ -122,7 +134,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "御驾一出，禁军当夜溃散，宫眷百官尽陷，汴京不待十日即破。"
-          }
+          },
+          "initial_choices": [
+            "把官帽摘下搁在丹墀上再磕头",
+            "挡在御驾前抽出李纲的笏板",
+            "问殿角中书舍人谁在拟南巡诏"
+          ],
+          "initial_choices_hash": "8e390a6d6185"
         },
         "靖康之变": {
           "background": "你早已被贬在外，听闻汴京城破。",
@@ -146,7 +164,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "信被截，康王不知京城已破，勤王之师无主，赵氏再无翻身之日。"
-          }
+          },
+          "initial_choices": [
+            "用镇纸压住纸上洇开的墨",
+            "把书房窗牖推落半扇挡人眼",
+            "唤老仆进来问城外驿道哪条还通"
+          ],
+          "initial_choices_hash": "c3ef6b5de987"
         }
       },
       "image": "/images/characters/北宋汴京之变/李纲.webp"
@@ -182,7 +206,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "账一露，台谏四条大罪齐上，第四任相位和艮岳一起停工。"
-          }
+          },
+          "initial_choices": [
+            "合上账册推给门外候着的人",
+            "抽出一页超支条子就灯烧了",
+            "叫候着的人进来数花石车数"
+          ],
+          "initial_choices_hash": "d6b5d1ea1c1d"
         },
         "花石纲": {
           "background": "东南民变，弹章雪片一样飞来。",
@@ -206,7 +236,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "只要一本递上去，你就是花石纲的替罪羊，儿孙流放，家产抄没。"
-          }
+          },
+          "initial_choices": [
+            "抽走最上面那本弹章压在烛台下",
+            "把十七本弹章全推进炭盆里烧了",
+            "唤值夜的堂吏报方腊军到了哪一州"
+          ],
+          "initial_choices_hash": "e2c5dc9e26ef"
         }
       },
       "image": "/images/characters/北宋汴京之变/蔡京.webp"
@@ -242,7 +278,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "御史台一查，虚报之罪落在你头上，副将先斩、你二十年军功清零。"
-          }
+          },
+          "initial_choices": [
+            "把军帐里报功文书全部推到副将面前",
+            "抽出腰刀砍掉桌角立军令",
+            "数清州府缴来的首级木匣"
+          ],
+          "initial_choices_hash": "671e01900d44"
         },
         "金兵南下": {
           "background": "你奉命守太原，见势不妙，带兵南撤。",
@@ -266,7 +308,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "奏表迟一日，弃城之罪先到汴京：你赐死，张孝纯满门陪葬。"
-          }
+          },
+          "initial_choices": [
+            "令亲兵把跪者拖出辕门",
+            "烧掉太原府库带不走的粮册",
+            "问马前跪者南岸渡口还剩几条船"
+          ],
+          "initial_choices_hash": "6b14ee58ba3f"
         }
       },
       "image": "/images/characters/北宋汴京之变/童贯.webp"
@@ -302,7 +350,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "校稿一散进行囊，此书终生再无定本。"
-          }
+          },
+          "initial_choices": [
+            "按住泼湿的碑帖边角晾平",
+            "把茶盏推给明诚赌第三行",
+            "数明诚袖里藏了几卷旧帖"
+          ],
+          "initial_choices_hash": "27e83a93dd74"
         },
         "金兵南下": {
           "background": "兵祸将至，你要带着十几车金石南逃。",
@@ -326,7 +380,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "车多赶不上渡口，连彝鼎一起丢给乱兵。"
-          }
+          },
+          "initial_choices": [
+            "抽出最上面一箱彝鼎另放车尾",
+            "把单子递到赵明诚手里让他划掉次等",
+            "数每辆车轮轴听车夫报箱笼数"
+          ],
+          "initial_choices_hash": "9ca77bdb8b0a"
         },
         "南渡": {
           "background": "过江之后，你一个人整理残存的稿子。",
@@ -350,7 +410,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "潮气一浸，明诚半生心血烂成纸泥。"
-          }
+          },
+          "initial_choices": [
+            "把半阕词推到邻家女子面前",
+            "将残稿压进炭盆边烘着",
+            "问邻家女子江对岸谁家还收字纸"
+          ],
+          "initial_choices_hash": "7a833e0a0eaa"
         }
       },
       "image": "/images/characters/北宋汴京之变/李清照.webp"
@@ -386,7 +452,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "慢一刻，三千人在睡梦里被踏营，你头一个死。"
-          }
+          },
+          "initial_choices": [
+            "把鼓槌塞进鼓手怀里让他连擂三通",
+            "攥紧长枪朝马蹄声方向迎出十步",
+            "问换哨的伙夫营外几时起的马蹄声"
+          ],
+          "initial_choices_hash": "75335c10254a"
         },
         "南渡": {
           "background": "你已在军中有了名字，可汴京回不去了。",
@@ -410,7 +482,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "桥一断，三百户人家和二十车粮都留在北岸，再没人回来接。"
-          }
+          },
+          "initial_choices": [
+            "勒马回身朝空城挥鞭",
+            "策马冲进城去截二十车粮",
+            "把马鞭递给身后催行的兵卒"
+          ],
+          "initial_choices_hash": "66a9e9e4884d"
         }
       },
       "image": "/images/characters/北宋汴京之变/岳飞.webp"
@@ -446,7 +524,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "谈崩则城破军屠，常胜军与你的家眷没一个能活"
-          }
+          },
+          "initial_choices": [
+            "把信使按在案前重念条款",
+            "烧掉燕京城头三处疑兵烽火",
+            "递块碎银给信使问金营谁主事"
+          ],
+          "initial_choices_hash": "ed2849f16a31"
         }
       },
       "image": "/images/characters/北宋汴京之变/郭药师.webp"
@@ -482,7 +566,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "诏书一发，李纲罢去，三镇拱手让人；跪着的人被当作乱民拿办。"
-          }
+          },
+          "initial_choices": [
+            "把联名状高举过头顶压住宫门前的喧哗",
+            "解下腰间太学生名刺塞进守门禁军手里",
+            "问身边喊名字的人宫门今日当值的押班是谁"
+          ],
+          "initial_choices_hash": "0a44560fb6cb"
         },
         "靖康之变": {
           "background": "城破之后，你被押赴刑场。",
@@ -506,7 +596,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "名册一入金营，三百家同学按名株连，一个也活不成。"
-          }
+          },
+          "initial_choices": [
+            "把那块饼掰开塞进袖中名册",
+            "朝扔饼那人喊一声太学陈东",
+            "低头数囚车旁金兵人数"
+          ],
+          "initial_choices_hash": "c622ae03188b"
         }
       },
       "image": "/images/characters/北宋汴京之变/陈东.webp"
@@ -542,7 +638,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "交不出卷便被逐出画院，这卷稿子也会被当废纸烧掉。"
-          }
+          },
+          "initial_choices": [
+            "把画纸翻到摊子那页，数桥头几个摊",
+            "掏出最后几文钱，买下大娘的炊饼",
+            "问船工收桅杆前桥头谁先摆摊"
+          ],
+          "initial_choices_hash": "51a5c6c50070"
         },
         "南渡": {
           "background": "过江之后，你凭记忆重画那座桥。",
@@ -566,7 +668,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "问不出来，那座桥就只剩你一个人的模糊记忆，再无人能证。"
-          }
+          },
+          "initial_choices": [
+            "按住笔管数桥头空出的墨点",
+            "把长卷推到窗边淋雨",
+            "问檐下避雨的脚夫南来几时"
+          ],
+          "initial_choices_hash": "c569e012973b"
         }
       },
       "image": "/images/characters/北宋汴京之变/张择端.webp"
@@ -602,7 +710,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "磕坏一块花石赔不起，船被扣，七八个弟兄白干半年。"
-          }
+          },
+          "initial_choices": [
+            "抄起船桨顶住滚动的花石",
+            "解开船尾缆绳借水力硬撑过桥",
+            "问桥头老卒这桥墩吃水多深"
+          ],
+          "initial_choices_hash": "3eb6df5c9596"
         },
         "靖康之变": {
           "background": "城破那年，你的船被征去运人。",
@@ -626,7 +740,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "船被收走或挤翻，岸上那些妇人和孩子就再没船可渡。"
-          }
+          },
+          "initial_choices": [
+            "把婆子往舱里一推腾出手来",
+            "抽篙横挡挤上船的官眷",
+            "问管事南岸还有几趟可跑"
+          ],
+          "initial_choices_hash": "34e9b336efd7"
         }
       },
       "image": "/images/characters/北宋汴京之变/老范.webp"
@@ -662,7 +782,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "空手回去，妹妹熬不过这个冬天，抓药的机会再没有第二回。"
-          }
+          },
+          "initial_choices": [
+            "折回三楼雅间门口听花石纲的底细",
+            "揣上蟹壳溜进后厨顺走半坛好酒",
+            "把抹布甩上肩问账房今晚缺不缺跑腿"
+          ],
+          "initial_choices_hash": "60b06e4d667b"
         },
         "金兵南下": {
           "background": "围城之后，樊楼关了门。",
@@ -686,7 +812,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "门一破，掌柜被打死，面被抢光，一楼的伙计熬不过三天。"
-          }
+          },
+          "initial_choices": [
+            "抵住门板听外头几个人",
+            "把柴刀推给掌柜",
+            "问掌柜砸门的是哪路人"
+          ],
+          "initial_choices_hash": "aae639699488"
         }
       },
       "image": "/images/characters/北宋汴京之变/小六.webp"
@@ -722,7 +854,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "垛口一破，墙后曲子坊里你那刚满月的儿子和媳妇，一个也活不了。"
-          }
+          },
+          "initial_choices": [
+            "抓起老兵的弓搭箭射推梯金兵",
+            "推倒垛口油锅砸向云梯",
+            "问身旁老兵这段墙还剩几人"
+          ],
+          "initial_choices_hash": "146bbe4a9e98"
         },
         "靖康之变": {
           "background": "城破了，你混在百姓里往南跑。",
@@ -746,7 +884,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "被溃兵认出是禁军，孩子当场被夺走，一家人从此散在城外。"
-          }
+          },
+          "initial_choices": [
+            "把孩子的头按进自己衣襟里",
+            "挤到城门洞前找守门兵递上腰牌",
+            "问旁边挑担的老汉南薰门还开不开"
+          ],
+          "initial_choices_hash": "1b6f5e0aed9e"
         }
       },
       "image": "/images/characters/北宋汴京之变/赵大.webp"
@@ -782,7 +926,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "误期整批退货，坊主扣三个月工钱，她攒的嫁妆钱和嫁衣都得当掉。"
-          }
+          },
+          "initial_choices": [
+            "把绣绷挪回窗边劈出八股丝线",
+            "把坊主堵在门口立下交验的期限",
+            "问坊主这批凤凰尾羽验的是哪一道工"
+          ],
+          "initial_choices_hash": "2b3eea453af9"
         },
         "靖康之变": {
           "background": "城破那日，绣坊的门被砸开了。",
@@ -806,7 +956,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "被搜出来，人拖走，绣绷连同那半只凤凰一起被扔进火里。"
-          }
+          },
+          "initial_choices": [
+            "用绣绷压住柴堆边的铜剪",
+            "把凤凰绣绷塞进灶膛灰里",
+            "数前院脚步并听染房动静"
+          ],
+          "initial_choices_hash": "ed88748ff252"
         }
       },
       "image": "/images/characters/北宋汴京之变/阿绣.webp"

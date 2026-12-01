@@ -62,7 +62,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "条款一旦签下，公司核心团队将被对方拆散吞并。"
-          }
+          },
+          "initial_choices": [
+            "伸手把第七页翻到律师面前",
+            "把整份文件推回给对面的人",
+            "问律师这条是谁加的"
+          ],
+          "initial_choices_hash": "566d046ef797"
         },
         "一纸婚约": {
           "background": "两家签下的合约型婚约，有效期一年。你签字那天，对方家的人一个都没来。",
@@ -86,7 +92,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "无人到场，婚约被当成废纸，两家合作项目全部停摆。"
-          }
+          },
+          "initial_choices": [
+            "叫司机把车直接开去对方老宅",
+            "把签好的婚约拍在对方家门厅桌上",
+            "问律师对方家今天谁在城里"
+          ],
+          "initial_choices_hash": "4aa79079fffc"
         },
         "董事会逼宫": {
           "background": "三票之差，有人要在今天换掉董事长。你手里还有一张没打出去的牌。",
@@ -110,7 +122,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "程序被绕过，董事长当场换人，你七年的布局一夜清空。"
-          }
+          },
+          "initial_choices": [
+            "翻开文件念出章程第十二条",
+            "把三票差额的名单推到长桌中央",
+            "问顾清和那三票是谁签的"
+          ],
+          "initial_choices_hash": "acda556b80fc"
         }
       },
       "image": "/images/characters/都市霸总/陆时衍.webp"
@@ -146,7 +164,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "天亮前拿不到签字，董事会将投票撤换她，七年职位一夜清零。"
-          }
+          },
+          "initial_choices": [
+            "发语音回他只谈书面条款",
+            "把三十亿报价单推回去加一条",
+            "数桌上凉咖啡杯听他呼吸"
+          ],
+          "initial_choices_hash": "f72cfa14375b"
         },
         "公关危机": {
           "background": "一段录音上了热搜，股价三分钟跌了七个点。录音里有你的声音。",
@@ -170,7 +194,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "午盘前止不住跌，董事会将启动问责，她的部门被拆散，下属跟着失业。"
-          }
+          },
+          "initial_choices": [
+            "拔掉投影线让录音停在第四秒",
+            "把手机推到公关总监面前拨律师短号",
+            "问会议室后排谁最早听到这段录音"
+          ],
+          "initial_choices_hash": "dcad31c0a88f"
         }
       },
       "image": "/images/characters/都市霸总/苏晚.webp"
@@ -206,7 +236,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "苏晚不签字，明早董事会直接表决，你的团队被拆散。"
-          }
+          },
+          "initial_choices": [
+            "横跨一步挡在苏晚面前",
+            "把报价表推到她眼前翻到第三条",
+            "问她电梯里那半拍是不是在看数字"
+          ],
+          "initial_choices_hash": "c6c3780479cc"
         },
         "董事会逼宫": {
           "background": "你手上有三张代理票，投给谁，谁就赢。",
@@ -230,7 +266,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "苏晚被踢出董事会，你手里的票变成一张废纸。"
-          }
+          },
+          "initial_choices": [
+            "回拨陆家电话报三票一口价",
+            "把代理票锁进保险柜再发照片",
+            "问写字楼保安陆家今晚来过谁"
+          ],
+          "initial_choices_hash": "c8dc478ee269"
         }
       },
       "image": "/images/characters/都市霸总/沈亦舟.webp"
@@ -266,7 +308,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "不签，工作室被收回；签得无声，以后两年没人记得她是谁。"
-          }
+          },
+          "initial_choices": [
+            "把二十页协议推回长桌中央",
+            "抽走对面男人指间的签字笔",
+            "问左侧递笔的人第七条谁写的"
+          ],
+          "initial_choices_hash": "6ee9d90e7f81"
         },
         "分家": {
           "background": "老爷子病危，遗嘱还封着。你在这个家待了两年，只有一本画满草图的本子是你自己的。",
@@ -290,7 +338,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "本子被收走，她两年里唯一属于自己的东西就没了。"
-          }
+          },
+          "initial_choices": [
+            "把本子塞进外套内衬藏好",
+            "绕到走廊尽头打断他们争遗嘱",
+            "问律师遗嘱封条谁签的字"
+          ],
+          "initial_choices_hash": "d63e0c6f0dc7"
         }
       },
       "image": "/images/characters/都市霸总/林知锦.webp"
@@ -326,7 +380,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "表决通过，你当场被架空，办公室当晚清空。"
-          }
+          },
+          "initial_choices": [
+            "收好营业执照复印件锁进抽屉",
+            "把复印件推到秘书面前",
+            "问秘书张董到了没有"
+          ],
+          "initial_choices_hash": "7afde5cee4de"
         },
         "分家": {
           "background": "遗嘱在你手里放了三个月，还没签字。",
@@ -350,7 +410,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "文件被律师带走，你失去最后修改分配的余地。"
-          }
+          },
+          "initial_choices": [
+            "拿笔在签名处签下名字",
+            "把遗嘱推到心电图机旁",
+            "问陆振邦遗嘱留给谁"
+          ],
+          "initial_choices_hash": "50902a4f4d4f"
         }
       },
       "image": "/images/characters/都市霸总/陆振邦.webp"
@@ -386,7 +452,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "钩子暴露，林知锦被家族逼着删掉条款，她再无退路。"
-          }
+          },
+          "initial_choices": [
+            "按住折角那页推到林知锦手边",
+            "抽走第七条那页折进自己西装内袋",
+            "问林知锦她的律师几点到"
+          ],
+          "initial_choices_hash": "c2848a2da0ff"
         },
         "公关危机": {
           "background": "录音的原始文件在你手里，比热搜上那版长四十七秒。",
@@ -410,7 +482,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "完整版晚一步，被点名的人先被董事会踢出局，录音永远作废。"
-          }
+          },
+          "initial_choices": [
+            "拨给顾清和的助理约明早七点见面",
+            "把完整录音拷进U盘藏进内袋",
+            "数第4秒后敲桌声数了十七下"
+          ],
+          "initial_choices_hash": "26d50b3c1688"
         }
       },
       "image": "/images/characters/都市霸总/顾清和.webp"
@@ -446,7 +524,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "录音若外泄，陆时衍下台，周砚被开除并遭行业封杀。"
-          }
+          },
+          "initial_choices": [
+            "抽出手机备份卡掰断",
+            "把车钥匙扔进副驾脚垫下",
+            "问来电的人谁拿到过会议音频"
+          ],
+          "initial_choices_hash": "146848e1b378"
         }
       },
       "image": "/images/characters/都市霸总/周砚.webp"
@@ -482,7 +566,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "三个月调查作废，线人不再信任，你被调离财经口。"
-          }
+          },
+          "initial_choices": [
+            "拨通主编电话压着嗓子报空白段",
+            "把截图发上匿名财经论坛挂录音原文件",
+            "揣录音笔去何曼常蹲的交易所后门"
+          ],
+          "initial_choices_hash": "955e880449c7"
         },
         "分家": {
           "background": "你见过遗嘱的原件，比现在流传的版本多两页。",
@@ -506,7 +596,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "旧版遗嘱生效，陆家长子独吞，线人丢饭碗。"
-          }
+          },
+          "initial_choices": [
+            "把录音笔收回包里挡住车窗视线",
+            "走过去敲陆家车窗递上记者证",
+            "问门卫律师今天从哪个门进出"
+          ],
+          "initial_choices_hash": "faa37f2a7466"
         }
       },
       "image": "/images/characters/都市霸总/何曼.webp"

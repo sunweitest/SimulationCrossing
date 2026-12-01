@@ -62,7 +62,13 @@
             ],
             "deadline_turns": 10,
             "stakes": "一句话，四十万人"
-          }
+          },
+          "initial_choices": [
+            "握紧长戟挡在帐门口稳住发抖的兵",
+            "把戟往地上一顿高声应一句破釜沉舟",
+            "凑近传令兵问秦军围了几道口子"
+          ],
+          "initial_choices_hash": "862308c526fa"
         },
         "鸿门夜宴": {
           "background": "你站在帐外的阴影里，能听见里面的酒令和刀鞘轻响。",
@@ -86,7 +92,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一柄戟，一个机会"
-          }
+          },
+          "initial_choices": [
+            "横戟挡在帐门正中",
+            "数帐内刀鞘碰响了几声",
+            "问守门的执戟郎范增出来几次"
+          ],
+          "initial_choices_hash": "ac0b610712a5"
         },
         "彭城之战": {
           "background": "你已经在汉营。汉王给你三万人，让你去抄楚军的后路。",
@@ -110,7 +122,13 @@
             ],
             "deadline_turns": 11,
             "stakes": "三万人，两个方向"
-          }
+          },
+          "initial_choices": [
+            "摊开地图指彭城以东的空白",
+            "把三万人的令箭推给传令兵改道",
+            "唤来斥候问楚军后队几日粮草"
+          ],
+          "initial_choices_hash": "ac3a2e115e0a"
         },
         "荥阳对峙": {
           "background": "两军在荥阳耗了两年，粮道比刀更要命。你被派去北方，独自开一条战线。",
@@ -134,7 +152,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "五个国，两万人"
-          }
+          },
+          "initial_choices": [
+            "把新募兵册摊在案上逐个点名",
+            "推一车粮去齐使营前叫卖",
+            "问斥候齐王近月在历下聚兵多少"
+          ],
+          "initial_choices_hash": "70ad7d5b576d"
         },
         "垓下之夜": {
           "background": "十面埋伏都摆好了。你站在高处，听见楚歌从四面响起来。",
@@ -158,7 +182,13 @@
             ],
             "deadline_turns": 10,
             "stakes": "八百骑，三十万"
-          }
+          },
+          "initial_choices": [
+            "数八百骑往哪个方向冲",
+            "放走东面缺口那一队楚骑",
+            "问传令兵四面楚歌是谁先唱的"
+          ],
+          "initial_choices_hash": "fe8083c4cc67"
         }
       }
     },
@@ -194,7 +224,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一卷兵书，一个人"
-          }
+          },
+          "initial_choices": [
+            "接过他的碗吃一口再放下",
+            "把兵书推到刘邦面前让他当场讲",
+            "问旁边执戟的兵卒刘邦平日睡哪"
+          ],
+          "initial_choices_hash": "87d511510e68"
         },
         "鸿门夜宴": {
           "background": "项伯夜里来找你，说项羽明天要打刘邦，让你快走。你欠他一条命。",
@@ -218,7 +254,13 @@
             ],
             "deadline_turns": 8,
             "stakes": "一条命，一场酒"
-          }
+          },
+          "initial_choices": [
+            "把鞋踢正压住帐门缝",
+            "推醒刘邦递上酒樽",
+            "问项伯项羽营中谁掌令"
+          ],
+          "initial_choices_hash": "bdc1731f7ffd"
         },
         "彭城之战": {
           "background": "汉军五十六万被项羽三万骑打散，汉王逃到下邑，车上的两个孩子被推下去过。",
@@ -242,7 +284,13 @@
             ],
             "deadline_turns": 11,
             "stakes": "三个名字，一个天下"
-          }
+          },
+          "initial_choices": [
+            "按住马扎问三个名字谁先动",
+            "把汉王推下车的那只手递过去",
+            "数下邑残兵还剩几队"
+          ],
+          "initial_choices_hash": "dfa6e02b0116"
         },
         "荥阳对峙": {
           "background": "楚汉相持，汉王想退兵。你说不能退，退了就再没有第二次。",
@@ -266,7 +314,13 @@
             ],
             "deadline_turns": 10,
             "stakes": "一双筷子，六个国"
-          }
+          },
+          "initial_choices": [
+            "把手中筷子搁到郦食其案前",
+            "拿筷子在地上划出六国旧地",
+            "问郦食其六国后人先谢楚还是先谢汉"
+          ],
+          "initial_choices_hash": "3ae68d1755f8"
         },
         "垓下之夜": {
           "background": "合围之前，你让人把楚地的歌教给了汉军。",
@@ -290,7 +344,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一夜楚歌，一个天下"
-          }
+          },
+          "initial_choices": [
+            "低声问韩信还剩几营未唱",
+            "把令旗推给韩信让他压住中军",
+            "召降卒问四面楚歌哪面最响"
+          ],
+          "initial_choices_hash": "f76e86005b9f"
         }
       }
     },
@@ -326,7 +386,13 @@
             ],
             "deadline_turns": 10,
             "stakes": "五万人，一条河"
-          }
+          },
+          "initial_choices": [
+            "把宋义的人头扔进锅里煮了分给士兵",
+            "下令凿沉所有渡船只留三日口粮",
+            "数清河对岸秦军灶火有几处"
+          ],
+          "initial_choices_hash": "a975821218cb"
         },
         "鸿门夜宴": {
           "background": "刘邦先入关，派人守着函谷关不让你进。你四十万军，他十万。",
@@ -350,7 +416,13 @@
             ],
             "deadline_turns": 8,
             "stakes": "一个刘邦，四十万兵"
-          }
+          },
+          "initial_choices": [
+            "举玉玦推到项羽案前",
+            "按剑起身挡在刘邦席前",
+            "问项伯刘邦入关带了多少人"
+          ],
+          "initial_choices_hash": "383768e30f2b"
         },
         "彭城之战": {
           "background": "刘邦纠集五十六万人占你的都城。你带三万精骑回师，一天之内赶到。",
@@ -374,7 +446,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "三万人，五十六万"
-          }
+          },
+          "initial_choices": [
+            "抽刀劈翻睢水岸边挡道的汉军辎重车",
+            "把霸王戟往南一指亲率八百骑直插汉王中军",
+            "问刚抓的汉军俘虏刘邦帅旗往哪边退"
+          ],
+          "initial_choices_hash": "ea0a1960d38f"
         },
         "荥阳对峙": {
           "background": "你们在荥阳耗了两年。你的粮道越来越长，他的越来越稳。",
@@ -398,7 +476,13 @@
             ],
             "deadline_turns": 10,
             "stakes": "一条鸿沟，几十万人"
-          }
+          },
+          "initial_choices": [
+            "把汉使的议和书推到案上",
+            "摔碎酒爵当场吓一吓汉使",
+            "问身边亲兵军中还有几日口粮"
+          ],
+          "initial_choices_hash": "8469da133499"
         },
         "垓下之夜": {
           "background": "你被围在垓下，兵不满万，粮尽。四面响起了楚歌。",
@@ -422,7 +506,13 @@
             ],
             "deadline_turns": 8,
             "stakes": "八百骑，一条江"
-          }
+          },
+          "initial_choices": [
+            "伸手按住虞姬握剑的手腕",
+            "翻身上乌骓冲向东面营垒",
+            "数帐外还剩几名执戟卫士"
+          ],
+          "initial_choices_hash": "1988cac18a51"
         }
       }
     },
@@ -458,7 +548,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一碗汤，一营的怨"
-          }
+          },
+          "initial_choices": [
+            "把汤碗放回他剑旁矮几",
+            "当着他面吹熄帐中油灯",
+            "蹲到帐外听巡卒换岗闲话"
+          ],
+          "initial_choices_hash": "ada3526c968a"
         },
         "鸿门夜宴": {
           "background": "宴上的酒是你温的。你站在屏风后，能看见每个人的手。",
@@ -482,7 +578,13 @@
             ],
             "deadline_turns": 8,
             "stakes": "一柄剑，一条命"
-          }
+          },
+          "initial_choices": [
+            "捧温酒壶绕到项庄身侧挡剑路",
+            "把虞姬的舞袖甩到刘邦案前",
+            "数屏风外甲士的脚步声辨方位"
+          ],
+          "initial_choices_hash": "d5fb6d671bac"
         },
         "彭城之战": {
           "background": "大军倾巢而出，营里只剩老弱。你被留下看着粮草和几百个家眷。",
@@ -506,7 +608,13 @@
             ],
             "deadline_turns": 9,
             "stakes": "一库粮，几百口人"
-          }
+          },
+          "initial_choices": [
+            "挡在库房门前张开双臂",
+            "把火把扔向兵卒脚下的干草",
+            "听清老卒嘴里喊的领头名字"
+          ],
+          "initial_choices_hash": "767dd860eda5"
         },
         "荥阳对峙": {
           "background": "两年对峙，你从楚营的琴声里听出人心散了。军中的楚歌开始走调。",
@@ -530,7 +638,13 @@
             ],
             "deadline_turns": 10,
             "stakes": "一个偏将，一营人心"
-          }
+          },
+          "initial_choices": [
+            "把偏将拉到帐后听巡逻脚步远去",
+            "递偏将一块饼让他天亮前离营",
+            "问偏将昨夜还有谁跟他提过降字"
+          ],
+          "initial_choices_hash": "2fb01130630b"
         },
         "垓下之夜": {
           "background": "四面都是楚歌。你听出来了：那不是楚人在唱，是汉军在学楚人的调。",
@@ -554,7 +668,1189 @@
             ],
             "deadline_turns": 8,
             "stakes": "一夜，一把剑"
-          }
+          },
+          "initial_choices": [
+            "按住他握酒盏的手背",
+            "把帐角那把剑鞘推到帐外",
+            "贴耳听帐后楚歌里夹的北方口音"
+          ],
+          "initial_choices_hash": "df1ef0efa3b4"
+        }
+      }
+    },
+    {
+      "name": "刘邦",
+      "gender": "男性",
+      "age": 48,
+      "rank": "沛公·汉王",
+      "starting_points": 50,
+      "role": "main",
+      "background": "泗水亭长出身，好酒好色，会用人。他打不过项羽，但他知道谁能打赢；他一次次输得只剩几个人，又一次次被人扶起来。",
+      "image": "/images/characters/楚汉争霸/刘邦.webp",
+      "timelines": {
+        "巨鹿破秦": {
+          "background": "你是沛县起事的一支小队伍，兵不满三千，投在项梁名下。",
+          "initial_scene": "项梁战死，楚军群龙无首。项羽在巨鹿破釜沉舟，诸侯都去投他，没人看你一眼。",
+          "mission": {
+            "title": "在没有你的功劳簿上争一席",
+            "goal": "拿到一块自己的地盘，且不被项羽吞掉",
+            "stages": [
+              {
+                "name": "先去见谁"
+              },
+              {
+                "name": "打哪一座城"
+              },
+              {
+                "name": "对项羽怎么报功"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "一块地盘"
+          },
+          "initial_choices": [
+            "派樊哙去项梁灵前守灵探诸侯动静",
+            "带三千人连夜渡河抢巨鹿城外粮道",
+            "递酒给楚军老卒问项羽几时拔营"
+          ],
+          "initial_choices_hash": "4ea23c87d661"
+        },
+        "鸿门夜宴": {
+          "background": "项羽四十万兵在新丰，你只有十万，还先入了关。",
+          "initial_scene": "项伯夜里来报：明天项王要请你赴宴。帐外的人都在等你的决定。",
+          "mission": {
+            "title": "去不去那场宴",
+            "goal": "活着回来，且不让项羽先动手",
+            "stages": [
+              {
+                "name": "先见项伯"
+              },
+              {
+                "name": "带谁去"
+              },
+              {
+                "name": "席上先说什么"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一条命"
+          },
+          "initial_choices": [
+            "把项伯按在席上问清项羽脾气",
+            "当夜带张良先入新丰递降书",
+            "数清帐下还能打的骑卒有几多"
+          ],
+          "initial_choices_hash": "8626e7c429d3"
+        },
+        "彭城之战": {
+          "background": "你趁项羽北去打齐，拿下彭城。他只带三万骑回来。",
+          "initial_scene": "败报一封接一封。你的军已经散了，身边只剩几十骑。风沙很大。",
+          "mission": {
+            "title": "收拢败兵",
+            "goal": "活着退出去，且让这几十骑还肯跟着你",
+            "stages": [
+              {
+                "name": "先往哪退"
+              },
+              {
+                "name": "把家眷托给谁"
+              },
+              {
+                "name": "对追兵做什么"
+              }
+            ],
+            "deadline_turns": 9,
+            "stakes": "几十骑"
+          },
+          "initial_choices": [
+            "勒住马缰吼住身边几十骑别散",
+            "把汉王旗插在土坡上引败兵来",
+            "问老卒楚骑离此还有多少里"
+          ],
+          "initial_choices_hash": "1b0164b9e533"
+        },
+        "荥阳对峙": {
+          "background": "你和项羽隔着一条鸿沟对峙。粮道被断，城里开始吃人。",
+          "initial_scene": "陈平说可以用反间计，让项羽疑范增。要花黄金四万斤，你没有那么多。",
+          "mission": {
+            "title": "用四万斤黄金离间",
+            "goal": "让项羽自己砍掉一只手臂",
+            "stages": [
+              {
+                "name": "先凑出多少"
+              },
+              {
+                "name": "派谁去散谣言"
+              },
+              {
+                "name": "怎么让范增自己走"
+              }
+            ],
+            "deadline_turns": 12,
+            "stakes": "一个亚父"
+          },
+          "initial_choices": [
+            "把库中最后一箱金抬到陈平脚边",
+            "押上汉王印信向关中豪商借金",
+            "问陈平项羽营中谁最贪财"
+          ],
+          "initial_choices_hash": "5de62da9375a"
+        },
+        "垓下之夜": {
+          "background": "项羽被围在垓下。你已经在想着怎么治天下。",
+          "initial_scene": "韩信、彭越、英布的兵马都到了。帐里在争：项羽死后，谁的地盘归谁。",
+          "mission": {
+            "title": "分天下，还是先杀项羽",
+            "goal": "让联军不散，且让项羽跑不掉",
+            "stages": [
+              {
+                "name": "先答应韩信什么"
+              },
+              {
+                "name": "围哪一面留口子"
+              },
+              {
+                "name": "抓住项羽之后怎么办"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一个天下"
+          },
+          "initial_choices": [
+            "按住韩信面前的舆图不说话",
+            "把封地竹简推给彭越先画押",
+            "问英布楚营还剩几道鹿角"
+          ],
+          "initial_choices_hash": "5e9eb6e90368"
+        }
+      }
+    },
+    {
+      "name": "萧何",
+      "gender": "男性",
+      "age": 45,
+      "rank": "汉丞相",
+      "starting_points": 45,
+      "role": "main",
+      "background": "沛县小吏，刘邦起事他管后勤。入咸阳别人抢金银，他抢秦国的户籍图册。楚汉四年，他一直在关中送粮送人。",
+      "image": "/images/characters/楚汉争霸/萧何.webp",
+      "timelines": {
+        "巨鹿破秦": {
+          "background": "你在沛县做县吏，刘邦已经起兵。",
+          "initial_scene": "县令要杀你，因为你放走了刘邦的家眷。城门已经关了。",
+          "mission": {
+            "title": "逃出这座城",
+            "goal": "保住一家老小，且把县里的户籍带出去",
+            "stages": [
+              {
+                "name": "先从哪走"
+              },
+              {
+                "name": "带谁"
+              },
+              {
+                "name": "那些户籍藏在哪"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一本户籍"
+          },
+          "initial_choices": [
+            "把户籍册塞进灶膛灰堆里藏好",
+            "翻墙去县衙后巷踹开马厩后门",
+            "问守城卒县令此刻在何处"
+          ],
+          "initial_choices_hash": "3d0c051a0fd7"
+        },
+        "鸿门夜宴": {
+          "background": "刘邦去了鸿门。你在营里等消息。",
+          "initial_scene": "一夜没有信。营中的将校开始收拾东西，有人问你：汉王还回得来吗。",
+          "mission": {
+            "title": "稳住这个营",
+            "goal": "让队伍不散，且做好最坏的准备",
+            "stages": [
+              {
+                "name": "先对将校说什么"
+              },
+              {
+                "name": "派出几个人去打听"
+              },
+              {
+                "name": "如果刘邦死了怎么办"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一支队伍"
+          },
+          "initial_choices": [
+            "按住那将校收拾的包袱",
+            "把营门旗换成赤色",
+            "问管粮的还剩几车"
+          ],
+          "initial_choices_hash": "722ee40fc5f4"
+        },
+        "彭城之战": {
+          "background": "五十六万大军散了。刘邦逃到荥阳，你从关中送兵来。",
+          "initial_scene": "关中的丁壮已经征了两轮，村里只剩老人。征兵的吏跪着说：再征就要造反了。",
+          "mission": {
+            "title": "再征一次兵",
+            "goal": "凑出人来，且不让关中先乱",
+            "stages": [
+              {
+                "name": "先免哪一项赋"
+              },
+              {
+                "name": "从哪几个县再征"
+              },
+              {
+                "name": "对征来的兵说什么"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "一批新兵"
+          },
+          "initial_choices": [
+            "递过征兵名册让吏自己看",
+            "押上丞相印换关中第三轮征丁",
+            "问跪着的吏哪个乡还剩丁壮"
+          ],
+          "initial_choices_hash": "f6bce39e72ae"
+        },
+        "荥阳对峙": {
+          "background": "前线的粮一天比一天少。你在关中筹粮。",
+          "initial_scene": "关中今年旱，粮价涨了三倍。运粮的民夫走一半就跑一半。",
+          "mission": {
+            "title": "把粮送到前线",
+            "goal": "不让民夫逃，也不让关中饿死",
+            "stages": [
+              {
+                "name": "先定运粮的价"
+              },
+              {
+                "name": "逃了的民夫怎么处置"
+              },
+              {
+                "name": "从哪一路走"
+              }
+            ],
+            "deadline_turns": 12,
+            "stakes": "一季粮"
+          },
+          "initial_choices": [
+            "开仓放粮稳住民夫",
+            "押上萧家田契换粮",
+            "递米袋问老农还走不走"
+          ],
+          "initial_choices_hash": "78805c173b4b"
+        },
+        "垓下之夜": {
+          "background": "天下要定了。刘邦在前线，你在关中定制度。",
+          "initial_scene": "秦国的旧律、楚国的旧俗、六国的旧贵族，都要塞进一个新的朝廷。案上堆着三套律书。",
+          "mission": {
+            "title": "定一套能让天下人服的规矩",
+            "goal": "让新朝廷立得住",
+            "stages": [
+              {
+                "name": "先用哪一套律"
+              },
+              {
+                "name": "对六国旧贵族怎么办"
+              },
+              {
+                "name": "第一道诏书写什么"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "一套律法"
+          },
+          "initial_choices": [
+            "抽出秦律摊在案上，先圈户籍与赋税两条",
+            "把楚律甩进火盆，当众烧给左右看",
+            "递过一盏灯，问老吏六国旧俗里哪条最招民怨"
+          ],
+          "initial_choices_hash": "9c9adee90efc"
+        }
+      }
+    },
+    {
+      "name": "樊哙",
+      "gender": "男性",
+      "age": 35,
+      "rank": "汉将·舞阳侯",
+      "starting_points": 40,
+      "role": "main",
+      "background": "沛县屠狗的，刘邦的连襟。鸿门宴上闯帐，生吃生猪腿，一句“人为刀俎，我为鱼肉”把刘邦从席上捞出来。",
+      "image": "/images/characters/楚汉争霸/樊哙.webp",
+      "timelines": {
+        "巨鹿破秦": {
+          "background": "你跟着刘邦起事，是一队人的队长。",
+          "initial_scene": "攻城的时候，第一个上城的人会死。你的队里没人动，后面的人在看。",
+          "mission": {
+            "title": "第一个上城",
+            "goal": "拿下这座城，且带回来几个人",
+            "stages": [
+              {
+                "name": "先看城墙哪一段矮"
+              },
+              {
+                "name": "带谁上"
+              },
+              {
+                "name": "上去之后做什么"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一座城"
+          },
+          "initial_choices": [
+            "把刀往地上一插喊跟我上",
+            "抢过鼓槌擂三通催阵",
+            "数城头几个垛口有弓手"
+          ],
+          "initial_choices_hash": "686a159adbc0"
+        },
+        "鸿门夜宴": {
+          "background": "刘邦在项王帐里。你在帐外，刀已经被收走。",
+          "initial_scene": "帐里很久没有声音。项庄在席上舞剑，剑尖离刘邦不过三尺。",
+          "mission": {
+            "title": "闯帐",
+            "goal": "把刘邦从席上带出来",
+            "stages": [
+              {
+                "name": "先推倒谁"
+              },
+              {
+                "name": "进去第一句说什么"
+              },
+              {
+                "name": "怎么退出来"
+              }
+            ],
+            "deadline_turns": 9,
+            "stakes": "一条命"
+          },
+          "initial_choices": [
+            "侧耳听帐内剑风落处",
+            "推倒席前酒案挡项庄",
+            "问帐外执戟卫士几时换岗"
+          ],
+          "initial_choices_hash": "f09bfda214ce"
+        },
+        "彭城之战": {
+          "background": "大军被冲散，你护着刘邦往西跑。",
+          "initial_scene": "追兵的马蹄声就在后面。车上人太多，跑不快。刘邦要把两个孩子推下车。",
+          "mission": {
+            "title": "接住那两个孩子",
+            "goal": "让车跑掉，且不违抗刘邦",
+            "stages": [
+              {
+                "name": "先接哪一个人"
+              },
+              {
+                "name": "对刘邦说什么"
+              },
+              {
+                "name": "把孩子放在哪"
+              }
+            ],
+            "deadline_turns": 9,
+            "stakes": "两个孩子"
+          },
+          "initial_choices": [
+            "抢步伸手接住被推下的两个孩子",
+            "横矛策马挡在追兵与车驾之间",
+            "问刘邦要过缰绳把车往岔道赶"
+          ],
+          "initial_choices_hash": "31b3c9b9f200"
+        },
+        "荥阳对峙": {
+          "background": "项羽要烹刘邦的父亲，在城下架起大锅。",
+          "initial_scene": "刘邦在城头喊：分我一杯羹。你在旁边，看见老人的头发被风吹起来。",
+          "mission": {
+            "title": "救不救那个老人",
+            "goal": "让刘邦不失面子，且不背上不孝",
+            "stages": [
+              {
+                "name": "先对城下喊什么"
+              },
+              {
+                "name": "派人去谈"
+              },
+              {
+                "name": "万一谈不成怎么办"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "一口锅"
+          },
+          "initial_choices": [
+            "跨前一步挡在锅前替樊哙挡风",
+            "把佩刀拍在城垛上喊放人",
+            "问城下楚兵这锅水烧了多久"
+          ],
+          "initial_choices_hash": "7ca75bc44e88"
+        },
+        "垓下之夜": {
+          "background": "项羽的人头已经送到。刘邦在帐里坐着，不说话。",
+          "initial_scene": "外面在庆功，韩信、彭越的人马都到了。你端着一碗酒站在帐门口。",
+          "mission": {
+            "title": "说一句该说的话",
+            "goal": "让这场胜仗收得干净",
+            "stages": [
+              {
+                "name": "先敬谁"
+              },
+              {
+                "name": "提不提项羽"
+              },
+              {
+                "name": "对刘邦说什么"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一碗酒"
+          },
+          "initial_choices": [
+            "端酒进帐放到刘邦手边",
+            "把酒碗摔在帐前压住庆功声",
+            "掀帐问韩信谁的兵先动的"
+          ],
+          "initial_choices_hash": "87849dcfc2b6"
+        }
+      }
+    },
+    {
+      "name": "陈平",
+      "gender": "男性",
+      "age": 38,
+      "rank": "汉谋士·护军中尉",
+      "starting_points": 45,
+      "role": "main",
+      "background": "六出奇计，从鸿门到白登，一辈子靠脑子活着。名声不好：贪金、盗嫂、反复。他自己说：我多阴谋，道家所禁。",
+      "image": "/images/characters/楚汉争霸/陈平.webp",
+      "timelines": {
+        "巨鹿破秦": {
+          "background": "你在魏王咎手下做事，被人谗言，逃了出来。",
+          "initial_scene": "渡口只有一条船，船夫一直看你腰上的剑。河面上没有别人。",
+          "mission": {
+            "title": "过这条河",
+            "goal": "活着到对岸，且不丢那把剑",
+            "stages": [
+              {
+                "name": "先脱什么"
+              },
+              {
+                "name": "对船夫说什么"
+              },
+              {
+                "name": "剑放哪"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一条船"
+          },
+          "initial_choices": [
+            "按住剑柄问船夫渡几个钱",
+            "把剑横在船舷递过一串钱",
+            "数船夫腰间挂了几把钩"
+          ],
+          "initial_choices_hash": "5231e064621f"
+        },
+        "鸿门夜宴": {
+          "background": "刘邦要去鸿门。你在帐外想了一夜。",
+          "initial_scene": "张良随刘邦进去，你留在营中。如果天亮前没有消息，这十万人就要散。",
+          "mission": {
+            "title": "做最坏的准备",
+            "goal": "让队伍能在一夜之间走掉",
+            "stages": [
+              {
+                "name": "先派谁去看"
+              },
+              {
+                "name": "辎重怎么处理"
+              },
+              {
+                "name": "往哪退"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "十万人"
+          },
+          "initial_choices": [
+            "传令十万人马束甲备马",
+            "赌一把烧掉营中粮册",
+            "问张良留下的从人进去几人"
+          ],
+          "initial_choices_hash": "91b5445310ba"
+        },
+        "彭城之战": {
+          "background": "败军之中，你收拢了一部分散兵。",
+          "initial_scene": "一个将领要带你的人去投项羽，说汉王已经死了。你的兵在看他。",
+          "mission": {
+            "title": "把这些人留下",
+            "goal": "不让队伍散了，也不杀人立威",
+            "stages": [
+              {
+                "name": "先对那个将领说什么"
+              },
+              {
+                "name": "把兵怎么编"
+              },
+              {
+                "name": "怎么让人相信刘邦还活着"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "一支散兵"
+          },
+          "initial_choices": [
+            "按住那将领腰间的刀柄",
+            "把腰间的金块推给带头起哄的什长",
+            "问那将领汉王死在何处谁亲眼见"
+          ],
+          "initial_choices_hash": "739088bf2855"
+        },
+        "荥阳对峙": {
+          "background": "你要离间项羽和范增。黄金四万斤，你自己管账。",
+          "initial_scene": "有人在刘邦面前说你私吞了金子。刘邦把账本丢给你，说：你自己看着办。",
+          "mission": {
+            "title": "把这笔账说清",
+            "goal": "让刘邦继续信你，且把事办成",
+            "stages": [
+              {
+                "name": "先把账摊开"
+              },
+              {
+                "name": "说哪一句"
+              },
+              {
+                "name": "接下来怎么用这笔钱"
+              }
+            ],
+            "deadline_turns": 12,
+            "stakes": "四万斤黄金"
+          },
+          "initial_choices": [
+            "翻账本指着四万斤逐笔念给刘邦听",
+            "把账本推给刘邦请他派人点数",
+            "问报信人金子入库时谁在场"
+          ],
+          "initial_choices_hash": "607a63936471"
+        },
+        "垓下之夜": {
+          "background": "项羽死了，刘邦要称帝。有人告韩信要反。",
+          "initial_scene": "刘邦问你：怎么办。你知道这句话问的不是韩信，是你。",
+          "mission": {
+            "title": "给一个不动兵的办法",
+            "goal": "让韩信不死于今日，也不至于明日",
+            "stages": [
+              {
+                "name": "先说什么"
+              },
+              {
+                "name": "派谁去"
+              },
+              {
+                "name": "如果韩信不来怎么办"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一个功臣"
+          },
+          "initial_choices": [
+            "捧起兵符递到刘邦面前",
+            "把密告韩信的书信就灯烧了",
+            "问帐外执戟郎中楚歌从哪边传来"
+          ],
+          "initial_choices_hash": "aa748cd981b3"
+        }
+      }
+    },
+    {
+      "name": "范增",
+      "gender": "男性",
+      "age": 70,
+      "rank": "项羽亚父",
+      "starting_points": 50,
+      "role": "main",
+      "background": "七十岁出山，一心要立楚国。鸿门宴上三次举玉玦，项羽三次不应。后来被陈平离间，气得疽发背死。",
+      "image": "/images/characters/楚汉争霸/范增.webp",
+      "timelines": {
+        "巨鹿破秦": {
+          "background": "你投在项梁军中，已经七十岁。",
+          "initial_scene": "项梁战死，项羽才二十四岁。军中老将不服他，你站在他身后。",
+          "mission": {
+            "title": "扶一个二十四岁的将军",
+            "goal": "让楚军听他的",
+            "stages": [
+              {
+                "name": "先斩谁"
+              },
+              {
+                "name": "对老将说什么"
+              },
+              {
+                "name": "第一仗怎么打"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "一个少年将军"
+          },
+          "initial_choices": [
+            "把项梁的符节推到项羽案前",
+            "当众烧掉不服项羽的老将名册",
+            "问守帐亲兵昨夜哪几个老将未眠"
+          ],
+          "initial_choices_hash": "6b1dbfc53a40"
+        },
+        "鸿门夜宴": {
+          "background": "刘邦先入关，你要项羽杀他。",
+          "initial_scene": "席上项庄舞剑，刘邦坐着不动。你举起玉玦，第三次。项羽还是不看。",
+          "mission": {
+            "title": "在席上再举一次",
+            "goal": "让项羽下那个决心",
+            "stages": [
+              {
+                "name": "先看项羽的眼睛"
+              },
+              {
+                "name": "叫谁进来"
+              },
+              {
+                "name": "如果还不应怎么办"
+              }
+            ],
+            "deadline_turns": 9,
+            "stakes": "一块玉玦"
+          },
+          "initial_choices": [
+            "把玉玦推到项羽案前",
+            "起身挡在刘邦席前",
+            "叫项伯重斟一杯酒"
+          ],
+          "initial_choices_hash": "bef52b577f6d"
+        },
+        "彭城之战": {
+          "background": "项羽要北去打齐，你说：先杀刘邦。",
+          "initial_scene": "项羽已经上马，三万骑在等他。他把兵符丢给你，说：守好彭城。",
+          "mission": {
+            "title": "守住这座城",
+            "goal": "让项羽没有后顾之忧",
+            "stages": [
+              {
+                "name": "先把粮收进城"
+              },
+              {
+                "name": "留多少人"
+              },
+              {
+                "name": "刘邦若来怎么办"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "一座空城"
+          },
+          "initial_choices": [
+            "拾起兵符按在案上",
+            "把彭城北门钥匙推给项声",
+            "问项声城外齐骑还剩几队"
+          ],
+          "initial_choices_hash": "e9f8131eeb67"
+        },
+        "荥阳对峙": {
+          "background": "楚军的使者来了，你发现他看你的眼神不对。",
+          "initial_scene": "使者被汉营招待得很好，回去却说楚王待他不如汉王。项羽开始不召你议事。",
+          "mission": {
+            "title": "自证，还是走",
+            "goal": "让项羽明白这是离间，或者体面地退",
+            "stages": [
+              {
+                "name": "先求见项羽"
+              },
+              {
+                "name": "说什么"
+              },
+              {
+                "name": "如果不见怎么办"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一句谗言"
+          },
+          "initial_choices": [
+            "把使者赠的玉璧推回案上",
+            "连夜烧掉陈平送来的密信",
+            "拦住回营的使者亲兵问话"
+          ],
+          "initial_choices_hash": "0200cfa3caa8"
+        },
+        "垓下之夜": {
+          "background": "你早已死在路上。疽发背，七十多岁。",
+          "initial_scene": "（此节点为残局）你以亚父之名醒来，楚军已经散了。项羽在帐里磨剑，一句话不说。",
+          "mission": {
+            "title": "陪他到最后",
+            "goal": "让这个人死得不那么难看",
+            "stages": [
+              {
+                "name": "先说什么"
+              },
+              {
+                "name": "把什么交给他"
+              },
+              {
+                "name": "留不留下"
+              }
+            ],
+            "deadline_turns": 8,
+            "stakes": "一个将死的人"
+          },
+          "initial_choices": [
+            "伸手拿走项羽手中磨石",
+            "把帐中散落楚歌竹简丢进火盆",
+            "问帐外执戟卫士还剩多少人"
+          ],
+          "initial_choices_hash": "648d8a18c7a0"
+        }
+      }
+    },
+    {
+      "name": "英布",
+      "gender": "男性",
+      "age": 40,
+      "rank": "九江王·淮南王",
+      "starting_points": 45,
+      "role": "main",
+      "background": "骊山刑徒出身，脸上刺字，人称黥布。先随项羽，封九江王；后被刘邦说反，转投汉；最后又反汉，被杀。他一辈子都在赌。",
+      "image": "/images/characters/楚汉争霸/英布.webp",
+      "timelines": {
+        "巨鹿破秦": {
+          "background": "你带兵先渡河，是项羽军中最能打的一支。",
+          "initial_scene": "秦军的粮道在甬道里，守得很严。项羽要你打前锋，说：打赢了，九江归你。",
+          "mission": {
+            "title": "打一场换封地的仗",
+            "goal": "破甬道，且让自己的人少死",
+            "stages": [
+              {
+                "name": "先看甬道守军"
+              },
+              {
+                "name": "从哪一段打"
+              },
+              {
+                "name": "打赢之后要什么"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "一块封地"
+          },
+          "initial_choices": [
+            "把前锋营的老卒叫到马前问甬道守将姓名",
+            "带三百死士趁夜摸进甬道口砍断粮车辕木",
+            "摊开羊皮地图数秦军哨位火把分布"
+          ],
+          "initial_choices_hash": "7ba871ffac94"
+        },
+        "鸿门夜宴": {
+          "background": "项羽要杀刘邦，你在帐外带兵。",
+          "initial_scene": "帐里的剑声响了一下就停了。你的兵在等你一个手势。",
+          "mission": {
+            "title": "听令，还是自己判断",
+            "goal": "不坏项羽的事，也不背一个杀刘邦的名",
+            "stages": [
+              {
+                "name": "先问帐里的人"
+              },
+              {
+                "name": "兵怎么摆"
+              },
+              {
+                "name": "如果项羽喊你怎么办"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一个手势"
+          },
+          "initial_choices": [
+            "按住帐前执戟郎的手腕别动",
+            "把腰间酒囊推给项羽的亲兵",
+            "数帐外甲士的脚步声听里面谁在说话"
+          ],
+          "initial_choices_hash": "467975f48286"
+        },
+        "彭城之战": {
+          "background": "项羽北去，刘邦五十六万兵压过来，你守九江。",
+          "initial_scene": "刘邦的使者到了，说：只要你不救项羽，九江还是你的。项羽的使者也在路上。",
+          "mission": {
+            "title": "选一边",
+            "goal": "保住九江，且不被两边同时记恨",
+            "stages": [
+              {
+                "name": "先见汉使"
+              },
+              {
+                "name": "对楚使拖多久"
+              },
+              {
+                "name": "把兵放在哪"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "一个九江"
+          },
+          "initial_choices": [
+            "扣下刘邦使者等项羽回话",
+            "把九江城门钥匙压在案上",
+            "问使者刘邦军中谁在主事"
+          ],
+          "initial_choices_hash": "9a584eccc364"
+        },
+        "荥阳对峙": {
+          "background": "刘邦派人来劝你反楚，随行的还有你旧日的仇人。",
+          "initial_scene": "来使说：汉王许你淮南，只要你从背后捅项羽一刀。你想起项羽当年怎么封你的。",
+          "mission": {
+            "title": "反不反",
+            "goal": "拿到淮南，且让旧部跟着你",
+            "stages": [
+              {
+                "name": "先见那个仇人"
+              },
+              {
+                "name": "对旧部说什么"
+              },
+              {
+                "name": "什么时候动"
+              }
+            ],
+            "deadline_turns": 12,
+            "stakes": "一个淮南"
+          },
+          "initial_choices": [
+            "把汉王来信压在案上推到旧仇人面前",
+            "当面点数淮南旧部名册拍给来使",
+            "问来使汉王几时发兵接应"
+          ],
+          "initial_choices_hash": "fb68feb4d996"
+        },
+        "垓下之夜": {
+          "background": "项羽死了，你成了淮南王。刘邦开始削异姓王。",
+          "initial_scene": "朝廷的使者到了，说：请你去洛阳一趟。你知道韩信是怎么死的。",
+          "mission": {
+            "title": "去，还是反",
+            "goal": "活下来，或者死得像个人",
+            "stages": [
+              {
+                "name": "先见使者"
+              },
+              {
+                "name": "把兵调到哪"
+              },
+              {
+                "name": "对部下说什么"
+              }
+            ],
+            "deadline_turns": 9,
+            "stakes": "一个王位"
+          },
+          "initial_choices": [
+            "扣住使者手腕问清随行几人",
+            "把淮南王印绶推给使者验看",
+            "唤老卒数清城外汉军旗号"
+          ],
+          "initial_choices_hash": "49cc406d6e10"
+        }
+      }
+    },
+    {
+      "name": "项梁",
+      "gender": "男性",
+      "age": 50,
+      "rank": "楚将·武信君",
+      "starting_points": 50,
+      "role": "main",
+      "background": "项燕之子，项羽的叔父。会稽起兵，立楚怀王，一路打得章邯抬不起头，最后在定陶轻敌而死。他一死，楚军就只剩下项羽。",
+      "image": "/images/characters/楚汉争霸/项梁.webp",
+      "timelines": {
+        "巨鹿破秦": {
+          "background": "你在会稽起兵，手下八千人，大半是项氏的旧部。",
+          "initial_scene": "郡守殷通要你先动手，你让项羽拔剑。血溅到案上的郡守印上。",
+          "mission": {
+            "title": "拿下这座郡",
+            "goal": "把八千人和一个郡都握在手里",
+            "stages": [
+              {
+                "name": "先封谁做将"
+              },
+              {
+                "name": "印怎么用"
+              },
+              {
+                "name": "对百姓说什么"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "八千兵"
+          },
+          "initial_choices": [
+            "掰开殷通手指取郡守印",
+            "拔剑抵住堂下郡丞咽喉",
+            "数清堂外郡卒甲胄有几人"
+          ],
+          "initial_choices_hash": "23d6dcd05a98"
+        },
+        "鸿门夜宴": {
+          "background": "你还活着。楚军四十万，刘邦十万，两家在关中僵着。",
+          "initial_scene": "项羽要打，你说：先立怀王，名正才能言顺。军中的将领分成了两派。",
+          "mission": {
+            "title": "压住这场内争",
+            "goal": "让楚军先有一个名分",
+            "stages": [
+              {
+                "name": "先见项羽"
+              },
+              {
+                "name": "对老将说什么"
+              },
+              {
+                "name": "怀王立在哪"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "一个名分"
+          },
+          "initial_choices": [
+            "把怀王诏书推到项羽案前",
+            "按住剑柄挡在项羽与主战将之间",
+            "问守帐亲兵谁今夜出入过怀王营"
+          ],
+          "initial_choices_hash": "b71dca193ee5"
+        },
+        "彭城之战": {
+          "background": "（此节点前你已战死）你以项梁之名，在彭城的旧营里醒来。",
+          "initial_scene": "项羽北去，彭城空虚。刘邦的大军就在东边，一天能到。",
+          "mission": {
+            "title": "替项羽守一次后方",
+            "goal": "让彭城不丢，或者让刘邦付出代价",
+            "stages": [
+              {
+                "name": "先把粮运走"
+              },
+              {
+                "name": "留多少人守"
+              },
+              {
+                "name": "往哪退"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一座彭城"
+          },
+          "initial_choices": [
+            "召来营中执戟郎点清城中守卒",
+            "把帅旗插上城墙赌刘邦不敢近",
+            "问伙夫东边路上可有汉军旗号"
+          ],
+          "initial_choices_hash": "319593d1c906"
+        },
+        "荥阳对峙": {
+          "background": "楚汉在荥阳对峙三年。你老了，在后方练兵。",
+          "initial_scene": "新兵一批批送上去，回来的不到三成。乡里开始有人逃。",
+          "mission": {
+            "title": "让后方撑住",
+            "goal": "不断兵源，且不激起民变",
+            "stages": [
+              {
+                "name": "先免哪一项"
+              },
+              {
+                "name": "逃兵怎么处置"
+              },
+              {
+                "name": "对乡里说什么"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "一批新兵"
+          },
+          "initial_choices": [
+            "扣下今早逃回乡里的名册",
+            "把新兵名册摔在案上",
+            "拽住送兵回来的什长问话"
+          ],
+          "initial_choices_hash": "215cbfac8fcd"
+        },
+        "垓下之夜": {
+          "background": "（残局）楚军被围。你以项梁之名在军中。",
+          "initial_scene": "四面都是楚歌。士兵一个接一个放下兵器，项羽在帐里喝酒。",
+          "mission": {
+            "title": "让这支部队死得像楚军",
+            "goal": "或者让更多人活着回去",
+            "stages": [
+              {
+                "name": "先见项羽"
+              },
+              {
+                "name": "对士兵说什么"
+              },
+              {
+                "name": "打不打最后一仗"
+              }
+            ],
+            "deadline_turns": 8,
+            "stakes": "一支楚军"
+          },
+          "initial_choices": [
+            "按住项羽的酒盏夺过来泼在地上",
+            "提剑斩断营门缆绳放倒帅旗",
+            "问守帐亲兵楚歌从哪面先响"
+          ],
+          "initial_choices_hash": "b643083ad393"
+        }
+      }
+    },
+    {
+      "name": "吕雉",
+      "gender": "女性",
+      "age": 30,
+      "rank": "汉王后",
+      "starting_points": 40,
+      "role": "main",
+      "background": "刘邦的妻，被项羽扣了两年多。她熬过这些，后来成了中国第一个临朝称制的女人。她记仇，也记得谁在她被关着时帮过她。",
+      "image": "/images/characters/楚汉争霸/吕雉.webp",
+      "timelines": {
+        "巨鹿破秦": {
+          "background": "刘邦在外起兵，你在沛县带着一家老小。",
+          "initial_scene": "县里要抓刘邦的家眷。有人半夜来敲门，说：快走。",
+          "mission": {
+            "title": "带一家人走",
+            "goal": "活着离开，且不落到县里手里",
+            "stages": [
+              {
+                "name": "先带谁"
+              },
+              {
+                "name": "走哪条路"
+              },
+              {
+                "name": "把什么埋起来"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一家人"
+          },
+          "initial_choices": [
+            "推开门把来人拽进屋",
+            "烧掉刘邦留在家中的书信",
+            "问敲门人县里来了多少人"
+          ],
+          "initial_choices_hash": "4b1a978b4a32"
+        },
+        "鸿门夜宴": {
+          "background": "刘邦去赴宴，你在营中。",
+          "initial_scene": "一夜没有消息。营里的女眷在哭，你坐在门口，没有动。",
+          "mission": {
+            "title": "稳住这一营的人",
+            "goal": "让这一夜不出乱子",
+            "stages": [
+              {
+                "name": "先对谁说一句话"
+              },
+              {
+                "name": "把粮怎么分"
+              },
+              {
+                "name": "如果刘邦死了怎么办"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一夜"
+          },
+          "initial_choices": [
+            "端盆凉水泼在哭得最凶的女眷脚边",
+            "把营门的火把全灭掉让外头看不清虚实",
+            "问守门卒刘邦走时带了几个人"
+          ],
+          "initial_choices_hash": "72f0b46b292c"
+        },
+        "彭城之战": {
+          "background": "刘邦败了，你和他的父亲被楚军抓住。",
+          "initial_scene": "楚营里，项羽的人来提你。老人（刘太公）在旁边发抖。",
+          "mission": {
+            "title": "在楚营里活下来",
+            "goal": "保住自己和老人，等一个机会",
+            "stages": [
+              {
+                "name": "先对来的人说什么"
+              },
+              {
+                "name": "把什么藏在身上"
+              },
+              {
+                "name": "要求什么"
+              }
+            ],
+            "deadline_turns": 11,
+            "stakes": "两年囚禁"
+          },
+          "initial_choices": [
+            "横身挡在刘太公与楚卒之间",
+            "把随身的玉环推给领头的楚卒",
+            "问楚卒项羽要提我去何处"
+          ],
+          "initial_choices_hash": "0ae325852bfc"
+        },
+        "荥阳对峙": {
+          "background": "你在楚营，项羽要把刘太公烹了。",
+          "initial_scene": "锅架在城下，水已经烧开。城头的刘邦喊了一句分我一杯羹。你听见了。",
+          "mission": {
+            "title": "让老人活下来",
+            "goal": "不靠刘邦那句话，靠自己",
+            "stages": [
+              {
+                "name": "先找人求情"
+              },
+              {
+                "name": "对项羽说什么"
+              },
+              {
+                "name": "用什么换"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一口锅"
+          },
+          "initial_choices": [
+            "跨前一步挡在锅与太公之间",
+            "把发簪掷进沸水里压住火头",
+            "问楚兵锅里添了几回冷水"
+          ],
+          "initial_choices_hash": "54097c1b95f3"
+        },
+        "垓下之夜": {
+          "background": "楚汉要定了。你在后方，看着刘邦身边的人一个个封王。",
+          "initial_scene": "韩信、彭越、英布都封了王。你想起自己被关的那两年，没有人替你说过一句话。",
+          "mission": {
+            "title": "为自己和儿子争一个位置",
+            "goal": "让太子之位稳下来",
+            "stages": [
+              {
+                "name": "先见谁"
+              },
+              {
+                "name": "对功臣说什么"
+              },
+              {
+                "name": "对刘邦说什么"
+              }
+            ],
+            "deadline_turns": 10,
+            "stakes": "一个太子"
+          },
+          "initial_choices": [
+            "命人把太子刘盈的封册送到刘邦案前",
+            "烧掉韩信送来的贺表压住风声",
+            "问张良封王名单里为何没有刘氏宗亲"
+          ],
+          "initial_choices_hash": "7bc32d187c14"
         }
       }
     }

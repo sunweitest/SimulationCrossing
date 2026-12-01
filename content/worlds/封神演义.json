@@ -62,7 +62,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "赔不出钱被宋家赶出门，流落朝歌街头再无人肯收留。"
-          }
+          },
+          "initial_choices": [
+            "蹲下捡拾地上撒落的白面",
+            "挡住内侍车马讨要面钱",
+            "数清担子里还剩几斤干面"
+          ],
+          "initial_choices_hash": "e1d411437f68"
         },
         "闻仲伐西岐": {
           "background": "你已拜相，西岐城头挂着你写的封神榜。",
@@ -86,7 +92,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "军心一散，西岐城门自开，城中老小尽遭兵火。"
-          }
+          },
+          "initial_choices": [
+            "传令三军紧闭四门严守不出",
+            "取朱笔在榜文尾添写闻仲二字",
+            "问探马闻仲大营粮道几时到"
+          ],
+          "initial_choices_hash": "ecfd4703422c"
         },
         "牧野之战": {
           "background": "八百诸侯会于孟津，你执打神鞭居中路。",
@@ -110,7 +122,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "商军不退，诸侯见旗倒便溃，牧野成血泥，改朝换代功亏一篑。"
-          }
+          },
+          "initial_choices": [
+            "挥打神鞭指向回头的商卒",
+            "把打神鞭横在旗手身前",
+            "问回头商卒阵中谁掌旗"
+          ],
+          "initial_choices_hash": "d32a150838fb"
         }
       },
       "image": "/images/characters/封神演义/姜子牙.webp"
@@ -146,7 +164,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "混天绫被收，龙王水淹陈塘关，父亲第一个拿你问罪。"
-          }
+          },
+          "initial_choices": [
+            "抬脚踩住夜叉的水叉",
+            "把浪头往夜叉脸上推过去",
+            "问夜叉龙宫派他上来做甚"
+          ],
+          "initial_choices_hash": "fc270a378ed7"
         },
         "闻仲伐西岐": {
           "background": "你已在西岐军中，风火轮一蹬便到阵前。",
@@ -170,7 +194,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "西岐军被压回城内，姜子牙受创，你的风火轮被符光收走。"
-          }
+          },
+          "initial_choices": [
+            "祭起乾坤圈砸向符车车轮",
+            "踏风火轮绕到车后撞道人",
+            "落到阵前截住退下的周兵问话"
+          ],
+          "initial_choices_hash": "47e7ae567ec4"
         }
       },
       "image": "/images/characters/封神演义/哪吒.webp"
@@ -206,7 +236,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "阵眼不破，西岐全军被困阵中，姜子牙首当其冲。"
-          }
+          },
+          "initial_choices": [
+            "扯下营旗裹住左翼车轮轴",
+            "递姜子牙一枚玉符赌阵眼",
+            "问押车老卒第三辆装何物"
+          ],
+          "initial_choices_hash": "fcf18d94a9a8"
         },
         "牧野之战": {
           "background": "你带着哮天犬在中军巡阵，专挑敌将。",
@@ -230,7 +266,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "若被妖将缠住，中军被冲散，姜子牙恐遭暗手。"
-          }
+          },
+          "initial_choices": [
+            "策马直取那叫阵将官",
+            "催哮天犬先扑敌将马腿",
+            "喝住阵前小校问敌将名号"
+          ],
+          "initial_choices_hash": "bbc6f351c9d8"
         }
       },
       "image": "/images/characters/封神演义/杨戬.webp"
@@ -266,7 +308,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "十日无宠信，姜王后便按宫规发落你，苏护满门跟着获罪"
-          }
+          },
+          "initial_choices": [
+            "抬眼直视纣王答不怕",
+            "伸手握住纣王袖角不松",
+            "问宫人摘星楼夜里谁当值"
+          ],
+          "initial_choices_hash": "9b9fffd88117"
         },
         "牧野之战": {
           "background": "大军已到城下，你还在鹿台上劝纣王饮酒。",
@@ -290,7 +338,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "诏书不成，苏护一族以叛论斩；你被擒于鹿台，狐形当众现世"
-          }
+          },
+          "initial_choices": [
+            "把酒盏推到纣王手边再斟满",
+            "笑说愿讨一纸赦苏护的诏书",
+            "侧耳听台下逃兵数周军旗号"
+          ],
+          "initial_choices_hash": "bed8a20c8d79"
         }
       },
       "image": "/images/characters/封神演义/妲己.webp"
@@ -326,7 +380,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "题诗若成，女娲降罪，商朝气运自此断送。"
-          }
+          },
+          "initial_choices": [
+            "伸手按住内侍捧来的笔墨",
+            "把诗稿撕下半幅丢进香炉",
+            "问商容这宫室从前谁题过字"
+          ],
+          "initial_choices_hash": "025e279945f1"
         },
         "妲己入宫": {
           "background": "你得了妲己，朝政渐渐不肯上心。",
@@ -350,7 +410,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "若再贪睡，朝臣离心，妲己趁机插手政务。"
-          }
+          },
+          "initial_choices": [
+            "掀开锦被赤脚下榻喝内侍更衣",
+            "把妲己进献的玉杯摔在阶前",
+            "问内侍第四遍鼓还有几刻"
+          ],
+          "initial_choices_hash": "8d5b4730c581"
         },
         "牧野之战": {
           "background": "大军倒戈，你退守鹿台。",
@@ -374,7 +440,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "若被周军生擒，玉玺易主，成汤最后体面尽失。"
-          }
+          },
+          "initial_choices": [
+            "抱起玉玺压进火堆最旺处",
+            "扯下冕旒掷向台下周军旗",
+            "问跪在阶前的侍从火几时封门"
+          ],
+          "initial_choices_hash": "d28c1c7681ff"
         }
       },
       "image": "/images/characters/封神演义/商纣王.webp"
@@ -410,7 +482,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "妹妹失宠下狱，黄家七世忠良的名头一夜崩尽。"
-          }
+          },
+          "initial_choices": [
+            "塞给家将一锭银让他去宫门候黄妃的贴身侍女",
+            "解下腰间玉牌直闯摘星楼门禁",
+            "拦下传话家将细问贵妃何时被召"
+          ],
+          "initial_choices_hash": "a17bfad28870"
         },
         "黄飞虎反五关": {
           "background": "妻子被辱死，妹妹被害，你带家小杀出朝歌。",
@@ -434,7 +512,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "家小被擒则满门抄斩，五关从此再无黄家旗号。"
-          }
+          },
+          "initial_choices": [
+            "扣紧头盔扫一眼城外家小队伍",
+            "抽剑劈开城门旁驿马棚栏",
+            "问老门吏临潼关昨夜换防没有"
+          ],
+          "initial_choices_hash": "534533de0bc9"
         }
       },
       "image": "/images/characters/封神演义/黄飞虎.webp"
@@ -470,7 +554,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "粮尽兵溃，西岐东进，殷商西线再无屏障，众将连坐。"
-          }
+          },
+          "initial_choices": [
+            "展平阵图压上帅印",
+            "点齐兵马夜袭西岐东门",
+            "问执戟郎西岐城头守将是谁"
+          ],
+          "initial_choices_hash": "3f1e5981a22e"
         },
         "牧野之战": {
           "background": "你已战死绝龙岭，此番是魂归封神台前的最后一战。",
@@ -494,7 +584,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "晚一步，吉立、余庆等众魂散作飞灰，连姓名也不留。"
-          }
+          },
+          "initial_choices": [
+            "迈步踏上灰雾中的高台",
+            "把打神鞭横在身前挡路",
+            "回头问身后唤名者来意"
+          ],
+          "initial_choices_hash": "a86a30dbf958"
         }
       },
       "image": "/images/characters/封神演义/闻仲.webp"
@@ -530,7 +626,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "粮尽则城门自开，西岐满城老小与姜子牙都活不过这一冬。"
-          }
+          },
+          "initial_choices": [
+            "转向姜子牙递出府库钥匙",
+            "抽出佩剑砍下案角立军令",
+            "数堂中主和将领的靴底泥"
+          ],
+          "initial_choices_hash": "e3071ad6e67d"
         },
         "牧野之战": {
           "background": "你率八百诸侯誓师，第一次以天子的口吻说话。",
@@ -554,7 +656,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "诸侯各怀观望则阵脚一触即散，你与姜尚都活不过牧野这一战。"
-          }
+          },
+          "initial_choices": [
+            "按住稿子扫视台下八百诸侯",
+            "把腰间的玉圭掷在台前地上",
+            "问身旁姜子牙各营符信在谁手里"
+          ],
+          "initial_choices_hash": "65823bfb99bd"
         }
       },
       "image": "/images/characters/封神演义/姬发.webp"
@@ -590,7 +698,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "失败则道人回洞，黄飞虎顺利出关，你再无可用棋子。"
-          }
+          },
+          "initial_choices": [
+            "伸手拦住道人去路",
+            "递上一枚玉简换他驻足",
+            "问道人此行回哪座洞府"
+          ],
+          "initial_choices_hash": "1bd98d318f00"
         }
       },
       "image": "/images/characters/封神演义/申公豹.webp"
@@ -626,7 +740,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "柴卖不掉要挑回去，家里今晚断炊，病着的娘没米下锅。"
-          }
+          },
+          "initial_choices": [
+            "挑起柴担往城门边粮铺走",
+            "把一捆引火细柴推给直钩钓鱼人",
+            "凑近听钓鱼人嘴里嘟囔什么"
+          ],
+          "initial_choices_hash": "497eeba472c7"
         },
         "闻仲伐西岐": {
           "background": "你已跟着姜子牙做了帐下的兵，还不太会使枪。",
@@ -650,7 +770,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "误了卯按逃兵论，二十军棍，还要被赶出西岐大营。"
-          }
+          },
+          "initial_choices": [
+            "蹲下磕鞋倒净沙粒",
+            "扛枪挤到中军帐前抢头通鼓",
+            "凑到队尾老兵耳边问谁喊我"
+          ],
+          "initial_choices_hash": "a4c125e60dc5"
         }
       },
       "image": "/images/characters/封神演义/武吉.webp"
@@ -686,7 +812,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "拿不到休书与嫁妆，娘家不收，她只能饿死街头。"
-          }
+          },
+          "initial_choices": [
+            "把休书推到姜子牙面前",
+            "翻出米缸底压着的嫁妆匣子",
+            "问门口姜子牙还站着不走做什么"
+          ],
+          "initial_choices_hash": "0c6b4b235afa"
         }
       },
       "image": "/images/characters/封神演义/马氏.webp"
@@ -722,7 +854,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "子牙被点去修宫做苦役，你赔光家底也换不回这份交情"
-          }
+          },
+          "initial_choices": [
+            "扶起面担子先修好木架",
+            "押上城南铺子赌子牙做账房",
+            "递块饼给门口送货的伙计问话"
+          ],
+          "initial_choices_hash": "d9789927ed64"
         }
       },
       "image": "/images/characters/封神演义/宋异人.webp"
@@ -758,7 +896,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "尤浑抢先献了礼，你便成了废人，来日出事第一个推你顶罪。"
-          }
+          },
+          "initial_choices": [
+            "把礼单在袖中压平再捧出",
+            "故意让礼单在廊下露一角",
+            "问内侍尤浑先前来过没有"
+          ],
+          "initial_choices_hash": "10427359fa75"
         },
         "黄飞虎反五关": {
           "background": "武成王反了，你知道自己脱不了干系。",
@@ -782,7 +926,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "黄飞虎到西岐一开口，你就是第一个被剐的人。"
-          }
+          },
+          "initial_choices": [
+            "叩头请旨查封武成王府书房",
+            "把贾氏案书信全推给费仲门客",
+            "数阶下卫士换了几班岗"
+          ],
+          "initial_choices_hash": "f8afc9f0ffe0"
         }
       },
       "image": "/images/characters/封神演义/费仲.webp"
@@ -818,7 +968,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "差事被撤，同班夜叉连坐受罚，海口巡防落入别人手里"
-          }
+          },
+          "initial_choices": [
+            "横叉挡在娃娃与红光之间",
+            "掷出水叉钉进浪心逼他上岸",
+            "数水底红光晃了几下"
+          ],
+          "initial_choices_hash": "429e49c34d25"
         }
       },
       "image": "/images/characters/封神演义/李艮.webp"

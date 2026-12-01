@@ -276,6 +276,7 @@ class GameService:
             "dynamic_background": tl_match.background,
             "initial_scene_desc": tl_match.initial_scene,
             "mission": tl_match.mission,
+            "initial_choices": tl_match.initial_choices,
         }
 
     # ── 使命推进 ──────────────────────────────────────────
@@ -305,6 +306,27 @@ class GameService:
             "deadline_turns": 12,
             "stakes": "站不稳，这个时代的第一次冬天就会把你筛掉",
         }
+
+    DEFAULT_INITIAL_CHOICES = ["开始按原剧情初始发展", "尝试改变剧情走向", "先观察环境"]
+
+    @staticmethod
+    async def generate_custom_choices(character_info: Dict) -> list:
+        """自定义角色：开局现拟三条具体行动；超时/失败回退通用三条。"""
+        import asyncio
+        provider = get_provider()
+        if not hasattr(provider, "generate_initial_choices"):
+            return GameService.DEFAULT_INITIAL_CHOICES
+        try:
+            choices = await asyncio.wait_for(
+                provider.generate_initial_choices(character_info), timeout=6
+            )
+        except Exception as e:  # noqa: BLE001
+            logger.warning("CUSTOM_CHOICES_FALLBACK: %s", e)
+            return GameService.DEFAULT_INITIAL_CHOICES
+        if not isinstance(choices, list) or len(choices) < 3:
+            return GameService.DEFAULT_INITIAL_CHOICES
+        logger.info("CUSTOM_CHOICES_OK: %s → %s", character_info.get("name"), choices[:1])
+        return choices[:3]
 
     @staticmethod
     def init_mission_state(mission: Optional[Dict]) -> Optional[Dict]:

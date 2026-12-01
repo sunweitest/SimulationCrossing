@@ -62,7 +62,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "黛玉若觉得被冷落，日后诗社里再难见她展颜。"
-          }
+          },
+          "initial_choices": [
+            "提笔先涂掉纸上墨点重写",
+            "把诗稿故意写错一处等宝玉改",
+            "问袭人黛玉方才在廊下站了多久"
+          ],
+          "initial_choices_hash": "5f559da525f0"
         },
         "大观园结社": {
           "background": "你自号怡红公子，是诗社里最不守规矩也最热心的一个。",
@@ -86,7 +92,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "社若立不起来，姐妹们各回各院，园子里又只剩你一个人闲逛。"
-          }
+          },
+          "initial_choices": [
+            "提笔在签上先写下潇湘妃子",
+            "把黛玉的签推到众人面前",
+            "问宝玉这社规由谁先定"
+          ],
+          "initial_choices_hash": "a4166142a7ba"
         },
         "抄检大观园": {
           "background": "王夫人命人查园，你院里也被翻，晴雯被逐。",
@@ -110,7 +122,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "晴雯今夜被逐，病中无人照看，只怕熬不过这个冬天。"
-          }
+          },
+          "initial_choices": [
+            "横身挡在晴雯箱子跟前",
+            "把茶盏递到婆子手里拖延",
+            "问袭人太太为何突查这院"
+          ],
+          "initial_choices_hash": "81c2c7817e8b"
         },
         "荣府抄家": {
           "background": "家产抄没，你被押在院中看着人搬走箱笼。",
@@ -134,7 +152,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "诗稿若被踩烂或当废纸收走，大观园里那些日子就再没个凭证了。"
-          }
+          },
+          "initial_choices": [
+            "跪进泥里把诗稿拢进怀",
+            "挡在书箱前冲差役笑",
+            "数父亲身后还剩几个家仆"
+          ],
+          "initial_choices_hash": "7ba63ae2475c"
         }
       },
       "image": "/images/characters/红楼梦/贾宝玉.webp"
@@ -170,7 +194,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "交不出便失了贾府体面，也坐实『孤女无状』的话柄。"
-          }
+          },
+          "initial_choices": [
+            "把纸往袖底一压，蘸墨落笔写完下句",
+            "抽走宝玉手中那支笔搁回砚台",
+            "侧耳听身后婆子议论元妃爱哪一路诗"
+          ],
+          "initial_choices_hash": "5a54d3709830"
         },
         "大观园结社": {
           "background": "你自号潇湘妃子，诗社里最不肯认输的人。",
@@ -194,7 +224,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "输给宝钗，潇湘妃子便成笑谈，往后社中再无你说话的份。"
-          }
+          },
+          "initial_choices": [
+            "伸手把诗稿压到砚台下",
+            "截断香头挪到自己这边",
+            "问探春方才宝玉说了什么"
+          ],
+          "initial_choices_hash": "503a814717b9"
         },
         "抄检大观园": {
           "background": "你院中清冷，查夜的婆子却偏要翻你的箱笼。",
@@ -218,7 +254,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "诗稿被翻出便生流言，紫鹃因拦阻挨罚，潇湘馆再无宁日。"
-          }
+          },
+          "initial_choices": [
+            "把诗稿旧帕压进箱底棉被下",
+            "推过一只空箱让婆子先翻",
+            "问紫鹃婆子查过哪几处院"
+          ],
+          "initial_choices_hash": "09b10222fd59"
         }
       },
       "image": "/images/characters/红楼梦/林黛玉.webp"
@@ -254,7 +296,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "诗社若散，园中唯一能说话的场合就没了，还白白得罪人"
-          }
+          },
+          "initial_choices": [
+            "把茶盏推回桌心定下社规话头",
+            "提起笔替宝玉圈定下次诗题",
+            "问探春方才争执究竟为哪一句"
+          ],
+          "initial_choices_hash": "abc4b7d6f028"
         },
         "抄检大观园": {
           "background": "你院里也被查，你却早早把箱笼理清，无人挑得出错。",
@@ -278,7 +326,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "迟一步就被牵扯进丑事，莺儿等丫鬟先被撵出府去"
-          }
+          },
+          "initial_choices": [
+            "请婆子坐下喝口茶再查别院",
+            "把莺儿的箱笼先搬去母亲处",
+            "问婆子这香囊是谁先瞧见的"
+          ],
+          "initial_choices_hash": "7a7227de25f5"
         },
         "荣府抄家": {
           "background": "薛家自顾不暇，你在荣府陪着，分寸拿捏得极难。",
@@ -302,7 +356,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "若寻不着，宝玉这一夜做出什么事，都没人拦得住"
-          }
+          },
+          "initial_choices": [
+            "叫住搬箱笼的小厮问宝玉去向",
+            "挡在二门拦住要散去的丫鬟婆子",
+            "把母亲手书递给周瑞家的探口风"
+          ],
+          "initial_choices_hash": "9f4aef6492d7"
         }
       },
       "image": "/images/characters/红楼梦/薛宝钗.webp"
@@ -338,7 +398,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "灯烛不齐省亲失仪，太太查账夺你管家钥匙。"
-          }
+          },
+          "initial_choices": [
+            "让婆子领库房钥匙支灯烛",
+            "烧了旧账另誊一册平账",
+            "数匾额灯位看缺在何处"
+          ],
+          "initial_choices_hash": "fe873b710b8f"
         },
         "抄检大观园": {
           "background": "绣春囊的事捅到太太那里，你被夹在中间。",
@@ -362,7 +428,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "案子攀扯姑娘，你先失管家权，平儿也保不住。"
-          }
+          },
+          "initial_choices": [
+            "伸手把绣春囊推到太太手边",
+            "划亮火折子烧了绣春囊",
+            "问心腹周瑞家的谁常进园子"
+          ],
+          "initial_choices_hash": "b69cc448bf51"
         },
         "荣府抄家": {
           "background": "旧案翻出，你被牵连，身子也垮了。",
@@ -386,7 +458,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "平儿被官卖，你的私产尽没，再无人送终。"
-          }
+          },
+          "initial_choices": [
+            "把身契和银票塞进平儿袖里",
+            "笑说官差大哥容我先理理账",
+            "低声问平儿抄家的人先动了哪一房"
+          ],
+          "initial_choices_hash": "25ce73b71bba"
         }
       },
       "image": "/images/characters/红楼梦/王熙凤.webp"
@@ -422,7 +500,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "章程立不成，诗社只当一日玩笑，蕉下客的话此后没人当真。"
-          }
+          },
+          "initial_choices": [
+            "把笔递到宝玉面前逼他先画押",
+            "抢过诗笺添上罚则署名再传阅",
+            "问迎春刚才谁提议的诗社规矩"
+          ],
+          "initial_choices_hash": "21f7c449b976"
         },
         "抄检大观园": {
           "background": "查夜查到秋爽斋，你当众驳了婆子的脸面。",
@@ -446,7 +530,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "护不住，侍书等被拖去领罪，秋爽斋从此任人翻检。"
-          }
+          },
+          "initial_choices": [
+            "把箱笼推给婆子当面点验",
+            "挡住院门索要一纸结案字据",
+            "问司棋那婆子进院前翻过谁的箱"
+          ],
+          "initial_choices_hash": "79ac8d1326fc"
         },
         "荣府抄家": {
           "background": "你已远嫁，临行前回府看着这一切。",
@@ -470,7 +560,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "契据被抄没或族人抢去，一家日后连祭祖的田都没有了。"
-          }
+          },
+          "initial_choices": [
+            "伸手按住母亲怀里那叠契纸",
+            "把祭田契塞进陪嫁箱底",
+            "问老仆来升祭田的契谁收着"
+          ],
+          "initial_choices_hash": "d567e24e5454"
         }
       },
       "image": "/images/characters/红楼梦/贾探春.webp"
@@ -506,7 +602,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "火熄肉焦，众人扫兴散场，湘云做东丢脸，诗社少一场热闹。"
-          }
+          },
+          "initial_choices": [
+            "拨开干柴吹火引烟",
+            "把鹿肉架往宝玉面前推",
+            "数石头旁搁着的几只碗"
+          ],
+          "initial_choices_hash": "4085cf60468e"
         }
       },
       "image": "/images/characters/红楼梦/史湘云.webp"
@@ -542,7 +644,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "雪水被当俗水泼掉，绿玉斗被强讨，栊翠庵从此成了笑话。"
-          }
+          },
+          "initial_choices": [
+            "把绿玉斗从宝玉面前收回袖中",
+            "悬壶将五年雪水泼进炉灰",
+            "问宝钗这雪水是几时收的"
+          ],
+          "initial_choices_hash": "9c74e3256fcd"
         },
         "荣府抄家": {
           "background": "府中败落，贼人趁夜入庵。",
@@ -566,7 +674,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "度牒与茶瓮被夺，你无处容身，或被贼人掳走，庵亦付之一炬。"
-          }
+          },
+          "initial_choices": [
+            "抱起茶瓮挪到佛龛后蹲下",
+            "推倒香案挡住翻找的贼人",
+            "数火把照出的人影有几个"
+          ],
+          "initial_choices_hash": "89aec6fddccf"
         }
       },
       "image": "/images/characters/红楼梦/妙玉.webp"
@@ -602,7 +716,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "仪注出错、诗句犯讳，贾府当众失体面，宝玉被贵妃看轻。"
-          }
+          },
+          "initial_choices": [
+            "把仪注推到贾政面前指着一处改",
+            "抽走宝玉案上诗稿换上代笔",
+            "叫茗烟报宝玉此刻在园中何处"
+          ],
+          "initial_choices_hash": "d6ff13103379"
         },
         "荣府抄家": {
           "background": "你被革职待罪，府中封条贴满。",
@@ -626,7 +746,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "契书入官，贾母无钱延医，宝玉被牵连锁拿下狱。"
-          }
+          },
+          "initial_choices": [
+            "拾起地上的朝服补子塞给差役",
+            "把贾母的钥匣藏进袖中",
+            "问差役封库前可还有半刻回话"
+          ],
+          "initial_choices_hash": "634424c7e21e"
         }
       },
       "image": "/images/characters/红楼梦/贾政.webp"
@@ -662,7 +788,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "宝玉当众受训挨打，省亲夜闹出父子嫌隙，老太君落个纵孙。"
-          }
+          },
+          "initial_choices": [
+            "把宝玉往自己屋里带",
+            "挡在宝玉身前隔开贾政",
+            "问鸳鸯戏台边还剩谁"
+          ],
+          "initial_choices_hash": "3946eef0549d"
         },
         "荣府抄家": {
           "background": "家败之时，你把体己银子拿出来分给众人。",
@@ -686,7 +818,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "银子被抄没，巧姐被卖、凤姐无钱打点，几房人当夜断炊。"
-          }
+          },
+          "initial_choices": [
+            "把银包塞进凤姐手里",
+            "赌一把烧掉账册",
+            "问凤姐谁还没领"
+          ],
+          "initial_choices_hash": "3ea4fb5ec014"
         }
       },
       "image": "/images/characters/红楼梦/贾母.webp"
@@ -722,7 +860,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "凤姐当众受问失了体面，你挨板子，小丫头被撵出府。"
-          }
+          },
+          "initial_choices": [
+            "追到廊下截住催灯的婆子问清缺数",
+            "把库房钥匙塞给平儿名下的管事婆子去换二十对",
+            "蹲在灯烛架前数剩余的对数记在袖中单上"
+          ],
+          "initial_choices_hash": "c085e1b7f17f"
         },
         "抄检大观园": {
           "background": "查夜的人要来翻凤姐的箱子，你先一步理了。",
@@ -746,7 +890,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "凤姐被坐实私藏，你被撵出府，小红挨打发卖。"
-          }
+          },
+          "initial_choices": [
+            "把袖里物件塞给廊下小丫头带出角门",
+            "挡在箱前笑说奶奶刚歇下",
+            "问来查夜的婆子谁点的头"
+          ],
+          "initial_choices_hash": "a126865ffc58"
         },
         "荣府抄家": {
           "background": "凤姐被架走时，只有你跪在旁边。",
@@ -770,7 +920,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "巧姐被卖入烟花巷，凤姐狱中无人送饭，死不见尸。"
-          }
+          },
+          "initial_choices": [
+            "爬起把巧姐从炕上抱下来",
+            "掏出体己银子塞给刘姥姥",
+            "凑近差役听他们如何画押"
+          ],
+          "initial_choices_hash": "411123716c83"
         }
       },
       "image": "/images/characters/红楼梦/平儿.webp"
@@ -806,7 +962,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "宝玉失仪挨老爷的板子，你也落个伺候不周的名声被撵出去"
-          }
+          },
+          "initial_choices": [
+            "按住宝玉解衣带的手替他褪下外袍",
+            "把脏衣团进炭盆烧掉再拿新褂子",
+            "问秋纹宴上谁挨着宝玉坐的"
+          ],
+          "initial_choices_hash": "efd395664f44"
         },
         "大观园结社": {
           "background": "你替宝玉备好笔墨，也替他收拾烂摊子。",
@@ -830,7 +992,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "扇上题诗传出去成了闲话，宝玉挨训，你也要担个看管不严的干系"
-          }
+          },
+          "initial_choices": [
+            "举灯笼照向芦苇丛影子",
+            "把灯笼搁地上探手进苇丛摸扇",
+            "问芦苇后那人讨还宝玉的扇子"
+          ],
+          "initial_choices_hash": "107e2c4faf47"
         }
       },
       "image": "/images/characters/红楼梦/袭人.webp"
@@ -866,7 +1034,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "帖子迟了误开社时辰，宝玉在姊妹跟前丢脸，你落个轻狂的名声被打发去浆洗。"
-          }
+          },
+          "initial_choices": [
+            "踮脚把字按正了再压一遍边角",
+            "推开宝玉自己跳下凳子重贴",
+            "问宝玉各房请帖该先送哪儿"
+          ],
+          "initial_choices_hash": "cf8619c601f3"
         },
         "抄检大观园": {
           "background": "你被指认是园子里的祸根，病中被撵出去。",
@@ -890,7 +1064,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "袄子被搜去当作赃证，你坐实狐媚子的名，病里被拖出园子死在半道上。"
-          }
+          },
+          "initial_choices": [
+            "弯腰拾起地上的旧红绫袄叠好",
+            "把红绫袄塞进贴身衣里系紧",
+            "问婆子谁翻出这绣春囊"
+          ],
+          "initial_choices_hash": "e1b63d9fec74"
         }
       },
       "image": "/images/characters/红楼梦/晴雯.webp"
@@ -926,7 +1106,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "账上差一分，老太太疑你手脚，各房从此敢轻你。"
-          }
+          },
+          "initial_choices": [
+            "捏紧镯子塞回凤姐袖中",
+            "把镯子藏进托盘底下的衬布",
+            "问凤姐这镯子原是哪一房的"
+          ],
+          "initial_choices_hash": "45bdfe043776"
         },
         "荣府抄家": {
           "background": "家败之后，你守着老太太最后一点体己。",
@@ -950,7 +1136,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "匣子一失，老太太身后事无着，你也没了活路。"
-          }
+          },
+          "initial_choices": [
+            "把匣子藏进老太太灵座底下",
+            "挡在灵前冷笑看谁先伸手",
+            "问守灵的老婆子谁在抢东西"
+          ],
+          "initial_choices_hash": "329e86e4f8ef"
         }
       },
       "image": "/images/characters/红楼梦/鸳鸯.webp"
@@ -986,7 +1178,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "空手出城，家里冬衣没着落，女婿一家熬不过这个冬。"
-          }
+          },
+          "initial_choices": [
+            "冲院里那位问周瑞家的在哪个屋",
+            "递上怀里攒的鸡蛋给门房换句话",
+            "数数院里来往人的衣色辨谁是主事"
+          ],
+          "initial_choices_hash": "f2bffa2722ef"
         },
         "荣府抄家": {
           "background": "府败之后，你带着乡下的粮来看旧人。",
@@ -1010,7 +1208,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "城门一关你回不了村；那孩子再没亲人来寻，被人卖了去。"
-          }
+          },
+          "initial_choices": [
+            "提起口袋跨过门槛往里走",
+            "把粮袋藏到廊下石阶后头",
+            "叫住院里扫纸的老仆问凤姐住处"
+          ],
+          "initial_choices_hash": "93681fcf6aa2"
         }
       },
       "image": "/images/characters/红楼梦/刘姥姥.webp"
@@ -1046,7 +1250,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "书被搜出，你挨板子撵出府，宝玉也要挨一顿骂。"
-          }
+          },
+          "initial_choices": [
+            "系紧鞋带把书往裤腰里塞实",
+            "把书往婆子脚边一推说是捡的废纸",
+            "数婆子腰上挂的钥匙问她往哪院去"
+          ],
+          "initial_choices_hash": "f18da55664cc"
         },
         "大观园结社": {
           "background": "你替宝玉跑腿，把诗稿送到各院。",
@@ -1070,7 +1280,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "稿子污了、社开不成，宝玉恼你，这跑腿差事也保不住。"
-          }
+          },
+          "initial_choices": [
+            "把湿诗稿摊在黛玉案上晾",
+            "揣两页残稿绕去亭子堵嘴",
+            "问黛玉宝玉跟谁争什么"
+          ],
+          "initial_choices_hash": "0ea9f76cacbb"
         }
       },
       "image": "/images/characters/红楼梦/茗烟.webp"

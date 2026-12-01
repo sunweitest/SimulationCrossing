@@ -62,7 +62,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "被查出私改名册，逐出山门，三年苦功白费，此生只能挑水。"
-          }
+          },
+          "initial_choices": [
+            "把扁担横在井台上听钟声",
+            "溜到主峰石阶下拐进新弟子队尾",
+            "递两枚灵石给管名册的伙房执事"
+          ],
+          "initial_choices_hash": "ee0bc0fe46de"
         },
         "筑基试炼": {
           "background": "你凭一枚捡来的破阵符混进秘境，只有三天时间。",
@@ -86,7 +92,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "秘境关闭便被封死其中；灵草被抢，筑基无望，仍是废材。"
-          }
+          },
+          "initial_choices": [
+            "侧耳听惨叫传来的方向",
+            "攥紧破阵符往竹林深处钻",
+            "蹲下翻看地上那滩血脚印"
+          ],
+          "initial_choices_hash": "4fe646b1f010"
         },
         "宗门大比": {
           "background": "你已筑基，却还没人叫得出你的名字。",
@@ -110,7 +122,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "输光了就被退回伙房挑水，这辈子没人再叫他名字。"
-          }
+          },
+          "initial_choices": [
+            "把腰牌拍在执事册子上",
+            "抢先登台点名叫阵内门弟子",
+            "递壶凉水给台下笑最响那人"
+          ],
+          "initial_choices_hash": "0b25b4080e2c"
         },
         "飞升雷劫": {
           "background": "九重雷劫已过八重，你的金丹裂了。",
@@ -134,7 +152,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "撑不住便化作飞灰；弃丹保命，此生再无缘飞升。"
-          }
+          },
+          "initial_choices": [
+            "伸手按住裂丹缝口压住灵气",
+            "把残剑插进峰顶焦石缝引雷",
+            "数云层里紫电游走的次数"
+          ],
+          "initial_choices_hash": "5ac80ec52b85"
         }
       },
       "image": "/images/characters/仙侠修真/陆青玄.webp"
@@ -170,7 +194,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "身份一露，潜伏尽废，三条人命被追查到血魔宗头上"
-          }
+          },
+          "initial_choices": [
+            "把符从少年怀里抽出来",
+            "递帕子过去让他擦血",
+            "问少年是哪峰当差的"
+          ],
+          "initial_choices_hash": "f678129168a0"
         },
         "正魔之争": {
           "background": "血魔宗压境，你却是主张和谈的那一个。",
@@ -194,7 +224,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "誓书不成，山门化为焦土，她与主和者被指为叛徒"
-          }
+          },
+          "initial_choices": [
+            "把茶盏推向冷笑那人面前",
+            "撕掉半张誓书递到他手里",
+            "数帐中主战派腰间的兵刃"
+          ],
+          "initial_choices_hash": "f87482b73827"
         }
       },
       "image": "/images/characters/仙侠修真/沈红绡.webp"
@@ -230,7 +266,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "少年三日后被外放矿场，那点往前一寸的剑心就埋进石头里。"
-          }
+          },
+          "initial_choices": [
+            "拔剑掷入少年脚边水桶",
+            "把腰间酒壶抛向崖下少年",
+            "数清他来回挑水的趟数"
+          ],
+          "initial_choices_hash": "94157ea7822d"
         },
         "宗门大比": {
           "background": "你想给那个杂役一个机会，代价是得罪半个宗门。",
@@ -254,7 +296,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "少年被废去经脉逐出山门，你护不住人，也保不住那座灵脉。"
-          }
+          },
+          "initial_choices": [
+            "收走案上玉简压住杂役名册",
+            "掷下令牌定七日后加赛一场",
+            "问议事堂执笔谁记的旧规"
+          ],
+          "initial_choices_hash": "aa612c98d120"
         }
       },
       "image": "/images/characters/仙侠修真/玄阳真人.webp"
@@ -290,7 +338,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "失手废了他，你从此背上心魔；真输了，天灵根的名声与洞府一并被收回。"
-          }
+          },
+          "initial_choices": [
+            "把玉牌塞回师姐手里",
+            "散场后绕到杂役院偷翻名册",
+            "问师姐这杂役哪一房出身"
+          ],
+          "initial_choices_hash": "44d895d871bf"
         },
         "正魔之争": {
           "background": "宗门死了太多人，你第一次握剑的手在抖。",
@@ -314,7 +368,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "他血流不止，慢一步便是尸体；你若不折返击钟，主峰上一个都醒不过来。"
-          }
+          },
+          "initial_choices": [
+            "背起师弟直奔后山药庐",
+            "拔剑挡在石阶前阻魔修",
+            "问重伤师弟魔旗何时插上的"
+          ],
+          "initial_choices_hash": "8fe7ad7cdf60"
         }
       },
       "image": "/images/characters/仙侠修真/苏映雪.webp"
@@ -350,7 +410,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "灵草归他，他先筑基，你不再第一；伤了他则夺你首徒之位。"
-          }
+          },
+          "initial_choices": [
+            "横剑挡在师弟身前石径",
+            "抢先掷出符纸封他退路",
+            "问师弟这灵草从哪处崖壁采得"
+          ],
+          "initial_choices_hash": "bb73fb86a43d"
         },
         "正魔之争": {
           "background": "魔道压境，你带人偷偷撤了后山的路。",
@@ -374,7 +440,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "追兵赶上，十七人俱死涧边；宗门知是你先撤，定你叛逃。"
-          }
+          },
+          "initial_choices": [
+            "数身后十七人还剩几个",
+            "推倒石阶边的老松挡路",
+            "问队尾弟子断崖接引舟几时到"
+          ],
+          "initial_choices_hash": "e6eaec75f772"
         }
       },
       "image": "/images/characters/仙侠修真/裴无咎.webp"
@@ -410,7 +482,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "少年被分去采石场，熬不过这个冬天，连口热汤都喝不上。"
-          }
+          },
+          "initial_choices": [
+            "把汤碗往少年面前推了推",
+            "掏出藏在灶灰里的半壶烧酒",
+            "问少年执事何时来伙房点人"
+          ],
+          "initial_choices_hash": "2ac878f01ba7"
         },
         "正魔之争": {
           "background": "山门破了，伙房的人躲进地窖。",
@@ -434,7 +512,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "魔修搜到地窖，十几口人无一活口，那袋米也保不住。"
-          }
+          },
+          "initial_choices": [
+            "按住米袋往墙角推给最里头的伙夫",
+            "抄起柴刀蹲到地窖口听外头脚步",
+            "问缩在角落的老陈破门后往哪边跑"
+          ],
+          "initial_choices_hash": "50bf73818503"
         }
       },
       "image": "/images/characters/仙侠修真/王二.webp"
@@ -470,7 +554,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "被管事当场捉住私卖药渣，挨二十板子撵下山，挑水那少年再没人塞干粮。"
-          }
+          },
+          "initial_choices": [
+            "把药渣筐往少年脚边推过去",
+            "数出三把药渣塞进灶膛底下的灰堆",
+            "问少年伙房每天几时倒泔水"
+          ],
+          "initial_choices_hash": "32f270aed4e6"
         },
         "宗门大比": {
           "background": "大比前几天，药园的灵草被人偷偷拔了好几株。",
@@ -494,7 +584,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "查不出来就得当替罪羊，被打断腿赶下山，药园几个童子一并受罚。"
-          }
+          },
+          "initial_choices": [
+            "拾起断草递到管事面前",
+            "把药锄藏进内门方向草垛里",
+            "数断口茬子问管事谁进过药园"
+          ],
+          "initial_choices_hash": "b04fc7f8fa9c"
         }
       },
       "image": "/images/characters/仙侠修真/阿桃.webp"
@@ -530,7 +626,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "他若闹到执事堂，你克扣灵石的事会被顺藤摸瓜。"
-          }
+          },
+          "initial_choices": [
+            "把名册推到少年面前翻到伙房那页",
+            "递过契纸压住他手让他画押",
+            "问少年师从何人住在哪间院"
+          ],
+          "initial_choices_hash": "787ec1efc37d"
         },
         "宗门大比": {
           "background": "那个杂役的名字忽然出现在大比名册上，你被上头骂了一顿。",
@@ -554,7 +656,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "除名不成，上头查外门账目，你克扣的两成灵石保不住。"
-          }
+          },
+          "initial_choices": [
+            "按住桌上名册点属下的名",
+            "把名册塞进袖里赌一把",
+            "推一杯茶给属下慢慢听"
+          ],
+          "initial_choices_hash": "85bb721e5fbc"
         }
       },
       "image": "/images/characters/仙侠修真/陈九.webp"
@@ -590,7 +698,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "空手而归，这辈子卡在练气，五年内老死在破庙里。"
-          }
+          },
+          "initial_choices": [
+            "侧耳数他脚步落点",
+            "把腰间止血草推过去",
+            "问后生血是谁的"
+          ],
+          "initial_choices_hash": "389752e6e29e"
         },
         "正魔之争": {
           "background": "魔道过境，散修先死。",
@@ -614,7 +728,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "送不到，那三人凑不齐买路钱，会被魔修抽魂炼幡。"
-          }
+          },
+          "initial_choices": [
+            "把灵石袋往身后一藏",
+            "摸出袖中短刀横在身前",
+            "问来人喊我名字做什么"
+          ],
+          "initial_choices_hash": "e6f4ef9b2c9c"
         }
       },
       "image": "/images/characters/仙侠修真/老瞎子.webp"

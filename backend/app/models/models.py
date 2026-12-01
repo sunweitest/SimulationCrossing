@@ -132,6 +132,8 @@ class CharacterTimeline(Base):
     initial_scene = Column(Text, nullable=False)
     # 使命：{title, goal, stages:[{name, detail}], deadline_turns, stakes}
     mission = Column(JSON, nullable=True)
+    # 开局三条行动：离线批量生成，缺失时回退通用三条
+    initial_choices = Column(JSON, nullable=True)
 
     character = relationship("PresetCharacter", back_populates="timelines")
 

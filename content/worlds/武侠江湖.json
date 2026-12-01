@@ -67,7 +67,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "误期则镖银赔尽，木匣被夺，青石镇再没人敢雇你。"
-          }
+          },
+          "initial_choices": [
+            "提剑跃上后院屋顶",
+            "把木匣推到镖车底藏好",
+            "数柜台后掌柜找零的铜钱"
+          ],
+          "initial_choices_hash": "ee54aef237e6"
         },
         "武林大会": {
           "background": "你本不想上山，可有人捎来一句话：当年那场败绩，是有人动了手脚。",
@@ -91,7 +97,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "错过今日，证人会被灭口，你永远背着作弊二字。"
-          }
+          },
+          "initial_choices": [
+            "摘下斗笠朝擂台跨上一步",
+            "把酒囊搁在台柱上赌这一场",
+            "凑到念名的司仪背后听下文"
+          ],
+          "initial_choices_hash": "8cccb8e2ae86"
         },
         "江湖落幕": {
           "background": "最后一战前夜，你坐在江边擦剑。",
@@ -115,7 +127,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "误了卯时，她会被扣下，这辈子再没第二条船。"
-          }
+          },
+          "initial_choices": [
+            "收剑入鞘侧身让开半步",
+            "把剑横挡在她身前",
+            "问来人卯时渡船还走不走"
+          ],
+          "initial_choices_hash": "7abe7439d771"
         },
         "青龙夜宴": {
           "background": "青龙帖送到你手上时，你正在擦剑。帖上只有一句话：雁回峰，子时，一个人来。",
@@ -139,7 +157,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "接了鞘就是青龙会的人，从此替它埋人。"
-          }
+          },
+          "initial_choices": [
+            "把剑鞘推回匣中合上盖",
+            "端起席上酒碗泼向青衣灯",
+            "数主位两侧空着的椅子听邻座闲话"
+          ],
+          "initial_choices_hash": "232970c92296"
         }
       },
       "image": "/images/characters/武侠江湖/沈孤鸿.webp"
@@ -175,7 +199,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "消息被别人抢先去卖，分号立不住，茶铺和你都得从青石镇消失。"
-          }
+          },
+          "initial_choices": [
+            "提壶给三个镖师续上热茶",
+            "把柜上那坛酒推到镖师手边",
+            "数他们搁在桌角的镖旗和腰牌"
+          ],
+          "initial_choices_hash": "78ffa5e961ff"
         },
         "魔教东来": {
           "background": "玄阴教过江，你手下的线人被清了大半。",
@@ -199,7 +229,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "剩下的人一死，江北再没有你的耳朵，你也活不过这个夏天。"
-          }
+          },
+          "initial_choices": [
+            "翻册子灰烬里抢救出接头暗记",
+            "放一锭银子压住茶铺掌柜的嘴",
+            "数城门口吊人的绳索共有几根"
+          ],
+          "initial_choices_hash": "7e61e3452a08"
         }
       },
       "image": "/images/characters/武侠江湖/柳无声.webp"
@@ -235,7 +271,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "他被追兵从药堆里拖出来砍死，你篓中搜出箭头，被当作同党一起押走"
-          }
+          },
+          "initial_choices": [
+            "拔箭封住肩上伤口",
+            "把中箭人按进药篓里",
+            "数墙头踩碎的瓦片问有几拨人"
+          ],
+          "initial_choices_hash": "e5a7a2b0d41a"
         },
         "魔教东来": {
           "background": "伤兵一批批抬进你的棚子，药材快见底了。",
@@ -259,7 +301,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "第八个人死在你棚里，药材见底，两边都会认定你偏袒对方，从此没人再送伤兵来"
-          }
+          },
+          "initial_choices": [
+            "扯开他袖口看伤处还渗不渗血",
+            "把最后一包止血散倒进药罐烧上",
+            "数棚里十一人的呼吸声辨出轻重"
+          ],
+          "initial_choices_hash": "a62b5aa5d8ca"
         }
       },
       "image": "/images/characters/武侠江湖/苏青崖.webp"
@@ -295,7 +343,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "船一烧，你要杀的人今夜就顺势南逃，二十年白走。"
-          }
+          },
+          "initial_choices": [
+            "数岸上七个玄阴教徒的站位",
+            "递出短刀指为首擦刀那个",
+            "问渡口船夫船底漏不漏水"
+          ],
+          "initial_choices_hash": "3e6a185ead9d"
         },
         "江湖落幕": {
           "background": "你要杀的人已经死了，你却还没走。",
@@ -319,7 +373,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "话说岔了，这条街今夜再死一个人，你再没处可去。"
-          }
+          },
+          "initial_choices": [
+            "把酒碗推到对面那人面前",
+            "横刀挡在客栈门槛前",
+            "数街那头雪上多出的脚印"
+          ],
+          "initial_choices_hash": "2048763065d0"
         },
         "青龙夜宴": {
           "background": "你是唯二收到帖子的刀客，也是唯一一个本不打算去的。帖子上写着你女儿的名字，所以你还是来了。",
@@ -343,7 +403,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "若宴散前没问出地址，女儿会被转移，再也找不到。"
-          }
+          },
+          "initial_choices": [
+            "把短刀推到瞎子面前",
+            "数席间青龙会弟子的佩刀",
+            "问瞎子刀上刻的什么字"
+          ],
+          "initial_choices_hash": "d63a0b8c93ac"
         }
       },
       "image": "/images/characters/武侠江湖/萧断刀.webp"
@@ -379,7 +445,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "一旦出拳，师兄废在当场，少林这条退路从此断尽。"
-          }
+          },
+          "initial_choices": [
+            "摸出旧度牒举过头顶",
+            "把血书拍在师兄脚前",
+            "问台下谁见过青龙会的帖子"
+          ],
+          "initial_choices_hash": "3bcec89fea58"
         },
         "名剑之争": {
           "background": "断水剑出鞘那一夜，你在场，却没动手。",
@@ -403,7 +475,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "他若死在渡口，那把剑和他的血都会落到追兵手里。"
-          }
+          },
+          "initial_choices": [
+            "扯下袖子缠紧他腕上伤口",
+            "背起他朝江边渡口跑",
+            "把碎银推给船夫问封渡时刻"
+          ],
+          "initial_choices_hash": "9f888a2db908"
         }
       },
       "image": "/images/characters/武侠江湖/释无畏.webp"
@@ -439,7 +517,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "输三场则白家堡降为末席，镖路被夺，父亲的匾额当众蒙羞。"
-          }
+          },
+          "initial_choices": [
+            "枪尖斜指对方膝盖，报白家堡名号",
+            "一枪刺向汉子左肩逼他先动",
+            "问台下笑的人可敢报名上来"
+          ],
+          "initial_choices_hash": "3d5c51bcfba5"
         },
         "名剑之争": {
           "background": "断水剑的消息传开，白家堡第一个被盯上。",
@@ -463,7 +547,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "子时一过暗道被封，堡中妇孺尽落敌手，枪谱与匾额俱焚。"
-          }
+          },
+          "initial_choices": [
+            "拔箭扎回墙下火把堆",
+            "推倒东墙柴垛堵缺口",
+            "问守墙家丁山脚谁在领头"
+          ],
+          "initial_choices_hash": "fc39b8ed59d6"
         },
         "青龙夜宴": {
           "background": "雁回峰是白家的地界。青龙会要在白家的地界上摆九十九桌席，可给你的那张帖子是白纸。",
@@ -487,7 +577,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "白家地界默认归青龙会，守山弟子被逐，山门易主。"
-          }
+          },
+          "initial_choices": [
+            "拦住跑上来的守山弟子要白纸帖",
+            "揣白纸帖独下雁回峰赴席",
+            "数雾里九十九桌灯火找主位"
+          ],
+          "initial_choices_hash": "e9bc33d5ac32"
         }
       },
       "image": "/images/characters/武侠江湖/白凤仪.webp"
@@ -523,7 +619,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "案子被当江湖仇杀草草了结，镖局灭门，证人永远闭嘴。"
-          }
+          },
+          "initial_choices": [
+            "捻起粉末包进随身纸角",
+            "挡在镖局封棺人前",
+            "问更夫昨夜谁进后院"
+          ],
+          "initial_choices_hash": "6350252ae7d3"
         },
         "魔教东来": {
           "background": "玄阴教一路南下，你手里的卷宗越堆越高。",
@@ -547,7 +649,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "卷宗被抽走焚毁，活口暴毙，玄阴教入城时无人示警。"
-          }
+          },
+          "initial_choices": [
+            "把卷宗推给属下让他再对一遍伤口",
+            "扣刀直奔城北停尸房翻第二具尸",
+            "问属下头一个死者在哪家酒肆喝过酒"
+          ],
+          "initial_choices_hash": "d2db6ed136c5"
         }
       },
       "image": "/images/characters/武侠江湖/顾长风.webp"
@@ -583,7 +691,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "镖包被搜出，小伙计被打断腿，客栈也得关门。"
-          }
+          },
+          "initial_choices": [
+            "转身下楼摸黑进灶房",
+            "把茶盘挡在争执的两人之间",
+            "问老周镖队里谁丢了东西"
+          ],
+          "initial_choices_hash": "0cfec43696b6"
         },
         "江湖落幕": {
           "background": "客栈烧过一次，你重新搭了几间房。",
@@ -607,7 +721,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "他一拔剑，新客栈再烧，伙计和住客都逃不掉。"
-          }
+          },
+          "initial_choices": [
+            "拿起抹布去擦门口那把剑的剑鞘",
+            "把茶壶搁在门槛上挡住去路",
+            "问门口那人这剑在何处见过"
+          ],
+          "initial_choices_hash": "f4dfb9657eb8"
         }
       },
       "image": "/images/characters/武侠江湖/老周.webp"
@@ -643,7 +763,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "赏钱落空，镖局不再用你跑腿，翻墙人还可能记住你的脸。"
-          }
+          },
+          "initial_choices": [
+            "贴墙根数翻墙人落脚的第几步换气",
+            "把破鞋甩进后巷引他回头绊一跤",
+            "递半个馍给客栈伙房问翻墙人往哪间房去"
+          ],
+          "initial_choices_hash": "9a335891f65e"
         }
       },
       "image": "/images/characters/武侠江湖/阿六.webp"
@@ -679,7 +805,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "查不出，镖队出门便是死局，账房先被灭口，镖局赔尽家底。"
-          }
+          },
+          "initial_choices": [
+            "合上账本塞进钱柜底",
+            "把三倍定金推回钱掌柜面前",
+            "翻账本末页比对总镖头签字"
+          ],
+          "initial_choices_hash": "bb93346bef03"
         }
       },
       "image": "/images/characters/武侠江湖/钱掌柜.webp"
@@ -715,7 +847,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "客人被拖下船喂鱼，油布包被搜走，你的船和棚子一把火烧了。"
-          }
+          },
+          "initial_choices": [
+            "用湿布按住客人后腰的刀口",
+            "把船头调进柳林汊口的芦苇荡",
+            "数北岸渡口亮起的灯笼有几盏"
+          ],
+          "initial_choices_hash": "3dc10513ee11"
         },
         "江湖落幕": {
           "background": "江上终于安静了，你把船停在岸边修。",
@@ -739,7 +877,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "他翻身上马走了，那夜江心的事再没人知道，渡口明年就得拆。"
-          }
+          },
+          "initial_choices": [
+            "把补好的网搭在船帮上晾着",
+            "牵马缰绳绕上缆桩不放",
+            "问牵马人靴上泥是哪条路的"
+          ],
+          "initial_choices_hash": "9916895cc89a"
         }
       },
       "image": "/images/characters/武侠江湖/哑婆.webp"
@@ -775,7 +919,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "叛徒得手，白衣堂被血洗，柳三更和九十九盏灯下的人全得死。"
-          }
+          },
+          "initial_choices": [
+            "抬手按住柳三更肩头压他退半步",
+            "把主位椅子拖到灯下空着",
+            "数九十九盏灯哪一盏灭了"
+          ],
+          "initial_choices_hash": "0f0b0521e757"
         },
         "江湖落幕": {
           "background": "青龙会散了。你脱下白衣，改穿一件旧棉袍，在城南开了间药铺。有人认出你，你只说：抓药还是问路。",
@@ -799,7 +949,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "他若留下开堂，药铺被烧，这条街上的人一个也跑不掉。"
-          }
+          },
+          "initial_choices": [
+            "把青龙令牌推回年轻人手边",
+            "拎起药碾子压住令牌",
+            "问年轻人这令牌从谁手里拿的"
+          ],
+          "initial_choices_hash": "444d6c11c727"
         }
       },
       "image": "/images/characters/武侠江湖/卫无咎.webp"
@@ -835,7 +991,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "五更前没送到，峰下兄弟按规矩来收你的尸。"
-          }
+          },
+          "initial_choices": [
+            "把最后一张帖塞进怀里按实",
+            "踩上崖边断松探脚试力",
+            "数峰顶香案前亮着几盏灯"
+          ],
+          "initial_choices_hash": "1eca10f5f27a"
         },
         "名剑之争": {
           "background": "堂主让你在断水剑现世的七天内把剑带回去。你带了六天，剑在第六天夜里不见了。",
@@ -859,7 +1021,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "第七日交不出剑，堂主会把你填进剑匣沉江。"
-          }
+          },
+          "initial_choices": [
+            "端茶抿一口辨出泡茶时辰",
+            "推开窗板跃上屋脊追夜行人",
+            "数桌上茶渍圈痕算来客人数"
+          ],
+          "initial_choices_hash": "37eccf9288bf"
         }
       },
       "image": "/images/characters/武侠江湖/柳三更.webp"
@@ -895,7 +1063,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "若被发现，你将被灭口，六年查到的线索全断，再无第二人敢查。"
-          }
+          },
+          "initial_choices": [
+            "把扁担横在菜筐上挡住后厨门",
+            "摸一份送菜签子塞进袖口",
+            "问切菜的胖子今晚哪桌缺人"
+          ],
+          "initial_choices_hash": "b5df17a80d2d"
         }
       },
       "image": "/images/characters/武侠江湖/沈砚.webp"

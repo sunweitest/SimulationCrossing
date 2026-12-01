@@ -62,7 +62,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "诗无人传抄，你被客舍赶出门，靴子还押在酒楼。"
-          }
+          },
+          "initial_choices": [
+            "拿笔在纸上写下第一句诗",
+            "把靴子踢下楼去赌酒客敢不敢接",
+            "问胡姬这酒楼谁的诗传抄最快"
+          ],
+          "initial_choices_hash": "1f422b600ff6"
         },
         "谪仙入宫": {
           "background": "你被召入翰林，替皇帝写清平调，醉得站不稳。",
@@ -86,7 +92,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "误了时辰，皇帝扫兴，你被逐出翰林院，再无入宫机会。"
-          }
+          },
+          "initial_choices": [
+            "夺过内侍手中催诗的金花笺",
+            "抬脚再踹高力士的靴尖",
+            "问内侍皇帝几时登亭"
+          ],
+          "initial_choices_hash": "06cf8eef7835"
         },
         "渔阳鼙鼓": {
           "background": "你已离开长安，在江南听说了消息。",
@@ -110,7 +122,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "船走了，你困在江北，乱兵一到，诗稿和性命都难保。"
-          }
+          },
+          "initial_choices": [
+            "把酒碗推给那拍案大哭的人",
+            "摸出碎银拍在酒肆柜上",
+            "问掌柜今早可有船离岸"
+          ],
+          "initial_choices_hash": "3bd6ac0c7ead"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/李白.webp"
@@ -146,7 +164,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "老乐工被逐出梨园，这支曲子从此再没人敢排。"
-          }
+          },
+          "initial_choices": [
+            "抬手示意乐工停下重弹",
+            "烧了旧谱逼梨园背新板",
+            "问廊下老乐工哪一拍最易错"
+          ],
+          "initial_choices_hash": "f037e24a45cf"
         },
         "渔阳鼙鼓": {
           "background": "消息传进宫里那日，你正在梳头。",
@@ -170,7 +194,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "乱起时这些人最先被当作贵妃私党，一个也活不成。"
-          }
+          },
+          "initial_choices": [
+            "抬手让跪着的宫人先起身",
+            "把梳子推给镜前跪着的贴身宫女",
+            "问跪在门槛边的内侍陛下几时出的宫"
+          ],
+          "initial_choices_hash": "c92a9f96a5cc"
         },
         "马嵬之变": {
           "background": "六军驻马不前，外面喊声越来越大。",
@@ -194,7 +224,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "六军一旦入内，宫人乐工尽被牵连，曲谱也随灯灭。"
-          }
+          },
+          "initial_choices": [
+            "伸手抽走高力士手中白绫",
+            "把白绫推回高力士膝前逼他开口",
+            "问高力士宫外如今是谁在领头喊"
+          ],
+          "initial_choices_hash": "c996c8c2256b"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/杨玉环.webp"
@@ -230,7 +266,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "老翁的车轴断了，今日修不好，他全家明日就得断炊。"
-          }
+          },
+          "initial_choices": [
+            "把诗稿塞进卖炭老翁手里",
+            "折身拦住锦衣少年的马",
+            "蹲到卖炭老翁车旁数炭"
+          ],
+          "initial_choices_hash": "a3fa52689d44"
         },
         "渔阳鼙鼓": {
           "background": "你被困在长安，看着叛军进城。",
@@ -254,7 +296,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "诗稿被搜出会连累整坊人，孩子哭出声全家没命。"
-          }
+          },
+          "initial_choices": [
+            "捂住孩子嘴压进草堆",
+            "把诗稿塞进墙缝用泥封死",
+            "贴近柴门缝听胡兵数脚步"
+          ],
+          "initial_choices_hash": "47fdea3b3ae7"
         },
         "长安收复": {
           "background": "官兵回来了，你站在废墟里看这座城。",
@@ -278,7 +326,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "老兵明日就要被遣散回乡，他的故事再没人记得。"
-          }
+          },
+          "initial_choices": [
+            "掰半块干粮递到老兵手边",
+            "把诗稿背面摊在膝上按住",
+            "问老兵从哪个州被征来的"
+          ],
+          "initial_choices_hash": "cf994136d3be"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/杜甫.webp"
@@ -314,7 +368,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "若再摆手，边镇一旦生变，长安无人预警。"
-          }
+          },
+          "initial_choices": [
+            "挥手拦住那个上奏的大臣",
+            "把香炉往阶下推半尺",
+            "问殿角侍立的太监他叫什么"
+          ],
+          "initial_choices_hash": "aa457fcb7549"
         },
         "马嵬之变": {
           "background": "六军围了驿站，陈玄礼跪在门外。",
@@ -338,7 +398,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "谈崩则她被缢死，陈玄礼转而拥立太子。"
-          }
+          },
+          "initial_choices": [
+            "挥手召高力士近前听令",
+            "推开驿门独步走向陈玄礼",
+            "问高力士六军围了几重"
+          ],
+          "initial_choices_hash": "c8d37f486a1b"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/李隆基.webp"
@@ -374,7 +440,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "拿不到马，杨国忠必参你私蓄甲兵，三镇兵权一夜削空。"
-          }
+          },
+          "initial_choices": [
+            "叩首请陛下准臣领闲厩使",
+            "笑着把腰带再松一扣就地再转",
+            "数殿上谁没跟着叫好"
+          ],
+          "initial_choices_hash": "cef7f237c4a9"
         },
         "渔阳鼙鼓": {
           "background": "范阳起兵前夜，你在帐中看地图。",
@@ -398,7 +470,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "粮不足则十五万人困死范阳，长安的父亲与三镇眷属尽被诛杀。"
-          }
+          },
+          "initial_choices": [
+            "指节叩三下地图上蓟州仓",
+            "推过半块胡饼给粮官定押期",
+            "数帐后新到的车辙印几道"
+          ],
+          "initial_choices_hash": "59c5c26b93e7"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/安禄山.webp"
@@ -434,7 +512,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "若堵不住，六宫宦官人人可轻慢你，李白也会被寻个错处逐出长安。"
-          }
+          },
+          "initial_choices": [
+            "踩住李白靴尖不放",
+            "把靴子推回他脚边",
+            "问亭外小太监今日谁来过"
+          ],
+          "initial_choices_hash": "81f4153dff36"
         },
         "马嵬之变": {
           "background": "皇帝不肯开口，所有人都看着你。",
@@ -458,7 +542,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "若讨不到这句准话，禁军自己进来搜，皇帝保不住，你四十年随侍到此为止。"
-          }
+          },
+          "initial_choices": [
+            "推门进去把白绫搁在灯下案上",
+            "跪到佛堂门槛外高声请皇帝赐一个字",
+            "问守在佛堂外的宫女方才谁在里头说话"
+          ],
+          "initial_choices_hash": "c5f3d085d5ce"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/高力士.webp"
@@ -494,7 +584,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "几千朔方老兵一旦被逼出战，全军覆没，长安东面再无屏障。"
-          }
+          },
+          "initial_choices": [
+            "把折起的地图推到站起来那将面前",
+            "拍刀鞘命亲兵点三十骑今夜出城",
+            "递一碗酪浆给探马问他三报的敌骑数"
+          ],
+          "initial_choices_hash": "0df96afd0c5d"
         },
         "长安收复": {
           "background": "回纥骑兵到了，香积寺一战定输赢。",
@@ -518,7 +614,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "阵脚一乱，回纥先入城抢掠，百姓与长安再遭一遍兵火。"
-          }
+          },
+          "initial_choices": [
+            "挥令旗压住左翼鼓点",
+            "放回纥骑兵撞向敌阵缺口",
+            "数香积寺塔下旗号报给郭子仪"
+          ],
+          "initial_choices_hash": "cb688fe16e22"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/郭子仪.webp"
@@ -554,7 +656,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "诏书不到手，潼关一败，二十万大军与整个关中全算在你一人头上。"
-          }
+          },
+          "initial_choices": [
+            "把军报重新摊开压住一角",
+            "抽走使者手里回文自己批红",
+            "问送报兵潼关还剩几日粮"
+          ],
+          "initial_choices_hash": "9fb36d59cd43"
         },
         "马嵬之变": {
           "background": "六军哗变，第一个要杀的是你。",
@@ -578,7 +686,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "你人头落地，杨氏满门抄斩，贵妃也逃不过那丈白绫。"
-          }
+          },
+          "initial_choices": [
+            "抓起地上头盔挡在胸前",
+            "爬向高力士马腿",
+            "听前排士兵数落我的罪状"
+          ],
+          "initial_choices_hash": "8f9452bfa7d1"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/杨国忠.webp"
@@ -614,7 +728,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "若不成，新曲被撤，梨园换年轻乐工顶你的位子，三十年就白弹了"
-          }
+          },
+          "initial_choices": [
+            "把指甲再修薄一分试新气口",
+            "拨断一根旧弦赌贵妃听不出",
+            "掀帘问帘后是谁在听曲"
+          ],
+          "initial_choices_hash": "ac837026875a"
         },
         "长安收复": {
           "background": "梨园散了，你在城南教几个孩子弹琵琶。",
@@ -638,7 +758,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "配不上弦，孩子们散去，这支曲子和你记得的那个人就再没人提起了"
-          }
+          },
+          "initial_choices": [
+            "把断弦绕在指上收进袖袋",
+            "拿旧琵琶换西市胡商一匣琴弦",
+            "递半块胡饼问孩子他爹在哪"
+          ],
+          "initial_choices_hash": "231fe0881744"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/贺怀智.webp"
@@ -674,7 +800,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "货压在手里，驼队回程的盘缠就断了，十几个伙计困死在长安"
-          }
+          },
+          "initial_choices": [
+            "按住锦缎问那人要几匹",
+            "把一匹锦缎推给胡商换现钱",
+            "听围客低声议绢行保人是谁"
+          ],
+          "initial_choices_hash": "f381793c243c"
         },
         "渔阳鼙鼓": {
           "background": "叛军进了城，胡人成了最先被怀疑的人。",
@@ -698,7 +830,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "账册被搜出便是通敌内应，一家老小连同驼队伙计都得下狱"
-          }
+          },
+          "initial_choices": [
+            "把最后一块门板卡进门槛槽",
+            "朝隔壁邻居递过一包胡椒",
+            "问邻居今早市署还开不开门"
+          ],
+          "initial_choices_hash": "a7349ab5a821"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/阿史那.webp"
@@ -734,7 +872,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "讨不回，阿婆那面铜镜过了赎期就归当铺，再拿不回来"
-          }
+          },
+          "initial_choices": [
+            "追上去拉住白袍客的袖子",
+            "把铜镜押给当铺赌白袍客回头",
+            "问扶人的随从白袍客宿在哪家"
+          ],
+          "initial_choices_hash": "f418b47f4afb"
         },
         "长安收复": {
           "background": "兵火之后，你重新把炉子支了起来。",
@@ -758,7 +902,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "他不肯过来，今夜就倒在别条坊里，没人知道他是谁"
-          }
+          },
+          "initial_choices": [
+            "铲起第一张饼推到他脚边",
+            "把整炉饼翻个面晾着不走",
+            "问那瘦人昨日在哪条街讨食"
+          ],
+          "initial_choices_hash": "f552c84e0823"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/刘婆.webp"
@@ -794,7 +944,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "他被杖二十，你被记过扣俸，这月的房钱就没了"
-          }
+          },
+          "initial_choices": [
+            "把灯笼搁在墙根照亮他的脸",
+            "掐他人中逼他睁眼",
+            "问醉汉住哪个坊门"
+          ],
+          "initial_choices_hash": "4d492dc28fe2"
         },
         "渔阳鼙鼓": {
           "background": "叛军围城，你被派上城墙。",
@@ -818,7 +974,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "缺口一破，这段城墙上的十二个人全得死，身后就是自家坊"
-          }
+          },
+          "initial_choices": [
+            "接过胡饼往嘴里塞一半",
+            "推门板顶住西墙塌口",
+            "问老兵西墙缺口多宽"
+          ],
+          "initial_choices_hash": "e423cc4e493e"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/王五.webp"
@@ -854,7 +1016,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "失手就被换下，调去浣衣局，从此再不许上殿。"
-          }
+          },
+          "initial_choices": [
+            "扑灭袖口火苗重跳第三叠",
+            "拔下灯芯赌贵妃再看一遍",
+            "问帘后宫女贵妃改的哪处"
+          ],
+          "initial_choices_hash": "324c58bf8acf"
         },
         "马嵬之变": {
           "background": "六军驻马，梨园的人缩在驿站后头。",
@@ -878,7 +1046,13 @@
             ],
             "deadline_turns": 12,
             "stakes": "舞衣一烧，她在宫里的六年就一点不剩；人也会被扣下查问。"
-          }
+          },
+          "initial_choices": [
+            "把舞衣塞进墙根泥里用脚踩实",
+            "点火烧掉驿站后头那堆梨园行头",
+            "问跑过来的人贵妃的衣裳收在何处"
+          ],
+          "initial_choices_hash": "7c2e7c06dc9e"
         }
       },
       "image": "/images/characters/大唐长安·天宝末年/阿蛮.webp"

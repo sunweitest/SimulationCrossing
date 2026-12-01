@@ -224,6 +224,7 @@ async def import_world(path: Path, dry_run: bool = False, prune: bool = False) -
                             background=detail.get("background", ""),
                             initial_scene=detail["initial_scene"],
                             mission=detail.get("mission"),
+                            initial_choices=detail.get("initial_choices"),
                         )
                     )
                 else:
@@ -231,6 +232,8 @@ async def import_world(path: Path, dry_run: bool = False, prune: bool = False) -
                     lk.initial_scene = detail.get("initial_scene", lk.initial_scene)
                     if "mission" in detail:
                         lk.mission = detail["mission"]
+                    if "initial_choices" in detail:
+                        lk.initial_choices = detail["initial_choices"]
                 stats["links"] += 1
 
             if prune:
