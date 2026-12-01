@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     # JWT配置
     SECRET_KEY: str
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+    # 30 天：小说是长会话产品，30 分钟一过期就会被踢回登录页
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 43200
 
     # Redis配置
     REDIS_HOST: str = "localhost"
