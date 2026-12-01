@@ -192,6 +192,7 @@ async def create_game_session(
         raise HTTPException(status_code=400, detail="mode 只能是 fun 或 pro")
     if mode == "pro" and not enabled_for(character.novel):
         raise HTTPException(status_code=400, detail="这个世界暂未开放专业模式")
+    trial_granted = False
     if mode == "pro":
         # 专业模式一回合要 4-5 次模型调用，只对付费用户开放
         if current_user is None:
@@ -224,6 +225,7 @@ async def create_game_session(
                 granted = False
             finally:
                 await trial_client.aclose()
+            trial_granted = bool(granted)
             if not granted:
                 raise HTTPException(
                     status_code=403,
@@ -282,6 +284,7 @@ async def create_game_session(
         timeline=character.timeline,
         character_type=character.character_type,
         mode=mode,
+        is_trial=trial_granted,
         points=session_character["starting_points"],
         achievements=[]
     )
@@ -729,6 +732,10 @@ async def perform_action_stream(
         pro_run = None
         pro_plan = None
         scene_info = character_info
+        # 体验局：只有第一回合算试玩（只扣 1 次），之后按实际 agent 次数扣
+        pro_trial_free = False
+        if (game_session_local.mode or "fun") == "pro" and getattr(game_session_local, "is_trial", False):
+            pro_trial_free = (await _next_turn_index(db, game_session_local.id)) == 1
         if (game_session_local.mode or "fun") == "pro":
             pro_run = await ProEngine.begin_run(
                 db, game_session_local, action_data.action, action_data.turn_request_id
@@ -752,7 +759,8 @@ async def perform_action_stream(
                     "brief": pro_plan.brief.get("public_brief", ""),
                     "pressure": pro_plan.brief.get("pressure", ""),
                     "cards": pro_plan.cards(),
-                    "charge": pro_plan.charge,
+                    "charge": 1 if pro_trial_free else pro_plan.charge,
+                    "trial_free": pro_trial_free,
                 })
                 yield _sse("status", {"phase": "pro_settled", "message": "结果结算完成"})
                 scene_info = {**character_info, "pro_context": pro_plan.to_context()}
@@ -893,7 +901,10 @@ async def perform_action_stream(
                     db=settings.REDIS_DB, decode_responses=True,
                 )
                 try:
-                    charged_extra = await charge_units(charge_client, current_user, max(0, pro_plan.charge - 1))
+                    charge_target = 1 if pro_trial_free else pro_plan.charge
+                    charged_extra = await charge_units(
+                        charge_client, current_user, max(0, charge_target - 1)
+                    )
                 finally:
                     await charge_client.aclose()
             except Exception as exc:  # noqa: BLE001
@@ -901,8 +912,9 @@ async def perform_action_stream(
             new_scene["pro"] = {
                 "mode": "pro",
                 "resolution": pro_plan.resolution.get("outcome"),
-                "charge": pro_plan.charge,
+                "charge": 1 if pro_trial_free else pro_plan.charge,
                 "charged_extra": charged_extra,
+                "trial_free": pro_trial_free,
             }
             await ProEngine.finish_run(db, pro_run, new_scene)
 
