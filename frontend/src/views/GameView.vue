@@ -92,6 +92,7 @@
         <div v-if="proOpen" class="pro-body">
           <p v-if="proActivity.brief" class="pro-brief">{{ proActivity.brief }}</p>
           <p v-if="proActivity.pressure" class="pro-pressure">压力：{{ proActivity.pressure }}</p>
+          <p v-if="proActivity.charge" class="pro-charge">本回合消耗 {{ proActivity.charge }} 次</p>
           <p v-for="c in proActivity.cards" :key="c.character" class="pro-card">
             <strong>{{ c.character }}</strong>{{ c.public ? '：' + c.public : '' }}
           </p>
@@ -2299,6 +2300,7 @@ const backToHome = () => {
 .pro-body { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .pro-brief { font-size: 13px; opacity: 0.9; }
 .pro-pressure { font-size: 12px; opacity: 0.62; }
+.pro-charge { font-size: 12px; color: #ffcf87; }
 .pro-card {
   font-size: 13px;
   line-height: 1.6;

@@ -66,6 +66,29 @@ async def is_paid_user(redis_client, user) -> bool:
     return extra > 0
 
 
+async def charge_units(redis_client, user, units: int) -> int:
+    """专业模式按 agent 行动次数补扣。
+
+    中间件每回合已经扣过 1 次（叙事），这里补扣多出来的导演/NPC/裁判次数。
+    扣减顺序与中间件一致：不限次卡记到当日用量（受单日硬上限约束）、
+    次数包先扣 extra、都没有才记到每日额度。
+    """
+    if user is None or units <= 0:
+        return 0
+    if await redis_client.exists(user_unlimited_key(user.id)):
+        await redis_client.incrby(user_unlimited_used_key(user.id), units)
+        return units
+    left = units
+    extra = int(await redis_client.get(user_extra_key(user.id)) or 0)
+    if extra > 0:
+        use = min(extra, left)
+        await redis_client.decrby(user_extra_key(user.id), use)
+        left -= use
+    if left > 0:
+        await redis_client.incrby(user_daily_key(user.id), left)
+    return units
+
+
 async def get_quota_status(redis_client, request, user=None) -> dict:
     """返回当前身份的次数状态。
 

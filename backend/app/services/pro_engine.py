@@ -46,6 +46,8 @@ class ProPlan:
     npc_actions: List[Dict] = field(default_factory=list)
     resolution: Dict = field(default_factory=dict)
     fallback_used: bool = False
+    # 本回合实际消耗的行动次数：叙事 1 + 导演 1 + 出手的 NPC 各 1 + 裁判 1
+    charge: int = 1
 
     def cards(self) -> List[Dict]:
         """给前端的公开行动卡：只有公开描述，不含意图与私密信息。"""
@@ -87,7 +89,7 @@ class ProEngine:
     # ── 基础调用 ────────────────────────────────────────────
     @staticmethod
     async def _json_call(prompt: str, *, max_tokens: int = 700, temperature: float = 0.8,
-                         timeout: float = 45) -> Optional[dict]:
+                         timeout: float = 45, thinking: bool = False) -> Optional[dict]:
         provider = get_provider()
         if not hasattr(provider, "_acreate"):
             return None
@@ -102,7 +104,10 @@ class ProEngine:
                 temperature=temperature,
                 max_tokens=max_tokens,
                 timeout=timeout,
-                extra_body={"thinking": {"type": "disabled"}},
+                extra_body=(
+                    {"thinking": {"type": "enabled"}, "reasoning_effort": settings.PRO_REASONING_EFFORT}
+                    if thinking else {"thinking": {"type": "disabled"}}
+                ),
             )
             text = (resp.choices[0].message.content or "").strip()
         except Exception as exc:  # noqa: BLE001
@@ -176,7 +181,10 @@ class ProEngine:
 - present：这一回合真正会出手的角色名，从「场上其他角色」里选，最多 3 个，宁少勿多。
 
 只输出 JSON：{{"public_brief": "...", "pressure": "...", "stakes": "...", "present": ["名字"]}}"""
-        brief = await ProEngine._json_call(brief_prompt, max_tokens=400) or {}
+        think_director = settings.PRO_THINKING in ("director_resolver", "all")
+        # 导演要协调全局，值得开思考；思考链不落库、不下发
+        brief = await ProEngine._json_call(brief_prompt, max_tokens=400, timeout=90,
+                                          thinking=think_director) or {}
         if not brief.get("public_brief"):
             # 导演失败 → 交由调用方降级
             return ProPlan(brief={}, fallback_used=True)
@@ -227,14 +235,19 @@ costs（0-2 条代价）、facts（0-2 条本回合产生的新事实，每条�
 
 只输出 JSON：{{"outcome": "partial", "reasons": ["..."], "costs": ["..."],
 "facts": [{{"text": "<=30字", "known_by": ["角色名"]}}]}}"""
-        resolution = await ProEngine._json_call(resolver_prompt, max_tokens=500, temperature=0.6) or {}
+        think_resolver = settings.PRO_THINKING in ("director_resolver", "all")
+        resolution = await ProEngine._json_call(resolver_prompt, max_tokens=500, temperature=0.6,
+                                                timeout=90, thinking=think_resolver) or {}
         if resolution.get("outcome") not in ("success", "partial", "fail"):
             resolution = {**resolution, "outcome": "partial", "reasons": resolution.get("reasons") or ["裁判输出无效，按部分得手处理"]}
 
-        plan = ProPlan(brief=brief, npc_actions=npc_actions, resolution=resolution)
+        # 实际扣次：叙事 1 + 导演 1 + 每个真正出手的 NPC 1 + 裁判 1（导演降级时只扣 1）
+        charge = 3 + len(npc_actions)
+        plan = ProPlan(brief=brief, npc_actions=npc_actions, resolution=resolution, charge=charge)
         logger.info(
-            "PRO_PLAN_OK: session=%d npcs=%d outcome=%s %.1fs",
-            session.id, len(npc_actions), resolution.get("outcome"), time.time() - t0,
+            "PRO_PLAN_OK: session=%d npcs=%d outcome=%s charge=%d think=%s %.1fs",
+            session.id, len(npc_actions), resolution.get("outcome"), charge,
+            settings.PRO_THINKING, time.time() - t0,
         )
         return plan
 

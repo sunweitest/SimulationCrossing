@@ -7,7 +7,7 @@ import redis.asyncio as redis
 from redis.exceptions import RedisError
 from app.core.config import settings
 from app.services.pro_engine import ProEngine, enabled_for
-from app.services.quota import get_quota_status, is_paid_user
+from app.services.quota import charge_units, get_quota_status, is_paid_user
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, delete
@@ -734,6 +734,7 @@ async def perform_action_stream(
                     "brief": pro_plan.brief.get("public_brief", ""),
                     "pressure": pro_plan.brief.get("pressure", ""),
                     "cards": pro_plan.cards(),
+                    "charge": pro_plan.charge,
                 })
                 yield _sse("status", {"phase": "pro_settled", "message": "结果结算完成"})
                 scene_info = {**character_info, "pro_context": pro_plan.to_context()}
@@ -866,7 +867,25 @@ async def perform_action_stream(
                 await db.commit()
             except Exception as exc:  # noqa: BLE001
                 logger.warning("PRO_FACTS_FAIL: %s", exc)
-            new_scene["pro"] = {"mode": "pro", "resolution": pro_plan.resolution.get("outcome")}
+            charged_extra = 0
+            try:
+                # 中间件每回合已经扣过 1 次（叙事），这里补扣导演/NPC/裁判
+                charge_client = redis.Redis(
+                    host=settings.REDIS_HOST, port=settings.REDIS_PORT,
+                    db=settings.REDIS_DB, decode_responses=True,
+                )
+                try:
+                    charged_extra = await charge_units(charge_client, current_user, max(0, pro_plan.charge - 1))
+                finally:
+                    await charge_client.aclose()
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("PRO_CHARGE_FAIL: %s", exc)
+            new_scene["pro"] = {
+                "mode": "pro",
+                "resolution": pro_plan.resolution.get("outcome"),
+                "charge": pro_plan.charge,
+                "charged_extra": charged_extra,
+            }
             await ProEngine.finish_run(db, pro_run, new_scene)
 
         logger.info(
@@ -877,6 +896,9 @@ async def perform_action_stream(
             game_session_local.points,
             len(game_session_local.achievements) if game_session_local.achievements else 0,
         )
+
+        if (game_session_local.mode or "fun") == "pro" and "pro" not in new_scene:
+            new_scene["pro"] = {"mode": "pro", "fallback_used": True, "charge": 1}
 
         yield _sse("scene", new_scene)
         yield _sse("done", {"ok": True})

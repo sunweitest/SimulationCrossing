@@ -47,6 +47,9 @@ class Settings(BaseSettings):
     # 关掉后延迟明显下降、输出更稳定，代价是复杂剧情的推理略弱
     # 专业模式灰度：只允许这些世界开专业局（逗号分隔，空=全关）
     PRO_MODE_WORLDS: str = "三国演义"
+    # 专业模式哪些节点开思考：director_resolver（默认）/ all / off
+    PRO_THINKING: str = "director_resolver"
+    PRO_REASONING_EFFORT: str = "high"
     DEEPSEEK_DISABLE_THINKING: bool = True
 
     # 上下文压缩配置
