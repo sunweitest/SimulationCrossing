@@ -90,7 +90,8 @@ class Settings(BaseSettings):
     # 次数限制配置
     DAILY_FREE_MESSAGES: int = 4
     DAILY_LOGGED_IN_EXTRA: int = 2  # 登录后再加 2 次，合计 6 次/天
-    DAILY_UNLIMITED_CAP: int = 50  # 不限次卡的单日硬上限（防脚本）
+    DAILY_UNLIMITED_CAP: int = 60  # 标准月卡/年卡的单日硬上限（防脚本）
+    PLUS_DAILY_CAP: int = 120  # Plus 会员的单日硬上限
 
     # 场景图片匹配
     SCENE_IMAGE_DIR: str = "frontend/public/images/scene"  # 图片目录，相对项目根目录

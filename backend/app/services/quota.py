@@ -28,6 +28,11 @@ def user_unlimited_used_key(user_id) -> str:
     return f"rate_limit:user:{user_id}:unlimited_used:{date.today()}"
 
 
+def user_plus_key(user_id) -> str:
+    """Plus 会员（更高单日额度）：人工开通，按 30 天写 TTL。"""
+    return f"rate_limit:user:{user_id}:plus"
+
+
 def client_ip(request) -> str:
     """取真实客户端 IP。
 
@@ -82,6 +87,16 @@ async def consume_pro_trial(redis_client, user) -> bool:
     return bool(await redis_client.set(key, "1", nx=True, ex=seconds_left))
 
 
+async def is_plus_user(redis_client, user) -> bool:
+    if user is None:
+        return False
+    return bool(await redis_client.exists(user_plus_key(user.id)))
+
+
+def daily_cap_for(plus: bool) -> int:
+    return settings.PLUS_DAILY_CAP if plus else settings.DAILY_UNLIMITED_CAP
+
+
 async def charge_units(redis_client, user, units: int) -> int:
     """专业模式按 agent 行动次数补扣。
 
@@ -116,6 +131,7 @@ async def get_quota_status(redis_client, request, user=None) -> dict:
         used = int(await redis_client.get(user_daily_key(user.id)) or 0)
         extra = int(await redis_client.get(user_extra_key(user.id)) or 0)
         unlimited = bool(await redis_client.exists(user_unlimited_key(user.id)))
+        plus = bool(await redis_client.exists(user_plus_key(user.id))) if unlimited else False
         unlimited_used = 0
         if unlimited:
             unlimited_used = int(await redis_client.get(user_unlimited_used_key(user.id)) or 0)
@@ -125,9 +141,12 @@ async def get_quota_status(redis_client, request, user=None) -> dict:
         used = int(await redis_client.get(guest_daily_key(request)) or 0)
         extra = 0
         unlimited = False
+        plus = False
         is_guest = True
 
     daily_remaining = max(0, daily_limit - used)
+    cap = daily_cap_for(plus)
+    unlimited_active = unlimited and unlimited_used < cap
 
     return {
         "is_guest": is_guest,
@@ -137,12 +156,15 @@ async def get_quota_status(redis_client, request, user=None) -> dict:
         "used_today": used,
         "daily_remaining": daily_remaining,
         "extra_quota": max(0, extra),
-        "is_unlimited": unlimited and unlimited_used < settings.DAILY_UNLIMITED_CAP,
-        "unlimited_cap": settings.DAILY_UNLIMITED_CAP if unlimited else None,
+        "is_unlimited": unlimited_active,
+        # 会员分层：none / standard / plus；前端据此显示 ♾️ 还是 ♾️ Plus
+        "plan": "none" if not unlimited else ("plus" if plus else "standard"),
+        "is_plus": plus,
+        "unlimited_cap": cap if unlimited else None,
         "unlimited_used": unlimited_used if unlimited else None,
         # 还能用几次：不限次数为 None；否则每日剩余 + 额外配额
         "remaining": (
-            None if (unlimited and unlimited_used < settings.DAILY_UNLIMITED_CAP)
+            None if unlimited_active
             else (0 if unlimited else daily_remaining + max(0, extra))
         ),
     }

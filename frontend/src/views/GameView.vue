@@ -18,7 +18,8 @@
       </div>
       <div class="top-bar-right">
         <span v-if="quota" :class="['top-stat', 'quota-stat', { 'quota-empty': quota.remaining === 0 }]" :title="quotaTitle">
-          <template v-if="quota.is_unlimited">♾️ 不限次</template>
+          <template v-if="quota.is_unlimited">♾️ {{ quota.is_plus ? 'Plus' : '不限次' }}</template>
+          <template v-else-if="quota.plan && quota.plan !== 'none'">♾️ {{ quota.unlimited_used }}/{{ quota.unlimited_cap }}</template>
           <template v-else-if="quota.remaining === null || quota.remaining === undefined">💬 —</template>
           <template v-else>💬 剩 {{ quota.remaining }} 次</template>
         </span>
@@ -235,15 +236,25 @@
     <Transition name="fade">
       <div v-if="showQuotaModal" class="quota-modal-mask" @click.self="showQuotaModal = false">
         <div class="quota-modal">
-          <div class="quota-modal-icon">⏳</div>
-          <h3>今天的次数用完了</h3>
-          <p class="quota-modal-desc">
+          <div class="quota-modal-icon">{{ capReached ? '🛡️' : '⏳' }}</div>
+          <h3>{{ capReached ? '今天的会员额度用完了' : '今天的次数用完了' }}</h3>
+          <p v-if="capReached" class="quota-modal-desc">
+            <template v-if="capIsPlus">
+              Plus 会员每天 {{ capValue }} 次行动，今天已经用满，明天 0 点自动恢复。
+              想再加额度，加作者 QQ 说明用途即可。
+            </template>
+            <template v-else>
+              你的会员每天含 {{ capValue }} 次行动。战役/专业一回合 3–6 次，一天大约 10 局就到底了。
+              <strong>Plus 会员每天 120 次，全模式通用</strong>，升上去就能接着打；也可以等明天 0 点恢复。
+            </template>
+          </p>
+          <p v-else class="quota-modal-desc">
             每天 0 点自动恢复。想现在继续，选一档，把下面这段发我 QQ 就行。
           </p>
 
           <div class="plan-list">
             <button
-              v-for="plan in paidPlans"
+              v-for="plan in modalPlans"
               :key="plan.id"
               :class="['plan-row', { picked: selectedPlan === plan.id }]"
               @click="selectedPlan = plan.id"
@@ -534,6 +545,13 @@ const qqCopied = ref(false)
 const orderCopied = ref(false)
 // 只列需要付钱的三档；免费档没有购买动作
 const paidPlans = computed(() => PLANS.filter((p) => p.id !== 'free'))
+// 会员额度用满时只推 Plus：次数包/普通会员对不限次用户没有意义
+const modalPlans = computed(() => (capReached.value
+  ? PLANS.filter((p) => p.id === 'plus')
+  : paidPlans.value))
+const capReached = ref(false)
+const capIsPlus = ref(false)
+const capValue = ref(60)
 const selectedPlan = ref('pack')
 const accountInput = ref(authStore.user?.phone || authStore.user?.email || '')
 
@@ -966,7 +984,15 @@ const quota = ref(null)
 const quotaTitle = computed(() => {
   const q = quota.value
   if (!q) return ''
-  if (q.is_unlimited) return '包月不限次数'
+  if (q.plan && q.plan !== 'none' && !q.is_unlimited) {
+    return `今日额度已用满（${q.unlimited_used}/${q.unlimited_cap}），明天 0 点恢复；Plus 会员每天 120 次`
+  }
+  if (q.is_unlimited) {
+    const cap = q.unlimited_cap || 60
+    return q.is_plus
+      ? `Plus 会员：今日已用 ${q.unlimited_used || 0}/${cap} 次，不限局数`
+      : `会员：今日已用 ${q.unlimited_used || 0}/${cap} 次，不限局数`
+  }
   if (q.daily_limit == null) return '次数信息暂不可用'
   let t = `今日已用 ${q.used_today}/${q.daily_limit}`
   if (q.extra_quota > 0) t += `，额外配额 ${q.extra_quota} 次`
@@ -1189,6 +1215,10 @@ const performAction = async (action) => {
         // 已登录：弹窗引导充值，不再用 toast
         error.value = ''
         needsLogin.value = false
+        capReached.value = !!detail.cap_reached
+        capIsPlus.value = !!detail.is_plus
+        capValue.value = Number(detail.cap) || (detail.is_plus ? 120 : 60)
+        selectedPlan.value = detail.cap_reached ? 'plus' : 'pack'
         showQuotaModal.value = true
       }
     } else if (err.response?.status === 409 && err.response?.data?.detail?.ended) {
