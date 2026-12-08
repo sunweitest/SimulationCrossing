@@ -27,11 +27,12 @@
           <template v-else-if="quota.remaining === null || quota.remaining === undefined">💬 —</template>
           <template v-else>💬 剩 {{ quota.remaining }} 次</template>
         </span>
-        <span class="top-stat">⭐ {{ gameStore.currentSession?.points || 0 }}</span>
-        <span class="top-stat">🏅 {{ gameStore.currentSession?.achievements?.length || 0 }}</span>
+        <span class="top-stat hide-sm">⭐ {{ gameStore.currentSession?.points || 0 }}</span>
+        <span class="top-stat hide-sm">🏅 {{ gameStore.currentSession?.achievements?.length || 0 }}</span>
         <button class="top-menu-btn" @click="toggleSound" :title="soundOn ? '关闭音效' : '开启音效'">
           {{ soundOn ? '🔊' : '🔇' }}
         </button>
+        <button class="top-menu-btn share-top-btn" @click="openShare" title="生成战报，分享这一局">📤</button>
         <button class="top-menu-btn" @click="openTurns" title="回到之前的回合">⏪</button>
         <button class="top-menu-btn" @click="showSidebar = !showSidebar" title="菜单">
           ☰
@@ -134,7 +135,8 @@
           <div><span class="es-num">{{ gameStore.currentSession?.achievements?.length || 0 }}</span><span class="es-label">成就</span></div>
         </div>
         <div class="ending-actions">
-          <button class="ending-btn primary" @click="restartSameCharacter">用同一个角色重开</button>
+          <button class="ending-btn primary" @click="openShare">生成战报</button>
+          <button class="ending-btn" @click="restartSameCharacter">用同一个角色重开</button>
           <button class="ending-btn" @click="backToHome">回到主界面</button>
         </div>
         <p class="ending-hint">这一局已经存档，可在「我的游戏」里回看</p>
@@ -148,6 +150,14 @@
       :class="{ 'is-hidden': immersive }"
       ref="bottomBarEl"
     >
+      <!-- 稀有事件：使命阶段达成，提示可以做战报（停在行动栏内部，不遮按钮） -->
+      <div v-if="shareHint" class="share-hint">
+        <span class="sh-dot"></span>
+        <span class="sh-text">使命阶段「{{ shareHint.stage }}」已达成</span>
+        <button class="sh-btn" @click="shareHint = null; openShare()">做成战报</button>
+        <button class="sh-x" aria-label="关闭" @click="shareHint = null">×</button>
+      </div>
+
       <div class="action-buttons">
         <button
           v-for="(choice, index) in currentScene.choices"
@@ -404,6 +414,9 @@
             <button @click="showSidebar = false; openTurns()" class="sidebar-link">
               ⏪ 回到之前的回合
             </button>
+            <button @click="showSidebar = false; openShare()" class="sidebar-link">
+              📤 生成战报，分享这一局
+            </button>
             <button @click="backToHome" class="sidebar-link">
               ← 回到主界面
             </button>
@@ -420,8 +433,15 @@
         <span class="toast-text">成就解锁：{{ achievementToast.name }}</span>
       </div>
     </Transition>
+
+    <!-- 分享战报：任意回合都能生成，不打断剧情 -->
+    <ShareCardEditor
+      v-if="showShareEditor && gameStore.currentSession"
+      :session="gameStore.currentSession"
+      @close="showShareEditor = false"
+    />
   </div>
-</template>
+  </template>
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
@@ -431,6 +451,8 @@ import { useAuthStore } from '@/stores/auth'
 import { gameAPI, communityAPI } from '@/api'
 import { WORLD_AMBIENCE, AMBIENCE_VOLUME, AMBIENCE_DUCKED } from '@/content/ambience'
 import WAITING_QUOTES from '@/content/waiting_quotes.json'
+import { createQuoteShuffler } from '@/content/quoteOrder'
+import ShareCardEditor from '@/components/ShareCardEditor.vue'
 import { WORLD_ART, heroOf, thumbOf, captionOf, bgLayers } from '@/utils/worldArt'
 import { PLANS } from '@/content/pricing'
 import { AUTHOR_QQ } from '@/content/contact'
@@ -682,9 +704,46 @@ const streamStatus = ref('AI正在生成剧情...')
 const proActivity = ref(null)
 const proOpen = ref(true)
 const isProMode = computed(() => (gameStore.currentSession?.mode || 'fun') === 'pro')
+const showShareEditor = ref(false)
+// 战报只在稀有且明确的事件上主动提示：使命阶段达成、角色死亡（终局面板）
+const shareHint = ref(null)
+const promptedStages = ref(new Set())
+const lastStageIdx = ref(-1)
+
+const openShare = () => {
+  if (!gameStore.currentSession?.id) return
+  showShareEditor.value = true
+}
+
+watch(
+  () => [gameStore.currentSession?.id, mission.value?.stage_index, mission.value?.ended],
+  ([sid, stageIdx, ended], prev) => {
+    if (!sid) return
+    const prevSid = prev?.[0]
+    if (sid !== prevSid) {
+      // 换存档：只记录基线，不提示
+      promptedStages.value = new Set()
+      lastStageIdx.value = Number.isInteger(stageIdx) ? stageIdx : -1
+      shareHint.value = null
+      return
+    }
+    if (ended || !Number.isInteger(stageIdx)) return
+    const prevIdx = Number.isInteger(lastStageIdx.value) ? lastStageIdx.value : stageIdx
+    if (stageIdx > prevIdx && !promptedStages.value.has(stageIdx)) {
+      const stages = mission.value?.stages || []
+      const name = stages[stageIdx]?.name || stages[stageIdx] || `第 ${stageIdx + 1} 阶段`
+      promptedStages.value.add(stageIdx)
+      shareHint.value = { stage: name }
+    }
+    lastStageIdx.value = stageIdx
+  },
+  { immediate: true }
+)
 const showWaitingQuote = ref(false)
 const waitingQuoteIndex = ref(-1)
 const currentWaitingQuote = computed(() => WAITING_QUOTES[waitingQuoteIndex.value] || null)
+// 随机但不重复：一轮内 32 条名句轮流出现，跨轮也不会连着两回合同一句。
+const waitingQuoteShuffler = createQuoteShuffler(WAITING_QUOTES.length)
 let waitingQuoteShowTimer = null
 let waitingQuoteRotateTimer = null
 const stopWaitingQuote = () => {
@@ -702,13 +761,13 @@ const startWaitingQuote = () => {
   stopWaitingQuote()
   if (!isProMode.value || !WAITING_QUOTES.length) return
 
-  waitingQuoteIndex.value = (waitingQuoteIndex.value + 1) % WAITING_QUOTES.length
+  waitingQuoteIndex.value = waitingQuoteShuffler.next()
   // 快速完成的回合不闪卡片；只有等待一会儿才显示。
   waitingQuoteShowTimer = setTimeout(() => {
     waitingQuoteShowTimer = null
     showWaitingQuote.value = true
     waitingQuoteRotateTimer = setInterval(() => {
-      waitingQuoteIndex.value = (waitingQuoteIndex.value + 1) % WAITING_QUOTES.length
+      waitingQuoteIndex.value = waitingQuoteShuffler.next()
     }, 9000)
   }, 800)
 }
@@ -1191,6 +1250,68 @@ const backToHome = () => {
 
 .top-menu-btn:hover {
   background: rgba(255,255,255,0.25);
+}
+
+/* 战报入口：小屏也要一眼看到 */
+.share-top-btn {
+  background: rgba(255, 214, 140, 0.22);
+  border-color: rgba(255, 214, 140, 0.45);
+}
+
+/* 使命阶段达成的提示条：不打断阅读，浮在行动栏上方 */
+.share-hint {
+  display: flex;
+  margin: 0 0 8px 0;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(28, 24, 20, 0.92);
+  border: 1px solid rgba(255, 214, 140, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  color: #f3e7d2;
+  font-size: 0.85rem;
+  backdrop-filter: blur(6px);
+}
+
+.sh-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffd68c;
+  flex: none;
+  box-shadow: 0 0 0 3px rgba(255, 214, 140, 0.18);
+}
+
+.sh-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sh-btn {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #f0c078, #e0a04a);
+  color: #2a1c0c;
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.sh-x {
+  flex: none;
+  background: transparent;
+  border: none;
+  color: rgba(243, 231, 210, 0.55);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
 }
 
 /* ===== 顶部流式指示点 ===== */
@@ -1981,6 +2102,25 @@ const backToHome = () => {
   .action-btn {
     font-size: 0.82rem;
     padding: 5px 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* 小屏优先保证：剩余次数 + 战报入口可见 */
+  .hide-sm {
+    display: none;
+  }
+  .top-bar-right {
+    gap: 8px;
+  }
+  .top-menu-btn {
+    padding: 4px 8px;
+    font-size: 1.05rem;
+  }
+  .share-hint {
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    font-size: 0.78rem;
   }
 }
 
