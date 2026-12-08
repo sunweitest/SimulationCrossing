@@ -9,15 +9,10 @@
     <!-- ===== 顶部信息栏 ===== -->
     <div class="top-bar">
       <div class="top-bar-left">
-        <button class="player-chip" @click="openProfile" title="查看当前角色">
+        <button class="player-chip" @click="openProfile" title="查看角色资料" aria-label="查看角色资料">
           <img v-if="playerAvatar" :src="playerAvatar" :alt="playerName" class="player-avatar">
           <span v-else class="player-avatar player-avatar-fallback">{{ playerInitial }}</span>
         </button>
-        <span class="top-char-name">{{ gameStore.currentSession?.character_name }}</span>
-        <span class="top-divider">·</span>
-        <span>{{ gameStore.currentSession?.character_rank }}</span>
-        <span class="top-divider">|</span>
-        <span>{{ gameStore.currentSession?.novel }} · {{ gameStore.currentSession?.timeline }}</span>
         <span v-if="isProMode" class="pro-badge" title="专业模式：角色各自行动，结果按依据结算">专业</span>
         <span v-if="gameStore.isGenerating" class="top-streaming-dot" :title="streamStatus"></span>
       </div>
@@ -41,27 +36,34 @@
     </div>
 
     <!-- ===== 使命条 ===== -->
-    <div
-      v-if="mission"
-      class="mission-bar"
-      :class="{ 'mb-open': missionOpen, 'mb-failed': mission.status === 'failed', 'mb-done': mission.status === 'done' }"
-      @click="missionOpen = !missionOpen"
-    >
-      <span class="mb-mark">◎</span>
-      <span v-if="mission.act >= 2" class="mb-chip mb-act">{{ actLabel }}</span>
-      <span class="mb-title">{{ mission.title }}</span>
-      <span v-if="mission.status === 'done'" class="mb-chip mb-chip-done">使命达成</span>
-      <span v-else-if="mission.status === 'failed'" class="mb-chip mb-chip-failed">使命未竟</span>
-      <template v-else>
-        <span class="mb-chip">阶段 {{ Math.min(mission.stage_index + 1, mission.stage_count) }}/{{ mission.stage_count }}</span>
-        <span class="mb-chip mb-days" :class="{ 'mb-urgent': mission.days_left <= 3 }">剩 {{ mission.days_left }} 回合</span>
-      </template>
-      <span v-if="mission.last_label" class="mb-last" :class="`mb-last-${mission.last_label}`">{{ mission.last_label }}</span>
-    </div>
+    <div v-if="mission" ref="missionDockEl" class="mission-dock" :style="missionStyle">
+      <div
+        ref="missionBarEl"
+        class="mission-bar"
+        :class="{ 'mb-open': missionOpen, 'mb-failed': mission.status === 'failed', 'mb-done': mission.status === 'done', 'mb-dragging': missionDragging }"
+        @pointerdown="onMissionPointerDown"
+        @click="toggleMission"
+      >
+        <span class="mb-mark">◎</span>
+        <span v-if="mission.act >= 2" class="mb-chip mb-act">{{ actLabel }}</span>
+        <span class="mb-title">{{ mission.title }}</span>
+        <span v-if="mission.status === 'done'" class="mb-chip mb-chip-done">使命达成</span>
+        <span v-else-if="mission.status === 'failed'" class="mb-chip mb-chip-failed">使命未竟</span>
+        <template v-else>
+          <span class="mb-chip">阶段 {{ Math.min(mission.stage_index + 1, mission.stage_count) }}/{{ mission.stage_count }}</span>
+          <span class="mb-chip mb-days" :class="{ 'mb-urgent': mission.days_left <= 3 }">剩 {{ mission.days_left }} 回合</span>
+        </template>
+        <span v-if="mission.last_label" class="mb-last" :class="`mb-last-${mission.last_label}`">{{ mission.last_label }}</span>
+      </div>
 
-    <div v-if="mission && missionOpen" class="mission-panel">
-      <p class="mp-goal">{{ mission.goal }}</p>
-      <ol class="mp-stages">
+      <div
+        v-if="missionOpen"
+        ref="missionPanelEl"
+        class="mission-panel"
+        :class="{ 'panel-up': missionPanelUp }"
+      >
+        <p class="mp-goal">{{ mission.goal }}</p>
+        <ol class="mp-stages">
         <li
           v-for="(stage, i) in mission.stages"
           :key="i"
@@ -70,8 +72,9 @@
           <span class="mp-dot">{{ i < mission.stage_index ? '✓' : i + 1 }}</span>{{ stage }}
         </li>
       </ol>
-      <p class="mp-stakes">赌注：{{ mission.stakes }}</p>
-      <p v-if="mission.last_note" class="mp-note">上一回合：{{ mission.last_note }}</p>
+        <p class="mp-stakes">赌注：{{ mission.stakes }}</p>
+        <p v-if="mission.last_note" class="mp-note">上一回合：{{ mission.last_note }}</p>
+      </div>
     </div>
 
     <!-- ===== 剧情文字浮层（居中，固定尺寸，带滑动） ===== -->
@@ -705,6 +708,94 @@ const proActivity = ref(null)
 const proOpen = ref(true)
 const isProMode = computed(() => (gameStore.currentSession?.mode || 'fun') === 'pro')
 const showShareEditor = ref(false)
+
+/* ===== 使命条拖拽 ===== */
+const MISSION_POS_KEY = 'mission-bar-pos'
+const MISSION_BASE_TOP = 52
+const missionPos = ref({ x: 0, y: 12 })
+const missionDragging = ref(false)
+const missionBarEl = ref(null)
+const missionDockEl = ref(null)
+const missionPanelEl = ref(null)
+const missionPanelUp = ref(false)
+let missionDrag = null
+let missionMoved = false
+
+const clampMissionPos = (x, y) => {
+  const vw = window.innerWidth || 360
+  const vh = window.innerHeight || 640
+  const h = missionBarEl.value?.offsetHeight || 34
+  const w = missionBarEl.value?.offsetWidth || 260
+  const minX = -vw / 2 + w / 2 + 8
+  const maxX = vw / 2 - w / 2 - 8
+  const minY = -MISSION_BASE_TOP + 6
+  // 底部给行动栏留 120px，别让条子飘到按钮上
+  const maxY = vh - MISSION_BASE_TOP - h - 120
+  return {
+    x: Math.min(maxX, Math.max(minX, x)),
+    y: Math.max(minY, Math.min(maxY, y)),
+  }
+}
+
+const missionStyle = computed(() => ({
+  transform: `translate(calc(-50% + ${missionPos.value.x}px), ${missionPos.value.y}px)`,
+}))
+
+const refreshPanelSide = async () => {
+  if (!missionOpen.value) return
+  await nextTick()
+  const dock = missionDockEl.value?.getBoundingClientRect()
+  const panelH = missionPanelEl.value?.offsetHeight || 200
+  if (!dock) return
+  const bottomLimit = (window.innerHeight || 640) - 110 // 给行动栏留位置
+  missionPanelUp.value = dock.bottom + panelH + 12 > bottomLimit
+}
+
+const toggleMission = () => {
+  if (missionMoved) { missionMoved = false; return }
+  missionOpen.value = !missionOpen.value
+  if (missionOpen.value) refreshPanelSide()
+}
+
+const onMissionPointerMove = (e) => {
+  if (!missionDrag) return
+  const dx = e.clientX - missionDrag.sx
+  const dy = e.clientY - missionDrag.sy
+  if (Math.abs(dx) + Math.abs(dy) > 6) missionMoved = true
+  if (missionMoved && e.cancelable) e.preventDefault()
+  missionPos.value = clampMissionPos(missionDrag.ox + dx, missionDrag.oy + dy)
+  if (missionOpen.value) refreshPanelSide()
+}
+
+const onMissionPointerUp = () => {
+  window.removeEventListener('pointermove', onMissionPointerMove)
+  window.removeEventListener('pointerup', onMissionPointerUp)
+  window.removeEventListener('pointercancel', onMissionPointerUp)
+  missionDragging.value = false
+  missionDrag = null
+  try { localStorage.setItem(MISSION_POS_KEY, JSON.stringify(missionPos.value)) } catch (err) { /* 忽略 */ }
+  // 只吞掉这次拖拽自己带出来的 click，不影响下一次真正的点按
+  if (missionMoved) setTimeout(() => { missionMoved = false }, 0)
+}
+
+const onMissionPointerDown = (e) => {
+  if (typeof e.button === 'number' && e.button !== 0) return
+  missionDrag = { sx: e.clientX, sy: e.clientY, ox: missionPos.value.x, oy: missionPos.value.y }
+  missionMoved = false
+  missionDragging.value = true
+  window.addEventListener('pointermove', onMissionPointerMove, { passive: false })
+  window.addEventListener('pointerup', onMissionPointerUp)
+  window.addEventListener('pointercancel', onMissionPointerUp)
+}
+
+onMounted(() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MISSION_POS_KEY) || 'null')
+    if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+      missionPos.value = clampMissionPos(saved.x, saved.y)
+    }
+  } catch (err) { /* 无痕模式忽略 */ }
+})
 // 战报只在稀有且明确的事件上主动提示：使命阶段达成、角色死亡（终局面板）
 const shareHint = ref(null)
 const promptedStages = ref(new Set())
@@ -2265,12 +2356,16 @@ const backToHome = () => {
 }
 
 /* ===== 使命条 ===== */
-.mission-bar {
+.mission-dock {
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
   top: 52px;
   z-index: 30;
+  transform: translateX(-50%);
+}
+
+.mission-bar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2288,6 +2383,12 @@ const backToHome = () => {
   transition: background 0.2s, border-color 0.2s;
 }
 .mission-bar:hover { background: rgba(28, 24, 20, 0.78); border-color: rgba(214, 178, 108, 0.5); }
+.mission-bar { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.mission-panel.panel-up { top: auto; bottom: calc(100% + 8px); }
+.mission-bar.mb-dragging { cursor: grabbing; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42); }
+.player-chip { padding: 0; border: none; background: transparent; cursor: pointer; }
+.player-chip:active .player-avatar { transform: scale(0.95); }
+.player-avatar { transition: transform 0.15s ease; }
 .mb-mark { color: #d6b26c; font-size: 13px; }
 .mb-title { font-weight: 600; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 34vw; }
 .mb-chip {
@@ -2311,7 +2412,7 @@ const backToHome = () => {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: 92px;
+  top: calc(100% + 8px);
   z-index: 29;
   width: min(520px, 90vw);
   padding: 14px 18px 12px;
