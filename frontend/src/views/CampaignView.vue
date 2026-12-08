@@ -15,12 +15,15 @@
 
     <div v-else class="camp-list">
       <section v-for="pack in packs" :key="pack.id" class="camp-card">
+        <div v-if="pack.cover" class="camp-cover" :style="{ backgroundImage: `url(/images/campaigns/${pack.cover}.webp)` }">
+          <span class="camp-cover-shade"></span>
+        </div>
         <div class="camp-card-head">
           <h2>{{ pack.title }}</h2>
           <span class="camp-tag">{{ pack.world }} · {{ pack.timeline }}</span>
         </div>
         <p class="camp-summary">{{ pack.summary }}</p>
-        <p class="camp-meta">{{ pack.beat_count }} 幕 · 约 {{ pack.estimated_turns || 12 }} 回合 · 全程专业模式</p>
+        <p class="camp-meta">{{ pack.beat_count }} 幕 · 预计 {{ pack.estimated_turns || '12 回合' }} · 全程专业模式</p>
 
         <div class="camp-roles">
           <button
@@ -139,7 +142,7 @@ onMounted(async () => {
 .camp-list { position: relative; max-width: 860px; margin: 0 auto; display: grid; gap: 16px; }
 .camp-card { background: rgba(24, 20, 16, .86); border: 1px solid rgba(201, 169, 106, .22); border-radius: 14px; padding: 16px; }
 .camp-card-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; }
-.camp-card-head h2 { font-size: 17px; margin: 0; }
+.camp-card-head h2 { font-size: 17px; margin: 0; color: #f4e9d4; letter-spacing: .01em; }
 .camp-tag { font-size: 11.5px; color: #c9a96a; border: 1px solid rgba(201, 169, 106, .35); border-radius: 999px; padding: 2px 9px; }
 .camp-summary { font-size: 13px; line-height: 1.75; color: #bdb2a1; margin: 10px 0 6px; }
 .camp-meta { font-size: 11.5px; color: #8a7f70; margin: 0 0 12px; }
@@ -160,5 +163,28 @@ onMounted(async () => {
   .camp-head h1 { font-size: 17px; }
   .camp-roles { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
   .camp-start { width: 100%; }
+}
+
+.camp-cover {
+  position: relative;
+  height: 132px;
+  margin: -16px -16px 14px;
+  background-size: cover;
+  background-position: center 40%;
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+}
+.camp-cover-shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(20, 16, 12, .92) 0%, rgba(20, 16, 12, .25) 55%, rgba(20, 16, 12, .05) 100%);
+}
+.camp-cover-caption {
+  position: absolute; left: 16px; bottom: 10px;
+  font-size: 15px; font-weight: 700; color: #f4e9d4;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .7);
+}
+@media (max-width: 560px) {
+  .camp-cover { height: 112px; margin: -16px -16px 12px; background-position: center 45%; }
+  .camp-cover-caption { font-size: 14px; left: 14px; bottom: 8px; }
 }
 </style>

@@ -8,7 +8,14 @@
   "summary": "公元前 206 年冬，刘邦先入关中，遣兵守函谷关。项羽破关而入，屯兵鸿门，欲击刘邦。刘邦携张良、樊哙等百余人赴鸿门谢罪。这一席酒，既是杀局，也是转机。",
   "warning": "基于《史记》的 AI 推演：史料为骨，剧情可改写；改写后的后果由本局承担。",
   "estimated_turns": "8–16 回合",
-  "player_roles": ["liu_bang", "xiang_yu", "zhang_liang", "fan_zeng", "xiang_bo", "fan_kuai"],
+  "player_roles": [
+    "liu_bang",
+    "xiang_yu",
+    "zhang_liang",
+    "fan_zeng",
+    "xiang_bo",
+    "fan_kuai"
+  ],
   "characters": [
     {
       "id": "liu_bang",
@@ -16,12 +23,36 @@
       "rank": "沛公",
       "age": 50,
       "background": "沛县亭长出身的反秦首领，先入关中，约法三章收人心，但兵力远不及项羽，此刻必须低头。",
-      "goals": ["活着离开鸿门", "保住关中王的资格与入关功劳", "不让部下当场送命"],
-      "relationships": {"xiang_yu": "名义上的从属，实际被猜忌", "zhang_liang": "谋主，最信任", "fan_kuai": "连襟与死士", "xiang_bo": "新结的亲家"},
-      "resources": ["百余名随行步骑", "关中民心的道义资本", "与项伯刚结下的姻亲关系"],
-      "knowledge_ids": ["fact_peigong_enter", "fact_xiangbo_night", "fact_fan_zeng_intent"],
-      "voice_rules": ["谦卑而不失分寸", "善于把问题推给别人", "关键时刻敢认怂"],
-      "source_refs": ["shiji.xiangyubenji.096", "shiji.gaozubenji.008"]
+      "goals": [
+        "活着离开鸿门",
+        "保住关中王的资格与入关功劳",
+        "不让部下当场送命"
+      ],
+      "relationships": {
+        "xiang_yu": "名义上的从属，实际被猜忌",
+        "zhang_liang": "谋主，最信任",
+        "fan_kuai": "连襟与死士",
+        "xiang_bo": "新结的亲家"
+      },
+      "resources": [
+        "百余名随行步骑",
+        "关中民心的道义资本",
+        "与项伯刚结下的姻亲关系"
+      ],
+      "knowledge_ids": [
+        "fact_peigong_enter",
+        "fact_xiangbo_night",
+        "fact_fan_zeng_intent"
+      ],
+      "voice_rules": [
+        "谦卑而不失分寸",
+        "善于把问题推给别人",
+        "关键时刻敢认怂"
+      ],
+      "source_refs": [
+        "shiji.xiangyubenji.096",
+        "shiji.gaozubenji.008"
+      ]
     },
     {
       "id": "xiang_yu",
@@ -29,12 +60,35 @@
       "rank": "西楚上将军",
       "age": 27,
       "background": "巨鹿破秦主力、诸侯上将军，兵四十万，性情刚烈自负，重名分与颜面，厌恶背后算计。",
-      "goals": ["让诸侯承认自己的霸主地位", "查清刘邦是否真要称王关中", "不背负杀降、杀客的恶名"],
-      "relationships": {"liu_bang": "旧日同袍，如今最大的潜在对手", "fan_zeng": "亚父，倚重但不喜被催逼", "xiang_bo": "叔父，说话有分量", "fan_kuai": "无礼的莽夫，却也合他脾气"},
-      "resources": ["四十万大军", "诸侯联军的名分", "鸿门营内的绝对武力"],
-      "knowledge_ids": ["fact_peigong_enter", "fact_cao_wushang", "fact_xiangbo_night"],
-      "voice_rules": ["直来直去", "被激则怒，被捧则宽", "不喜绕弯的谋算"],
-      "source_refs": ["shiji.xiangyubenji.096"]
+      "goals": [
+        "让诸侯承认自己的霸主地位",
+        "查清刘邦是否真要称王关中",
+        "不背负杀降、杀客的恶名"
+      ],
+      "relationships": {
+        "liu_bang": "旧日同袍，如今最大的潜在对手",
+        "fan_zeng": "亚父，倚重但不喜被催逼",
+        "xiang_bo": "叔父，说话有分量",
+        "fan_kuai": "无礼的莽夫，却也合他脾气"
+      },
+      "resources": [
+        "四十万大军",
+        "诸侯联军的名分",
+        "鸿门营内的绝对武力"
+      ],
+      "knowledge_ids": [
+        "fact_peigong_enter",
+        "fact_cao_wushang",
+        "fact_xiangbo_night"
+      ],
+      "voice_rules": [
+        "直来直去",
+        "被激则怒，被捧则宽",
+        "不喜绕弯的谋算"
+      ],
+      "source_refs": [
+        "shiji.xiangyubenji.096"
+      ]
     },
     {
       "id": "zhang_liang",
@@ -42,12 +96,35 @@
       "rank": "沛公谋士",
       "age": 40,
       "background": "韩国贵族之后，博浪沙刺秦失败的谋士，善借人力与情势，此刻是刘邦在鸿门唯一能翻盘的人。",
-      "goals": ["保全刘邦性命", "避免当场激化冲突", "为刘邦留下日后东出的余地"],
-      "relationships": {"liu_bang": "主臣", "xiang_bo": "旧交，救命之恩可用", "fan_zeng": "对手，彼此知根底"},
-      "resources": ["与项伯的旧交", "对项羽性情与楚营内情的判断", "宴席间的行动机会"],
-      "knowledge_ids": ["fact_xiangbo_night", "fact_fan_zeng_intent", "fact_cao_wushang"],
-      "voice_rules": ["克制", "善于权衡", "话说三分，留七分"],
-      "source_refs": ["shiji.xiangyubenji.097", "shiji.liuhou_shijia.055"]
+      "goals": [
+        "保全刘邦性命",
+        "避免当场激化冲突",
+        "为刘邦留下日后东出的余地"
+      ],
+      "relationships": {
+        "liu_bang": "主臣",
+        "xiang_bo": "旧交，救命之恩可用",
+        "fan_zeng": "对手，彼此知根底"
+      },
+      "resources": [
+        "与项伯的旧交",
+        "对项羽性情与楚营内情的判断",
+        "宴席间的行动机会"
+      ],
+      "knowledge_ids": [
+        "fact_xiangbo_night",
+        "fact_fan_zeng_intent",
+        "fact_cao_wushang"
+      ],
+      "voice_rules": [
+        "克制",
+        "善于权衡",
+        "话说三分，留七分"
+      ],
+      "source_refs": [
+        "shiji.xiangyubenji.097",
+        "shiji.liuhou_shijia.055"
+      ]
     },
     {
       "id": "fan_zeng",
@@ -55,12 +132,34 @@
       "rank": "楚军亚父",
       "age": 70,
       "background": "项羽的亚父与首席谋士，年七十，认定刘邦有天子气，是楚最大的隐患，主张当席除掉。",
-      "goals": ["当席除掉刘邦", "逼项羽下决心", "防止项伯坏了大事"],
-      "relationships": {"xiang_yu": "亚父，恨其妇人之仁", "xiang_bo": "内奸般的阻挠者", "zhang_liang": "看得穿的老对手"},
-      "resources": ["项羽的信任（有限）", "预先安排的项庄与剑舞", "三次举玦的暗示机会"],
-      "knowledge_ids": ["fact_fan_zeng_intent", "fact_cao_wushang", "fact_peigong_enter"],
-      "voice_rules": ["急切", "以长辈身份施压", "不留情面"],
-      "source_refs": ["shiji.xiangyubenji.097"]
+      "goals": [
+        "当席除掉刘邦",
+        "逼项羽下决心",
+        "防止项伯坏了大事"
+      ],
+      "relationships": {
+        "xiang_yu": "亚父，恨其妇人之仁",
+        "xiang_bo": "内奸般的阻挠者",
+        "zhang_liang": "看得穿的老对手"
+      },
+      "resources": [
+        "项羽的信任（有限）",
+        "预先安排的项庄与剑舞",
+        "三次举玦的暗示机会"
+      ],
+      "knowledge_ids": [
+        "fact_fan_zeng_intent",
+        "fact_cao_wushang",
+        "fact_peigong_enter"
+      ],
+      "voice_rules": [
+        "急切",
+        "以长辈身份施压",
+        "不留情面"
+      ],
+      "source_refs": [
+        "shiji.xiangyubenji.097"
+      ]
     },
     {
       "id": "xiang_bo",
@@ -68,12 +167,35 @@
       "rank": "楚左尹",
       "age": 55,
       "background": "项羽的叔父，与张良有旧恩。昨夜私骑入刘邦营中报信，又劝项羽善待刘邦，此刻在席间反复遮挡。",
-      "goals": ["保住张良", "不让项氏背负杀客之名", "在两家之间留退路"],
-      "relationships": {"zhang_liang": "旧交，救命之恩", "xiang_yu": "侄儿，也是要劝的人", "fan_zeng": "被其视为绊脚石"},
-      "resources": ["项氏长辈身份", "对楚营布置的了解", "与刘邦新结的亲家名分"],
-      "knowledge_ids": ["fact_xiangbo_night", "fact_fan_zeng_intent", "fact_peigong_enter"],
-      "voice_rules": ["以长辈身份和缓气氛", "用身体挡在刀锋前", "话说得含糊"],
-      "source_refs": ["shiji.xiangyubenji.096", "shiji.xiangyubenji.097"]
+      "goals": [
+        "保住张良",
+        "不让项氏背负杀客之名",
+        "在两家之间留退路"
+      ],
+      "relationships": {
+        "zhang_liang": "旧交，救命之恩",
+        "xiang_yu": "侄儿，也是要劝的人",
+        "fan_zeng": "被其视为绊脚石"
+      },
+      "resources": [
+        "项氏长辈身份",
+        "对楚营布置的了解",
+        "与刘邦新结的亲家名分"
+      ],
+      "knowledge_ids": [
+        "fact_xiangbo_night",
+        "fact_fan_zeng_intent",
+        "fact_peigong_enter"
+      ],
+      "voice_rules": [
+        "以长辈身份和缓气氛",
+        "用身体挡在刀锋前",
+        "话说得含糊"
+      ],
+      "source_refs": [
+        "shiji.xiangyubenji.096",
+        "shiji.xiangyubenji.097"
+      ]
     },
     {
       "id": "fan_kuai",
@@ -81,12 +203,34 @@
       "rank": "沛公参乘",
       "age": 35,
       "background": "沛县屠狗出身，刘邦的连襟与死士，力大敢死，此刻持盾守在帐外。",
-      "goals": ["保刘邦活着出去", "在气势上压住楚人", "不让主公独自涉险"],
-      "relationships": {"liu_bang": "主公兼姐夫", "zhang_liang": "听其调度", "xiang_yu": "当面顶撞也不怕"},
-      "resources": ["勇力与声名", "盾与剑", "不计后果的胆气"],
-      "knowledge_ids": ["fact_peigong_enter", "fact_fan_zeng_intent"],
-      "voice_rules": ["粗直", "以性命相搏", "敢在霸王面前讲道理"],
-      "source_refs": ["shiji.xiangyubenji.097", "shiji.fankuai_tengguan.095"]
+      "goals": [
+        "保刘邦活着出去",
+        "在气势上压住楚人",
+        "不让主公独自涉险"
+      ],
+      "relationships": {
+        "liu_bang": "主公兼姐夫",
+        "zhang_liang": "听其调度",
+        "xiang_yu": "当面顶撞也不怕"
+      },
+      "resources": [
+        "勇力与声名",
+        "盾与剑",
+        "不计后果的胆气"
+      ],
+      "knowledge_ids": [
+        "fact_peigong_enter",
+        "fact_fan_zeng_intent"
+      ],
+      "voice_rules": [
+        "粗直",
+        "以性命相搏",
+        "敢在霸王面前讲道理"
+      ],
+      "source_refs": [
+        "shiji.xiangyubenji.097",
+        "shiji.fankuai_tengguan.095"
+      ]
     }
   ],
   "beats": [
@@ -95,114 +239,400 @@
       "title": "入席之前",
       "objective": "在进入鸿门大帐前，定下随行、说辞与最坏打算",
       "conflict": "刘邦必须亲自谢罪，但带多少人、说什么话、由谁打前站，决定这席酒是生路还是死局",
-      "active_characters": ["zhang_liang", "xiang_bo", "fan_kuai"],
+      "active_characters": [
+        "zhang_liang",
+        "xiang_bo",
+        "fan_kuai"
+      ],
       "public_info": "鸿门营中楚军列阵，诸侯使者往来；刘邦一行百余人已到营门外，项羽尚未召见",
       "private_info": {
-        "zhang_liang": ["项伯昨夜已经来过，楚营里有人愿意保沛公"],
-        "xiang_bo": ["亚父已安排项庄在席间动手"],
-        "fan_kuai": ["张良交代过：帐内一有异动就带盾闯进去"]
+        "zhang_liang": [
+          "项伯昨夜已经来过，楚营里有人愿意保沛公"
+        ],
+        "xiang_bo": [
+          "亚父已安排项庄在席间动手"
+        ],
+        "fan_kuai": [
+          "张良交代过：帐内一有异动就带盾闯进去"
+        ]
       },
-      "key_nodes": ["node_bring_guard", "node_send_zhangliang_first", "node_offer_hostage"],
+      "key_nodes": [
+        "node_bring_guard",
+        "node_send_zhangliang_first",
+        "node_offer_hostage"
+      ],
       "failure_cost": "入席时气势先失，后面每一步都要加倍偿还",
-      "next_beats": ["b2_question"]
+      "next_beats": [
+        "b2_question"
+      ]
     },
     {
       "id": "b2_question",
       "title": "当席质问",
       "objective": "回应项羽「沛公欲王关中」的质问，把敌意从「背叛」降为「误会」",
       "conflict": "项羽要的是名分与颜面，范增要的是刘邦的命；刘邦必须在两者之间走钢丝",
-      "active_characters": ["xiang_yu", "fan_zeng", "zhang_liang", "xiang_bo"],
+      "active_characters": [
+        "xiang_yu",
+        "fan_zeng",
+        "zhang_liang",
+        "xiang_bo"
+      ],
       "public_info": "席上楚将环列，酒未三巡，项羽已问及函谷关守军与关中王号",
       "private_info": {
-        "fan_zeng": ["今日不杀刘邦，日后必为楚患"],
-        "xiang_yu": ["若刘邦当众服软，杀之恐失诸侯之心"],
-        "zhang_liang": ["只要把话头引到「有人进谗」，项羽的怒气就有处可落"]
+        "fan_zeng": [
+          "今日不杀刘邦，日后必为楚患"
+        ],
+        "xiang_yu": [
+          "若刘邦当众服软，杀之恐失诸侯之心"
+        ],
+        "zhang_liang": [
+          "只要把话头引到「有人进谗」，项羽的怒气就有处可落"
+        ]
       },
-      "key_nodes": ["node_admit_guarding_pass", "node_blame_slander", "node_offer_withdraw"],
+      "key_nodes": [
+        "node_admit_guarding_pass",
+        "node_blame_slander",
+        "node_offer_withdraw"
+      ],
       "failure_cost": "被定为「欲王关中」，当场失去辩解机会",
-      "next_beats": ["b3_jade_signal"]
+      "next_beats": [
+        "b3_jade_signal"
+      ]
     },
     {
       "id": "b3_jade_signal",
       "title": "举玦三次",
       "objective": "察觉并应对范增的三次举玦，阻止项羽当场下决心",
       "conflict": "范增的暗示与项伯的遮挡同时在席上发生，项羽在犹豫，谁先动谁就占先机",
-      "active_characters": ["fan_zeng", "xiang_yu", "xiang_bo", "zhang_liang"],
+      "active_characters": [
+        "fan_zeng",
+        "xiang_yu",
+        "xiang_bo",
+        "zhang_liang"
+      ],
       "public_info": "范增数次以玉玦示意项羽，项羽默然不应，席间气氛转冷",
       "private_info": {
-        "fan_zeng": ["项王不忍，只能另作安排"],
-        "xiang_bo": ["必须找机会起身挡在沛公身前"]
+        "fan_zeng": [
+          "项王不忍，只能另作安排"
+        ],
+        "xiang_bo": [
+          "必须找机会起身挡在沛公身前"
+        ]
       },
-      "key_nodes": ["node_call_out_jade", "node_keep_drinking", "node_leave_seat"],
+      "key_nodes": [
+        "node_call_out_jade",
+        "node_keep_drinking",
+        "node_leave_seat"
+      ],
       "failure_cost": "项羽默许动手，杀局正式启动",
-      "next_beats": ["b4_sword_dance"]
+      "next_beats": [
+        "b4_sword_dance"
+      ]
     },
     {
       "id": "b4_sword_dance",
       "title": "项庄舞剑",
       "objective": "在剑舞之中活下来，或让杀局当众破产",
       "conflict": "项庄以舞剑为名行刺，项伯以身体遮挡，帐内无人可以叫停",
-      "active_characters": ["xiang_bo", "fan_kuai", "zhang_liang", "fan_zeng"],
+      "active_characters": [
+        "xiang_bo",
+        "fan_kuai",
+        "zhang_liang",
+        "fan_zeng"
+      ],
       "public_info": "项庄拔剑起舞，剑锋数次逼近沛公席位；项伯亦拔剑起舞，以身翼蔽",
       "private_info": {
-        "xiang_bo": ["只要拖到樊哙进来，这一局就破了"],
-        "zhang_liang": ["得出帐叫人，但帐内不能无人看着沛公"]
+        "xiang_bo": [
+          "只要拖到樊哙进来，这一局就破了"
+        ],
+        "zhang_liang": [
+          "得出帐叫人，但帐内不能无人看着沛公"
+        ]
       },
-      "key_nodes": ["node_shield_with_body", "node_call_fankuai", "node_disarm_zhuang"],
+      "key_nodes": [
+        "node_shield_with_body",
+        "node_call_fankuai",
+        "node_disarm_zhuang"
+      ],
       "failure_cost": "刘邦当席见血，或被迫以质子身份留在楚营",
-      "next_beats": ["b5_fankuai_enters"]
+      "next_beats": [
+        "b5_fankuai_enters"
+      ]
     },
     {
       "id": "b5_fankuai_enters",
       "title": "樊哙入帐",
       "objective": "用一场当众的对峙，把「暗杀」变成「失礼」，让项羽不能不动容",
       "conflict": "樊哙持盾闯帐，直斥项羽；项羽欣赏其勇，反赐酒肉——杀机被公开化，也就被拖住了",
-      "active_characters": ["fan_kuai", "xiang_yu", "fan_zeng", "zhang_liang"],
+      "active_characters": [
+        "fan_kuai",
+        "xiang_yu",
+        "fan_zeng",
+        "zhang_liang"
+      ],
       "public_info": "帐外喧哗，樊哙侧盾撞倒卫士闯入，立于席前，头发上指，目眦尽裂",
       "private_info": {
-        "fan_kuai": ["主公若不走，今日谁都活不了"],
-        "xiang_yu": ["此人可赏，杀之失人心"]
+        "fan_kuai": [
+          "主公若不走，今日谁都活不了"
+        ],
+        "xiang_yu": [
+          "此人可赏，杀之失人心"
+        ]
       },
-      "key_nodes": ["node_denounce_in_public", "node_accept_wine", "node_cover_escape"],
+      "key_nodes": [
+        "node_denounce_in_public",
+        "node_accept_wine",
+        "node_cover_escape"
+      ],
       "failure_cost": "樊哙被当场格杀，刘邦失去最后的武力屏障",
-      "next_beats": ["b6_escape"]
+      "next_beats": [
+        "b6_escape"
+      ]
     },
     {
       "id": "b6_escape",
       "title": "脱身与善后",
       "objective": "让刘邦离席而去，同时把「逃席」解释成礼数上的退让",
       "conflict": "离席容易，善后难：留下谁、送什么、怎么说，决定项羽追不追、日后是否还有转圜",
-      "active_characters": ["zhang_liang", "fan_kuai", "xiang_bo", "xiang_yu"],
+      "active_characters": [
+        "zhang_liang",
+        "fan_kuai",
+        "xiang_bo",
+        "xiang_yu"
+      ],
       "public_info": "刘邦称如厕离席，久而不返；张良留于席上，樊哙随行护主",
       "private_info": {
-        "zhang_liang": ["白璧与玉斗要献上，话要说得像请罪而不是逃跑"],
-        "xiang_bo": ["若项王发怒，我还能拦一次"]
+        "zhang_liang": [
+          "白璧与玉斗要献上，话要说得像请罪而不是逃跑"
+        ],
+        "xiang_bo": [
+          "若项王发怒，我还能拦一次"
+        ]
       },
-      "key_nodes": ["node_leave_chariot", "node_gift_jade", "node_stay_behind"],
+      "key_nodes": [
+        "node_leave_chariot",
+        "node_gift_jade",
+        "node_stay_behind"
+      ],
       "failure_cost": "被追及于道，或从此被扣在楚营为质",
       "next_beats": []
     }
   ],
   "facts": [
-    {"id": "fact_peigong_enter", "text": "刘邦先于诸侯入关，破秦都咸阳，与关中父老约法三章", "kind": "史载", "source_ref": "shiji.gaozubenji.008", "source_quote": "与父老约，法三章耳：杀人者死，伤人及盗抵罪。", "confidence": "high", "time_scope": "before", "known_by": ["liu_bang", "zhang_liang", "fan_kuai", "xiang_yu", "fan_zeng", "xiang_bo"], "public_at_start": true},
-    {"id": "fact_cao_wushang", "text": "有人劝刘邦派兵守函谷关，阻止诸侯军入关；项羽闻讯大怒", "kind": "史载", "source_ref": "shiji.xiangyubenji.096", "source_quote": "或说沛公曰：秦富十倍天下，地形强。今闻章邯降项羽……可急使兵守函谷关，无内诸侯军。", "confidence": "high", "time_scope": "before", "known_by": ["liu_bang", "zhang_liang", "xiang_yu", "fan_zeng"], "public_at_start": false},
-    {"id": "fact_xiangbo_night", "text": "项伯昨夜私入刘邦营中，把项羽将击刘邦的消息告知张良，并与刘邦结为亲家", "kind": "史载", "source_ref": "shiji.xiangyubenji.096", "source_quote": "项伯乃夜驰之沛公军，私见张良，具告以事。", "confidence": "high", "time_scope": "before", "known_by": ["xiang_bo", "zhang_liang", "liu_bang"], "public_at_start": false},
-    {"id": "fact_fan_zeng_intent", "text": "范增认定刘邦有天子气，劝项羽当席除掉，并已安排项庄借舞剑行刺", "kind": "史载", "source_ref": "shiji.xiangyubenji.097", "source_quote": "范增数目项王，举所佩玉玦以示之者三，项王默然不应。", "confidence": "high", "time_scope": "at", "known_by": ["fan_zeng", "xiang_bo", "zhang_liang"], "public_at_start": false},
-    {"id": "fact_xiangyu_army", "text": "项羽拥兵四十万，屯鸿门；刘邦兵十万，屯霸上，实力悬殊", "kind": "史载", "source_ref": "shiji.xiangyubenji.096", "source_quote": "项羽兵四十万，在新丰鸿门；沛公兵十万，在霸上。", "confidence": "high", "time_scope": "before", "known_by": ["xiang_yu", "fan_zeng", "liu_bang", "zhang_liang", "xiang_bo", "fan_kuai"], "public_at_start": true},
-    {"id": "fact_xiangyu_hero", "text": "项羽在巨鹿破秦军主力，为诸侯上将军，诸侯将入辕门皆膝行而前", "kind": "史载", "source_ref": "shiji.xiangyubenji.095", "source_quote": "诸侯将入辕门，无不膝行而前，莫敢仰视。", "confidence": "high", "time_scope": "before", "known_by": ["xiang_yu", "fan_zeng", "xiang_bo", "liu_bang"], "public_at_start": true},
-    {"id": "fact_fankuai_dog", "text": "樊哙以屠狗为业，与刘邦有姻亲，勇力过人", "kind": "概括", "source_ref": "shiji.fankuai_tengguan.095", "source_quote": "樊哙者，沛人也，以屠狗为事。", "confidence": "medium", "time_scope": "before", "known_by": ["fan_kuai", "liu_bang", "zhang_liang"], "public_at_start": false},
-    {"id": "fact_xianyang_fire", "text": "项羽入咸阳后焚宫室，火三月不灭，收宝货妇女而东", "kind": "史载", "source_ref": "shiji.xiangyubenji.096", "source_quote": "烧秦宫室，火三月不灭。", "confidence": "high", "time_scope": "before", "known_by": ["xiang_yu", "fan_zeng", "xiang_bo"], "public_at_start": false},
-    {"id": "fact_chuhuai_promise", "text": "楚怀王曾与诸侯约定「先入定关中者王之」，刘邦先入关，名分在他", "kind": "史载", "source_ref": "shiji.gaozubenji.008", "source_quote": "先入定关中者王之。", "confidence": "high", "time_scope": "before", "known_by": ["liu_bang", "zhang_liang", "xiang_yu", "fan_zeng"], "public_at_start": false},
-    {"id": "fact_xiangbo_zhangliang_old", "text": "项伯早年杀人，张良曾救其性命，两人有旧恩", "kind": "史载", "source_ref": "shiji.xiangyubenji.096", "source_quote": "项伯常杀人，从良匿。", "confidence": "high", "time_scope": "before", "known_by": ["xiang_bo", "zhang_liang"], "public_at_start": false},
-    {"id": "fact_node_bring_guard", "text": "席间能否带护卫入帐，取决于楚营对「客礼」的解释", "kind": "推演", "source_ref": "play.hongmen.b1", "source_quote": "", "confidence": "low", "time_scope": "at", "known_by": ["zhang_liang", "fan_kuai"], "public_at_start": false},
-    {"id": "fact_player_escape_route", "text": "出帐后可由小道回霸上，车骑留在鸿门下以掩人耳目", "kind": "推演", "source_ref": "play.hongmen.b6", "source_quote": "", "confidence": "low", "time_scope": "at", "known_by": ["zhang_liang", "fan_kuai", "liu_bang"], "public_at_start": false}
+    {
+      "id": "fact_peigong_enter",
+      "text": "刘邦先于诸侯入关，破秦都咸阳，与关中父老约法三章",
+      "kind": "史载",
+      "source_ref": "shiji.gaozubenji.008",
+      "source_quote": "与父老约，法三章耳：杀人者死，伤人及盗抵罪。",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "liu_bang",
+        "zhang_liang",
+        "fan_kuai",
+        "xiang_yu",
+        "fan_zeng",
+        "xiang_bo"
+      ],
+      "public_at_start": true
+    },
+    {
+      "id": "fact_cao_wushang",
+      "text": "有人劝刘邦派兵守函谷关，阻止诸侯军入关；项羽闻讯大怒",
+      "kind": "史载",
+      "source_ref": "shiji.xiangyubenji.096",
+      "source_quote": "或说沛公曰：秦富十倍天下，地形强。今闻章邯降项羽……可急使兵守函谷关，无内诸侯军。",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "liu_bang",
+        "zhang_liang",
+        "xiang_yu",
+        "fan_zeng"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_xiangbo_night",
+      "text": "项伯昨夜私入刘邦营中，把项羽将击刘邦的消息告知张良，并与刘邦结为亲家",
+      "kind": "史载",
+      "source_ref": "shiji.xiangyubenji.096",
+      "source_quote": "项伯乃夜驰之沛公军，私见张良，具告以事。",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "xiang_bo",
+        "zhang_liang",
+        "liu_bang"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_fan_zeng_intent",
+      "text": "范增认定刘邦有天子气，劝项羽当席除掉，并已安排项庄借舞剑行刺",
+      "kind": "史载",
+      "source_ref": "shiji.xiangyubenji.097",
+      "source_quote": "范增数目项王，举所佩玉玦以示之者三，项王默然不应。",
+      "confidence": "high",
+      "time_scope": "at",
+      "known_by": [
+        "fan_zeng",
+        "xiang_bo",
+        "zhang_liang"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_xiangyu_army",
+      "text": "项羽拥兵四十万，屯鸿门；刘邦兵十万，屯霸上，实力悬殊",
+      "kind": "史载",
+      "source_ref": "shiji.xiangyubenji.096",
+      "source_quote": "项羽兵四十万，在新丰鸿门；沛公兵十万，在霸上。",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "xiang_yu",
+        "fan_zeng",
+        "liu_bang",
+        "zhang_liang",
+        "xiang_bo",
+        "fan_kuai"
+      ],
+      "public_at_start": true
+    },
+    {
+      "id": "fact_xiangyu_hero",
+      "text": "项羽在巨鹿破秦军主力，为诸侯上将军，诸侯将入辕门皆膝行而前",
+      "kind": "史载",
+      "source_ref": "shiji.xiangyubenji.095",
+      "source_quote": "诸侯将入辕门，无不膝行而前，莫敢仰视。",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "xiang_yu",
+        "fan_zeng",
+        "xiang_bo",
+        "liu_bang"
+      ],
+      "public_at_start": true
+    },
+    {
+      "id": "fact_fankuai_dog",
+      "text": "樊哙以屠狗为业，与刘邦有姻亲，勇力过人",
+      "kind": "概括",
+      "source_ref": "shiji.fankuai_tengguan.095",
+      "source_quote": "樊哙者，沛人也，以屠狗为事。",
+      "confidence": "medium",
+      "time_scope": "before",
+      "known_by": [
+        "fan_kuai",
+        "liu_bang",
+        "zhang_liang"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_xianyang_fire",
+      "text": "项羽入咸阳后焚宫室，火三月不灭，收宝货妇女而东",
+      "kind": "史载",
+      "source_ref": "shiji.xiangyubenji.096",
+      "source_quote": "烧秦宫室，火三月不灭。",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "xiang_yu",
+        "fan_zeng",
+        "xiang_bo"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_chuhuai_promise",
+      "text": "楚怀王曾与诸侯约定「先入定关中者王之」，刘邦先入关，名分在他",
+      "kind": "史载",
+      "source_ref": "shiji.gaozubenji.008",
+      "source_quote": "先入定关中者王之。",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "liu_bang",
+        "zhang_liang",
+        "xiang_yu",
+        "fan_zeng"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_xiangbo_zhangliang_old",
+      "text": "项伯早年杀人，张良曾救其性命，两人有旧恩",
+      "kind": "史载",
+      "source_ref": "shiji.xiangyubenji.096",
+      "source_quote": "项伯常杀人，从良匿。",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "xiang_bo",
+        "zhang_liang"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_node_bring_guard",
+      "text": "席间能否带护卫入帐，取决于楚营对「客礼」的解释",
+      "kind": "推演",
+      "source_ref": "play.hongmen.b1",
+      "source_quote": "",
+      "confidence": "low",
+      "time_scope": "at",
+      "known_by": [
+        "zhang_liang",
+        "fan_kuai"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_player_escape_route",
+      "text": "出帐后可由小道回霸上，车骑留在鸿门下以掩人耳目",
+      "kind": "推演",
+      "source_ref": "play.hongmen.b6",
+      "source_quote": "",
+      "confidence": "low",
+      "time_scope": "at",
+      "known_by": [
+        "zhang_liang",
+        "fan_kuai",
+        "liu_bang"
+      ],
+      "public_at_start": false
+    }
   ],
   "historical_anchors": [
-    {"id": "anchor_cutoff", "text": "宴会开场前，刘邦已到鸿门并当面向项羽谢罪，双方尚未撕破脸", "can_change": false},
-    {"id": "anchor_army_ratio", "text": "楚军四十万对汉军十万，刘邦无力强抗", "can_change": false},
-    {"id": "anchor_fan_zeng_plan", "text": "范增已安排项庄舞剑，杀机在席上", "can_change": false},
-    {"id": "anchor_escape", "text": "刘邦是否离席、以何名义离席、留谁善后，可以由玩家改写", "can_change": true},
-    {"id": "anchor_aftermath", "text": "若刘邦死或被困，后续楚汉格局将改写，剧情必须承接新的因果", "can_change": true}
+    {
+      "id": "anchor_cutoff",
+      "text": "宴会开场前，刘邦已到鸿门并当面向项羽谢罪，双方尚未撕破脸",
+      "can_change": false
+    },
+    {
+      "id": "anchor_army_ratio",
+      "text": "楚军四十万对汉军十万，刘邦无力强抗",
+      "can_change": false
+    },
+    {
+      "id": "anchor_fan_zeng_plan",
+      "text": "范增已安排项庄舞剑，杀机在席上",
+      "can_change": false
+    },
+    {
+      "id": "anchor_escape",
+      "text": "刘邦是否离席、以何名义离席、留谁善后，可以由玩家改写",
+      "can_change": true
+    },
+    {
+      "id": "anchor_aftermath",
+      "text": "若刘邦死或被困，后续楚汉格局将改写，剧情必须承接新的因果",
+      "can_change": true
+    }
   ],
   "source_manifest": [
     {
@@ -214,5 +644,6 @@
       "url": "https://shiji.memify.wiki/chapters/007_%E9%A1%B9%E7%BE%BD%E6%9C%AC%E7%BA%AA.html",
       "verified_at": "2026-12-08"
     }
-  ]
+  ],
+  "cover": "hongmen"
 }

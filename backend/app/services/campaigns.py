@@ -60,6 +60,9 @@ def summary(pack: dict) -> dict:
         "timeline": pack.get("timeline"),
         "summary": pack.get("summary"),
         "warning": pack.get("warning"),
+        "cover": pack.get("cover"),
+        "cover": pack.get("cover"),
+        "cover": pack.get("cover"),
         "estimated_turns": pack.get("estimated_turns"),
         "beat_count": len(pack.get("beats") or []),
         "roles": [

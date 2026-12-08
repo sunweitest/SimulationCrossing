@@ -8,7 +8,14 @@
   "summary": "永和三年，大周天子春秋鼎盛，中宫无子。三年一次的大选刚过，十二名新人被送进掖庭。你也在其中——从这一夜起，你说的话、递的茶、走过的廊，都可能成为别人手里的刀。恩宠只有一份，位分只有几阶，而你想要的，从来不只是活下去。",
   "warning": "本战役为架空宫斗，人物与朝代均为虚构；宫规、位分与内廷制度参照明清后宫设定。",
   "estimated_turns": "10–18 回合",
-  "player_roles": ["empress", "consort", "newcomer", "dowager", "matron", "physician"],
+  "player_roles": [
+    "empress",
+    "consort",
+    "newcomer",
+    "dowager",
+    "matron",
+    "physician"
+  ],
   "characters": [
     {
       "id": "empress",
@@ -17,11 +24,34 @@
       "gender": "女性",
       "age": 27,
       "background": "太傅沈谦之女，入主中宫五年，端方持重，六宫称贤。表面不争，实则把内务府、尚宫局的人事尽握手中；唯一的心病是入宫五年无子，而贵妃的肚子已经显怀。她最擅长的不是害人，是让人自己走进死局。",
-      "goals": ["守住中宫之位", "阻止贵妃生下长子", "在太后面前维持贤德名声"],
-      "relationships": {"consort": "表面对称姐妹，实则你死我活", "newcomer": "可用的新刀", "dowager": "婆母，也是最大的靠山与威胁", "matron": "旧部，掌六宫耳目", "physician": "太医院里唯一能用的人"},
-      "resources": ["中宫凤印", "尚宫局人事", "皇帝五年的敬重", "太后对嫡妻名分的支持"],
-      "voice_rules": ["说话慢，句子短，从不把话说满", "赏人时温言，罚人时只谈规矩", "生气时先笑"],
-      "knowledge_ids": ["fact_no_heir", "fact_consort_pregnant", "fact_selection"]
+      "goals": [
+        "守住中宫之位",
+        "阻止贵妃生下长子",
+        "在太后面前维持贤德名声"
+      ],
+      "relationships": {
+        "consort": "表面对称姐妹，实则你死我活",
+        "newcomer": "可用的新刀",
+        "dowager": "婆母，也是最大的靠山与威胁",
+        "matron": "旧部，掌六宫耳目",
+        "physician": "太医院里唯一能用的人"
+      },
+      "resources": [
+        "中宫凤印",
+        "尚宫局人事",
+        "皇帝五年的敬重",
+        "太后对嫡妻名分的支持"
+      ],
+      "voice_rules": [
+        "说话慢，句子短，从不把话说满",
+        "赏人时温言，罚人时只谈规矩",
+        "生气时先笑"
+      ],
+      "knowledge_ids": [
+        "fact_no_heir",
+        "fact_consort_pregnant",
+        "fact_selection"
+      ]
     },
     {
       "id": "consort",
@@ -30,11 +60,34 @@
       "gender": "女性",
       "age": 24,
       "background": "定国公崔曜之女，将门出身，性子烈，得宠六年，协理六宫。怀胎五月，太医说十有八九是男胎。她信自己一定能坐上后位，也信皇后一定在等她出错，所以处处先下手；宫里怕她的人比敬她的人多，可她不在乎。",
-      "goals": ["平安生下皇子", "扳倒皇后、取而代之", "把新人收成自己人，收不成就毁掉"],
-      "relationships": {"empress": "你死我活", "newcomer": "要么归顺，要么消失", "dowager": "不服，却不敢不敬", "physician": "只信自己带来的医女", "matron": "看不起的管事婆子"},
-      "resources": ["皇帝六年宠爱", "定国公府的兵权与银钱", "协理六宫之权", "腹中胎儿"],
-      "voice_rules": ["直来直去，句尾常带刺", "怒时骂人，不装", "对人好坏都摆在脸上"],
-      "knowledge_ids": ["fact_consort_pregnant", "fact_empress_no_heir", "fact_selection"]
+      "goals": [
+        "平安生下皇子",
+        "扳倒皇后、取而代之",
+        "把新人收成自己人，收不成就毁掉"
+      ],
+      "relationships": {
+        "empress": "你死我活",
+        "newcomer": "要么归顺，要么消失",
+        "dowager": "不服，却不敢不敬",
+        "physician": "只信自己带来的医女",
+        "matron": "看不起的管事婆子"
+      },
+      "resources": [
+        "皇帝六年宠爱",
+        "定国公府的兵权与银钱",
+        "协理六宫之权",
+        "腹中胎儿"
+      ],
+      "voice_rules": [
+        "直来直去，句尾常带刺",
+        "怒时骂人，不装",
+        "对人好坏都摆在脸上"
+      ],
+      "knowledge_ids": [
+        "fact_consort_pregnant",
+        "fact_empress_no_heir",
+        "fact_selection"
+      ]
     },
     {
       "id": "newcomer",
@@ -43,11 +96,33 @@
       "gender": "女性",
       "age": 18,
       "background": "江南织造苏氏之女，父亲因亏空被参，家道中落，她被送入宫换一线生机。识字、会画、懂香料，也懂怎么在陌生人面前显得无害。她进宫第一夜就明白：这里没人护得住她，除非她自己长出手。",
-      "goals": ["活过第一个冬天", "拿到一次面圣的机会", "查清父亲案子的幕后是谁"],
-      "relationships": {"empress": "想靠，又怕成为弃子", "consort": "对方的橄榄枝可能是绳子", "matron": "宫里的活规矩都在她手里", "physician": "唯一可能说真话的人"},
-      "resources": ["识香辨药的鼻子", "一手工笔", "江南旧家的人情", "一无所有，所以敢赌"],
-      "voice_rules": ["话少，先看再答", "示弱是武器", "真正动心时会慌"],
-      "knowledge_ids": ["fact_selection", "fact_father_case", "fact_palace_rules"]
+      "goals": [
+        "活过第一个冬天",
+        "拿到一次面圣的机会",
+        "查清父亲案子的幕后是谁"
+      ],
+      "relationships": {
+        "empress": "想靠，又怕成为弃子",
+        "consort": "对方的橄榄枝可能是绳子",
+        "matron": "宫里的活规矩都在她手里",
+        "physician": "唯一可能说真话的人"
+      },
+      "resources": [
+        "识香辨药的鼻子",
+        "一手工笔",
+        "江南旧家的人情",
+        "一无所有，所以敢赌"
+      ],
+      "voice_rules": [
+        "话少，先看再答",
+        "示弱是武器",
+        "真正动心时会慌"
+      ],
+      "knowledge_ids": [
+        "fact_selection",
+        "fact_father_case",
+        "fact_palace_rules"
+      ]
     },
     {
       "id": "dowager",
@@ -56,11 +131,34 @@
       "gender": "女性",
       "age": 52,
       "background": "先帝皇后，今上生母，垂帘三年后归政，仍握宗室与礼法。她信奉一条：后宫可以斗，但不能乱到动摇国本。谁让她儿子没后，她就让谁没有明天；谁让宫里失了体面，她就让谁先失了位分。",
-      "goals": ["抱上嫡长孙或至少保住皇嗣", "压住崔家外戚之势", "维持后宫体面与礼法"],
-      "relationships": {"empress": "嫡妻名分要保，但不许独大", "consort": "忌惮崔家，也不喜其张狂", "newcomer": "可用的棋子", "matron": "先帝旧人，最信她", "physician": "太医正，需盯着"},
-      "resources": ["太后懿旨", "宗人府与礼部的人情", "先帝留下的老宫人", "皇帝生母的身份"],
-      "voice_rules": ["一句话定生死，语气却像拉家常", "最爱问「你图什么」", "不怒自威"],
-      "knowledge_ids": ["fact_no_heir", "fact_cui_power", "fact_selection"]
+      "goals": [
+        "抱上嫡长孙或至少保住皇嗣",
+        "压住崔家外戚之势",
+        "维持后宫体面与礼法"
+      ],
+      "relationships": {
+        "empress": "嫡妻名分要保，但不许独大",
+        "consort": "忌惮崔家，也不喜其张狂",
+        "newcomer": "可用的棋子",
+        "matron": "先帝旧人，最信她",
+        "physician": "太医正，需盯着"
+      },
+      "resources": [
+        "太后懿旨",
+        "宗人府与礼部的人情",
+        "先帝留下的老宫人",
+        "皇帝生母的身份"
+      ],
+      "voice_rules": [
+        "一句话定生死，语气却像拉家常",
+        "最爱问「你图什么」",
+        "不怒自威"
+      ],
+      "knowledge_ids": [
+        "fact_no_heir",
+        "fact_cui_power",
+        "fact_selection"
+      ]
     },
     {
       "id": "matron",
@@ -69,11 +167,32 @@
       "gender": "女性",
       "age": 41,
       "background": "十二岁入宫，从洒扫做到掖庭掌事，三十年没出过宫门。六宫的钥匙、新人的底细、哪个太监赌钱、哪个宫女偷人，她都知道。她不站队，但每个人都欠她一点人情；她也从不白帮忙。",
-      "goals": ["安稳活到放出去", "手里永远有别人要的东西", "护住自己带出来的几个小宫女"],
-      "relationships": {"empress": "旧主，欠一份恩", "consort": "不惹，也不怕", "newcomer": "可以带，但要看她值不值", "dowager": "真正的主子"},
-      "resources": ["掖庭名册与钥匙", "三十年的宫中人脉", "所有新人的把柄"],
-      "voice_rules": ["说话带笑，句句是规矩", "从不把话说明白", "提点人时只提半句"],
-      "knowledge_ids": ["fact_palace_rules", "fact_selection", "fact_poison_case"]
+      "goals": [
+        "安稳活到放出去",
+        "手里永远有别人要的东西",
+        "护住自己带出来的几个小宫女"
+      ],
+      "relationships": {
+        "empress": "旧主，欠一份恩",
+        "consort": "不惹，也不怕",
+        "newcomer": "可以带，但要看她值不值",
+        "dowager": "真正的主子"
+      },
+      "resources": [
+        "掖庭名册与钥匙",
+        "三十年的宫中人脉",
+        "所有新人的把柄"
+      ],
+      "voice_rules": [
+        "说话带笑，句句是规矩",
+        "从不把话说明白",
+        "提点人时只提半句"
+      ],
+      "knowledge_ids": [
+        "fact_palace_rules",
+        "fact_selection",
+        "fact_poison_case"
+      ]
     },
     {
       "id": "physician",
@@ -82,11 +201,32 @@
       "gender": "男性",
       "age": 45,
       "background": "太医院院判，医术精，胆子小。给贵人诊脉十年，见过太多「病」其实不是病。他不想卷进任何一宫，可脉案要签字，药方要留档，谁的孩子、谁的胎，都从他笔下过——这一行，知道得越多越睡不着。",
-      "goals": ["保住性命与官职", "不背任何一条人命的账", "让女儿嫁出宫外"],
-      "relationships": {"empress": "不敢得罪", "consort": "被逼着开过几次方", "dowager": "太后信他的脉案", "newcomer": "看得出她懂药，因而更怕"},
-      "resources": ["脉案与药方存档", "太医院的人", "宫外一条退路"],
-      "voice_rules": ["话到关键处就咳嗽", "只谈病理，不谈人事", "被逼急了会硬一次"],
-      "knowledge_ids": ["fact_poison_case", "fact_consort_pregnant", "fact_no_heir"]
+      "goals": [
+        "保住性命与官职",
+        "不背任何一条人命的账",
+        "让女儿嫁出宫外"
+      ],
+      "relationships": {
+        "empress": "不敢得罪",
+        "consort": "被逼着开过几次方",
+        "dowager": "太后信他的脉案",
+        "newcomer": "看得出她懂药，因而更怕"
+      },
+      "resources": [
+        "脉案与药方存档",
+        "太医院的人",
+        "宫外一条退路"
+      ],
+      "voice_rules": [
+        "话到关键处就咳嗽",
+        "只谈病理，不谈人事",
+        "被逼急了会硬一次"
+      ],
+      "knowledge_ids": [
+        "fact_poison_case",
+        "fact_consort_pregnant",
+        "fact_no_heir"
+      ]
     }
   ],
   "beats": [
@@ -97,14 +237,31 @@
       "conflict": "新人十二人，好宫室只有三间；掌事姑姑手里的名册还没落笔",
       "public_info": "掖庭正殿点名，新人按家世分三等；皇后与贵妃各派了人来「看看」，谁都笑着，谁都没安好心",
       "private_info": {
-        "newcomer": ["你父亲案子的卷宗，据说在贵妃娘家手里过了一道"],
-        "matron": ["名册上有一处可以改的位置，改一次，值一个人情"],
-        "empress": ["你已吩咐人把最差的宫室留给崔家送来的那位"]
+        "newcomer": [
+          "你父亲案子的卷宗，据说在贵妃娘家手里过了一道"
+        ],
+        "matron": [
+          "名册上有一处可以改的位置，改一次，值一个人情"
+        ],
+        "empress": [
+          "你已吩咐人把最差的宫室留给崔家送来的那位"
+        ]
       },
-      "key_nodes": ["node_bribe_matron", "node_show_talent", "node_keep_low"],
+      "key_nodes": [
+        "node_bribe_matron",
+        "node_show_talent",
+        "node_keep_low"
+      ],
       "failure_cost": "被分到最偏的宫室，三个月见不到圣驾",
-      "next_beats": ["b2_first_night"],
-      "active_characters": ["matron", "newcomer", "empress", "consort"]
+      "next_beats": [
+        "b2_first_night"
+      ],
+      "active_characters": [
+        "matron",
+        "newcomer",
+        "empress",
+        "consort"
+      ]
     },
     {
       "id": "b2_first_night",
@@ -113,14 +270,31 @@
       "conflict": "侍寝次序由敬事房与皇后两头定，贵妃的人正在改牌子",
       "public_info": "皇帝今夜宿在何处，午后便有风声；敬事房的绿头牌摆在偏殿，谁都能看见，谁都不能碰",
       "private_info": {
-        "consort": ["你已让人把新人的牌子压到最底下"],
-        "matron": ["敬事房的小太监欠你三两银子"],
-        "physician": ["皇帝近日常失眠，太医院开的安神方并不见效"]
+        "consort": [
+          "你已让人把新人的牌子压到最底下"
+        ],
+        "matron": [
+          "敬事房的小太监欠你三两银子"
+        ],
+        "physician": [
+          "皇帝近日常失眠，太医院开的安神方并不见效"
+        ]
       },
-      "key_nodes": ["node_win_attention", "node_expose_switch", "node_serve_empress"],
+      "key_nodes": [
+        "node_win_attention",
+        "node_expose_switch",
+        "node_serve_empress"
+      ],
       "failure_cost": "这一夜过去，你可能要等三个月",
-      "next_beats": ["b3_scent_case"],
-      "active_characters": ["consort", "matron", "physician", "empress"]
+      "next_beats": [
+        "b3_scent_case"
+      ],
+      "active_characters": [
+        "consort",
+        "matron",
+        "physician",
+        "empress"
+      ]
     },
     {
       "id": "b3_scent_case",
@@ -129,14 +303,31 @@
       "conflict": "贵妃胎象不稳，太医在安胎药渣里验出麝香；你的宫室搜出一模一样的香囊",
       "public_info": "贵妃宫里封了人，皇后亲自过问，太后派了人来听；六宫都在等一个结果",
       "private_info": {
-        "physician": ["药渣里的麝香分量不对，更像有人事后添的"],
-        "matron": ["香囊的绣法出自尚功局，宫外仿不出来"],
-        "consort": ["你确实动过手，但不是这一次"]
+        "physician": [
+          "药渣里的麝香分量不对，更像有人事后添的"
+        ],
+        "matron": [
+          "香囊的绣法出自尚功局，宫外仿不出来"
+        ],
+        "consort": [
+          "你确实动过手，但不是这一次"
+        ]
       },
-      "key_nodes": ["node_find_stitch", "node_bribe_servant", "node_confess_bargain"],
+      "key_nodes": [
+        "node_find_stitch",
+        "node_bribe_servant",
+        "node_confess_bargain"
+      ],
       "failure_cost": "轻则贬入冷宫，重则赐死",
-      "next_beats": ["b4_counter"],
-      "active_characters": ["physician", "empress", "matron", "consort"]
+      "next_beats": [
+        "b4_counter"
+      ],
+      "active_characters": [
+        "physician",
+        "empress",
+        "matron",
+        "consort"
+      ]
     },
     {
       "id": "b4_counter",
@@ -145,13 +336,28 @@
       "conflict": "太后要体面，皇后要平衡，皇帝要一个不必深究的答案",
       "public_info": "宫中传言四起，说贵妃这一胎保不住；崔家已有人递牌子要进宫问安",
       "private_info": {
-        "dowager": ["你要的不是真相，是别再闹大"],
-        "empress": ["你若能定死贵妃，本宫可以保你晋位"]
+        "dowager": [
+          "你要的不是真相，是别再闹大"
+        ],
+        "empress": [
+          "你若能定死贵妃，本宫可以保你晋位"
+        ]
       },
-      "key_nodes": ["node_present_evidence", "node_ally_dowager", "node_trade_silence"],
+      "key_nodes": [
+        "node_present_evidence",
+        "node_ally_dowager",
+        "node_trade_silence"
+      ],
       "failure_cost": "案子以「查无实据」结，你从此再无翻身之日",
-      "next_beats": ["b5_alliance"],
-      "active_characters": ["dowager", "empress", "physician", "matron"]
+      "next_beats": [
+        "b5_alliance"
+      ],
+      "active_characters": [
+        "dowager",
+        "empress",
+        "physician",
+        "matron"
+      ]
     },
     {
       "id": "b5_alliance",
@@ -160,14 +366,31 @@
       "conflict": "皇后许你晋位，贵妃许你保命；太后只许你「安分」",
       "public_info": "皇帝病了一场，宫中由皇后主事；崔家在外已有动作，朝上弹劾沈家的折子递了两本",
       "private_info": {
-        "consort": ["我腹中孩子若保不住，你也别想干净"],
-        "empress": ["沈家已经保不住本宫了，你若聪明，该为自己找后路"],
-        "dowager": ["哀家只问一句：这宫里，谁还能生"]
+        "consort": [
+          "我腹中孩子若保不住，你也别想干净"
+        ],
+        "empress": [
+          "沈家已经保不住本宫了，你若聪明，该为自己找后路"
+        ],
+        "dowager": [
+          "哀家只问一句：这宫里，谁还能生"
+        ]
       },
-      "key_nodes": ["node_side_empress", "node_side_consort", "node_double_deal"],
+      "key_nodes": [
+        "node_side_empress",
+        "node_side_consort",
+        "node_double_deal"
+      ],
       "failure_cost": "两边都当你是叛徒",
-      "next_beats": ["b6_ranking"],
-      "active_characters": ["empress", "consort", "dowager", "matron"]
+      "next_beats": [
+        "b6_ranking"
+      ],
+      "active_characters": [
+        "empress",
+        "consort",
+        "dowager",
+        "matron"
+      ]
     },
     {
       "id": "b6_ranking",
@@ -176,31 +399,140 @@
       "conflict": "贵妃临盆，皇后失势，太后要一个能压住六宫的人",
       "public_info": "礼部已拟册封名单，只等太后与皇帝用印；六宫人人自危，也人人都在算",
       "private_info": {
-        "dowager": ["皇帝的身子，太医说撑不过三年"],
-        "physician": ["你若肯保我女儿出宫，我什么都能作证"]
+        "dowager": [
+          "皇帝的身子，太医说撑不过三年"
+        ],
+        "physician": [
+          "你若肯保我女儿出宫，我什么都能作证"
+        ]
       },
-      "key_nodes": ["node_secure_title", "node_save_rival", "node_take_revenge"],
+      "key_nodes": [
+        "node_secure_title",
+        "node_save_rival",
+        "node_take_revenge"
+      ],
       "failure_cost": "位分止步于此，终生困在掖庭",
       "next_beats": [],
-      "active_characters": ["empress", "consort", "dowager", "physician"]
+      "active_characters": [
+        "empress",
+        "consort",
+        "dowager",
+        "physician"
+      ]
     }
   ],
   "facts": [
-    {"id": "fact_selection", "text": "永和三年大选，十二名新人入宫，位分未定", "kind": "设定", "time_scope": "before", "known_by": ["empress", "consort", "newcomer", "dowager", "matron"]},
-    {"id": "fact_no_heir", "text": "皇后入宫五年无子，中宫无嫡", "kind": "设定", "time_scope": "before", "known_by": ["empress", "consort", "dowager", "physician"]},
-    {"id": "fact_consort_pregnant", "text": "贵妃怀胎五月，太医判断多为男胎", "kind": "设定", "time_scope": "before", "known_by": ["consort", "empress", "dowager", "physician", "matron"]},
-    {"id": "fact_cui_power", "text": "定国公崔曜掌京营，崔家在朝中势大", "kind": "设定", "time_scope": "before", "known_by": ["dowager", "empress", "consort"]},
-    {"id": "fact_palace_rules", "text": "位分自皇后以下：皇贵妃、贵妃、妃、嫔、贵人、才人、常在、答应", "kind": "设定", "time_scope": "before", "known_by": ["matron", "newcomer", "empress"]},
-    {"id": "fact_father_case", "text": "苏才人之父苏敬因织造亏空被参，案卷曾过崔家之手", "kind": "设定", "time_scope": "before", "known_by": ["newcomer", "consort"]},
-    {"id": "fact_poison_case", "text": "贵妃安胎药渣中验出麝香，分量不似同煎", "kind": "设定", "time_scope": "at", "known_by": ["physician", "empress", "matron"]},
-    {"id": "fact_emperor_ill", "text": "皇帝近半年常失眠、咳血，太医院讳言", "kind": "设定", "time_scope": "at", "known_by": ["physician", "dowager"]}
+    {
+      "id": "fact_selection",
+      "text": "永和三年大选，十二名新人入宫，位分未定",
+      "kind": "设定",
+      "time_scope": "before",
+      "known_by": [
+        "empress",
+        "consort",
+        "newcomer",
+        "dowager",
+        "matron"
+      ]
+    },
+    {
+      "id": "fact_no_heir",
+      "text": "皇后入宫五年无子，中宫无嫡",
+      "kind": "设定",
+      "time_scope": "before",
+      "known_by": [
+        "empress",
+        "consort",
+        "dowager",
+        "physician"
+      ]
+    },
+    {
+      "id": "fact_consort_pregnant",
+      "text": "贵妃怀胎五月，太医判断多为男胎",
+      "kind": "设定",
+      "time_scope": "before",
+      "known_by": [
+        "consort",
+        "empress",
+        "dowager",
+        "physician",
+        "matron"
+      ]
+    },
+    {
+      "id": "fact_cui_power",
+      "text": "定国公崔曜掌京营，崔家在朝中势大",
+      "kind": "设定",
+      "time_scope": "before",
+      "known_by": [
+        "dowager",
+        "empress",
+        "consort"
+      ]
+    },
+    {
+      "id": "fact_palace_rules",
+      "text": "位分自皇后以下：皇贵妃、贵妃、妃、嫔、贵人、才人、常在、答应",
+      "kind": "设定",
+      "time_scope": "before",
+      "known_by": [
+        "matron",
+        "newcomer",
+        "empress"
+      ]
+    },
+    {
+      "id": "fact_father_case",
+      "text": "苏才人之父苏敬因织造亏空被参，案卷曾过崔家之手",
+      "kind": "设定",
+      "time_scope": "before",
+      "known_by": [
+        "newcomer",
+        "consort"
+      ]
+    },
+    {
+      "id": "fact_poison_case",
+      "text": "贵妃安胎药渣中验出麝香，分量不似同煎",
+      "kind": "设定",
+      "time_scope": "at",
+      "known_by": [
+        "physician",
+        "empress",
+        "matron"
+      ]
+    },
+    {
+      "id": "fact_emperor_ill",
+      "text": "皇帝近半年常失眠、咳血，太医院讳言",
+      "kind": "设定",
+      "time_scope": "at",
+      "known_by": [
+        "physician",
+        "dowager"
+      ]
+    }
   ],
   "historical_anchors": [
-    {"text": "后宫位分与晋升须经太后、皇帝用印，非一人可决", "can_change": false},
-    {"text": "害皇嗣是死罪，无论位分高低", "can_change": false},
-    {"text": "外戚干政会被朝臣弹劾，崔家也不例外", "can_change": false}
+    {
+      "text": "后宫位分与晋升须经太后、皇帝用印，非一人可决",
+      "can_change": false
+    },
+    {
+      "text": "害皇嗣是死罪，无论位分高低",
+      "can_change": false
+    },
+    {
+      "text": "外戚干政会被朝臣弹劾，崔家也不例外",
+      "can_change": false
+    }
   ],
   "source_manifest": [
-    {"title": "架空宫斗设定（参照明清后宫位分与内廷制度）", "note": "非史实事件，人物虚构"}
-  ]
+    {
+      "title": "架空宫斗设定（参照明清后宫位分与内廷制度）",
+      "note": "非史实事件，人物虚构"
+    }
+  ],
+  "cover": "palace"
 }

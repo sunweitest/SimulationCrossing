@@ -718,16 +718,29 @@ const playSfx = (sfx, sceneKey = '') => {
   lastSfxName = sfx.name
   try {
     if (currentSfxAudio) currentSfxAudio.pause()
-    const audio = new Audio(sfx.url)
-    audio.volume = 0.5
-    currentSfxAudio = audio
-    audio.play().catch(() => { /* 浏览器不给放就静默 */ })
-    // 台词/打斗音效期间把环境音压下去，避免糊在一起
+    // 同一音效连放 3 次：单次太短、一回合只响一下显得单调；
+    // 用 ended 事件串起来，比 setTimeout 更贴合真实时长（不同音效长短差很大）。
+    const REPEAT = 3
+    let played = 0
+    const playOnce = () => {
+      const audio = new Audio(sfx.url)
+      // 后两次略轻，避免像卡带重复
+      audio.volume = played === 0 ? 0.5 : 0.42
+      currentSfxAudio = audio
+      played += 1
+      audio.onended = () => {
+        if (played < REPEAT) setTimeout(playOnce, 320)
+      }
+      audio.play().catch(() => { /* 浏览器不给放就静默 */ })
+    }
+    playOnce()
+    // 台词/打斗音效期间把环境音压下去，避免糊在一起（按 3 次的总时长压）
     if (ambientAudio) {
       fadeTo(ambientAudio, AMBIENCE_DUCKED, 200)
+      const total = Math.max(1600, ((sfx.duration || 2) * 3 + 0.9) * 1000)
       setTimeout(() => {
-        if (ambientAudio) fadeTo(ambientAudio, AMBIENCE_VOLUME, 800)
-      }, Math.max(1200, ((sfx.duration || 2) + 0.6) * 1000))
+        if (ambientAudio) fadeTo(ambientAudio, AMBIENCE_VOLUME, 900)
+      }, total)
     }
   } catch {
     /* 播放失败不影响剧情 */

@@ -86,4 +86,14 @@ const handleLogout = () => {
 .app-main {
   min-height: calc(100vh - 100px);
 }
+
+@media (max-width: 560px) {
+  .app-header { padding: .6rem 0; }
+  .header-content { gap: .5rem; }
+  .header-content h2 { font-size: 15px; white-space: nowrap; }
+  .user-info { gap: .4rem; }
+  .user-info > span { display: none; }
+  .header-link { padding: .2rem .4rem; font-size: 13px; }
+  .user-info .btn { padding: .3rem .55rem; font-size: 13px; }
+}
 </style>
