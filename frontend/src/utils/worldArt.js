@@ -14,14 +14,21 @@ export const WORLD_ART = {
   '封神演义': { slug: 'fengshen', caption: '三界押注，商亡周兴' },
   '武侠江湖': { slug: 'wuxia', caption: '一柄刀，一个理由' },
   '仙侠修真': { slug: 'xianxia', caption: '从杂役到雷劫之下' },
-  '大唐长安·天宝末年': { slug: 'datang', caption: '开元全盛日，一夜转衰' },
-  '北宋汴京之变': { slug: 'bianjing', caption: '汴河千帆，终成旧梦' },
   '都市修真': { slug: 'urban', caption: '写字楼里，灵气初醒' },
   '日常生活': { slug: 'daily', caption: '周一早高峰，日子照旧' },
   '都市霸总': { slug: 'bazong', caption: '三十亿的价码，和一纸婚约' },
   '魔戒远征': { slug: 'mojie', caption: '把戒指带回它出生的山' },
   '春秋战国': { slug: 'chunqiu', caption: '五百年乱世，礼崩乐坏' },
-  '楚汉争霸': { slug: 'chuhan', caption: '楚河汉界，四年定天下' }
+  '楚汉争霸': { slug: 'chuhan', caption: '楚河汉界，四年定天下' },
+  '西汉': { slug: 'xihan', caption: '大风起兮，四百年汉家' },
+  '东汉': { slug: 'donghan', caption: '光武中兴，明章之治' },
+  '西晋': { slug: 'xijin', caption: '三分归晋，一梦金墉' },
+  '南北朝': { slug: 'nanbeichao', caption: '隔江对峙，佛光照血' },
+  '隋': { slug: 'sui', caption: '开河凿渠，二世而亡' },
+  '唐': { slug: 'datang', caption: '贞观开元，万国来朝' },
+  '五代十国': { slug: 'wudai', caption: '五十三年，八姓十四君' },
+  '北宋': { slug: 'bianjing', caption: '汴河千帆，文治之盛' },
+  '南宋': { slug: 'nansong', caption: '西湖歌舞，崖山落日' },
 }
 
 export const FALLBACK_SLUG = 'sanguo'
