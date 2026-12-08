@@ -269,11 +269,18 @@ class SceneImageMatcher:
 
     # ── 运行时匹配 ────────────────────────────────────────
 
-    async def find_best_match(self, story_text: str, novel: Optional[str] = None) -> Optional[str]:
+    async def find_best_match(
+        self,
+        story_text: str,
+        novel: Optional[str] = None,
+        allow_tags: Optional[list[str]] = None,
+    ) -> Optional[str]:
         """传入剧情文本，返回最佳匹配的图片 URL，或 None
 
         流程：截取前 500 字 → embedding → 点积相似度 → 阈值判断
         novel 给出时先在该世界可用的图（通用 + 专属）里挑，挑不到再退回全库。
+        allow_tags 给出时只在带这些标签的图里挑（战役用它锁死「中式历史」图库），
+        全部低于阈值就返回 None，由调用方兜底，绝不跨池乱配。
         """
         if not self._ready:
             return None
@@ -314,6 +321,26 @@ class SceneImageMatcher:
         scores = self._matrix @ query_vec
         best_idx = int(np.argmax(scores))
         best_score = float(scores[best_idx])
+
+        # 白名单优先：只允许指定标签的图（战役：通用/古装，不碰废土与都市）
+        if allow_tags:
+            allowed = set(allow_tags)
+            mask = np.array(
+                [bool(allowed & set(t)) for t in (self._tags or [])],
+                dtype=bool,
+            )
+            if mask.any():
+                masked = np.where(mask, scores, -1.0)
+                idx = int(np.argmax(masked))
+                score = float(masked[idx])
+                logger.info(
+                    "MATCH: 白名单 %s 内 best=%s score=%.3f",
+                    ",".join(sorted(allowed)), self._entries[idx]["file"], score,
+                )
+                if score < _MATCH_THRESHOLD:
+                    return None
+                return self._entries[idx]["url"]
+            return None
 
         # 世界优先：有专属图时先在本世界的候选里挑，避免「仙侠剧情配园林图」这类串味
         mask = self._allowed_mask(novel) if novel else None

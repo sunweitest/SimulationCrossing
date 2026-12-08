@@ -666,7 +666,11 @@ async def perform_action(
             pack = campaign_load_pack(game_session.campaign_id, game_session.campaign_version)
             matched = None
             if matcher and matcher.is_ready:
-                matched = await matcher.find_best_match(new_scene["scene_description"], novel=None)
+                matched = await matcher.find_best_match(
+                    new_scene["scene_description"],
+                    novel=None,
+                    allow_tags=(pack or {}).get("image_tags"),
+                )
             new_scene["scene_image"] = matched or (campaign_cover_image(pack) if pack else None)
         elif matcher and matcher.is_ready:
             try:
@@ -959,6 +963,11 @@ async def perform_action_stream(
             matcher.find_best_match(
                 scene_description,
                 novel=None if getattr(game_session_local, "campaign_id", None) else game_session_local.novel,
+                allow_tags=(
+                    (campaign_load_pack(game_session_local.campaign_id, game_session_local.campaign_version) or {}).get("image_tags")
+                    if getattr(game_session_local, "campaign_id", None)
+                    else None
+                ),
             )
             if matcher and matcher.is_ready
             else None

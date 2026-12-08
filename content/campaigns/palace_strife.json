@@ -534,5 +534,9 @@
       "note": "非史实事件，人物虚构"
     }
   ],
-  "cover": "palace"
+  "cover": "palace",
+  "image_tags": [
+    "通用",
+    "大唐长安·天宝末年"
+  ]
 }
