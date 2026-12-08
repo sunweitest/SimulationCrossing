@@ -85,6 +85,22 @@
       <div class="story-text" ref="storyTextEl">
         <p>{{ displayedScene }}</p>
       </div>
+      <Transition name="waiting-quote">
+        <aside
+          v-if="showWaitingQuote && currentWaitingQuote"
+          class="waiting-quote"
+          aria-live="polite"
+          aria-label="等待剧情生成时的国学名句"
+        >
+          <div class="waiting-quote-status">
+            <span class="waiting-quote-spinner" aria-hidden="true"></span>
+            <span>{{ streamStatus }}</span>
+          </div>
+          <p class="waiting-quote-original">{{ currentWaitingQuote.original }}</p>
+          <p class="waiting-quote-translation">{{ currentWaitingQuote.translation }}</p>
+          <p class="waiting-quote-source">出自 {{ currentWaitingQuote.source }}</p>
+        </aside>
+      </Transition>
       <div v-if="proActivity" class="pro-panel">
         <button class="pro-toggle" @click="proOpen = !proOpen">
           ⚔ 本回合公开行动 {{ proOpen ? '▾' : '▸' }}
@@ -414,6 +430,7 @@ import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'
 import { gameAPI, communityAPI } from '@/api'
 import { WORLD_AMBIENCE, AMBIENCE_VOLUME, AMBIENCE_DUCKED } from '@/content/ambience'
+import WAITING_QUOTES from '@/content/waiting_quotes.json'
 import { WORLD_ART, heroOf, thumbOf, captionOf, bgLayers } from '@/utils/worldArt'
 import { PLANS } from '@/content/pricing'
 import { AUTHOR_QQ } from '@/content/contact'
@@ -665,6 +682,36 @@ const streamStatus = ref('AI正在生成剧情...')
 const proActivity = ref(null)
 const proOpen = ref(true)
 const isProMode = computed(() => (gameStore.currentSession?.mode || 'fun') === 'pro')
+const showWaitingQuote = ref(false)
+const waitingQuoteIndex = ref(-1)
+const currentWaitingQuote = computed(() => WAITING_QUOTES[waitingQuoteIndex.value] || null)
+let waitingQuoteShowTimer = null
+let waitingQuoteRotateTimer = null
+const stopWaitingQuote = () => {
+  if (waitingQuoteShowTimer !== null) {
+    clearTimeout(waitingQuoteShowTimer)
+    waitingQuoteShowTimer = null
+  }
+  if (waitingQuoteRotateTimer !== null) {
+    clearInterval(waitingQuoteRotateTimer)
+    waitingQuoteRotateTimer = null
+  }
+  showWaitingQuote.value = false
+}
+const startWaitingQuote = () => {
+  stopWaitingQuote()
+  if (!isProMode.value || !WAITING_QUOTES.length) return
+
+  waitingQuoteIndex.value = (waitingQuoteIndex.value + 1) % WAITING_QUOTES.length
+  // 快速完成的回合不闪卡片；只有等待一会儿才显示。
+  waitingQuoteShowTimer = setTimeout(() => {
+    waitingQuoteShowTimer = null
+    showWaitingQuote.value = true
+    waitingQuoteRotateTimer = setInterval(() => {
+      waitingQuoteIndex.value = (waitingQuoteIndex.value + 1) % WAITING_QUOTES.length
+    }, 9000)
+  }, 800)
+}
 const showSidebar = ref(false)
 
 // ── 回合回溯 ──────────────────────────────────────────────
@@ -866,6 +913,7 @@ const typewriterEffect = (text) => {
 }
 
 onBeforeUnmount(() => {
+  stopWaitingQuote()
   stopAmbience(150)
   detachUnlock()
 })
@@ -911,6 +959,7 @@ const performAction = async (action) => {
   isAwaitingOptions.value = true
   streamStatus.value = 'AI正在生成剧情...'
   proActivity.value = null
+  startWaitingQuote()
 
   try {
     // 保留上一段剧情直到新内容到达：中途失败也不会变成空白页
@@ -924,6 +973,7 @@ const performAction = async (action) => {
         }
       },
       onStoryChunk: (delta) => {
+        if (delta) stopWaitingQuote()
         if (!firstChunk) {
           firstChunk = true
           displayedScene.value = ''
@@ -996,6 +1046,7 @@ const performAction = async (action) => {
       error.value = typeof detail === 'string' ? detail : detail?.message || err.message || '执行行动失败'
     }
   } finally {
+    stopWaitingQuote()
     isAwaitingOptions.value = false
     loadQuota()
   }
@@ -1202,6 +1253,74 @@ const backToHome = () => {
 
 .story-text p {
   margin: 0;
+}
+
+/* 专业模式生成较慢时，用国学名句补充等待反馈 */
+.waiting-quote {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  padding: 11px 16px 9px;
+  border-top: 1px solid rgba(255, 215, 150, 0.22);
+  background: linear-gradient(180deg, rgba(255, 215, 150, 0.045), rgba(255, 215, 150, 0.015));
+  text-align: center;
+}
+
+.waiting-quote-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: rgba(240, 230, 211, 0.68);
+  font-size: 0.72rem;
+  letter-spacing: 0.5px;
+}
+
+.waiting-quote-spinner {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 215, 150, 0.28);
+  border-top-color: #ffd796;
+  border-radius: 50%;
+  animation: waiting-quote-spin 0.9s linear infinite;
+}
+
+@keyframes waiting-quote-spin {
+  to { transform: rotate(360deg); }
+}
+
+.waiting-quote-original {
+  margin: 7px 0 4px;
+  color: #ffe7b5;
+  font-family: "Songti SC", "SimSun", "Noto Serif CJK SC", serif;
+  font-size: 1.12rem;
+  line-height: 1.55;
+  letter-spacing: 1px;
+}
+
+.waiting-quote-translation {
+  margin: 0;
+  color: rgba(240, 230, 211, 0.8);
+  font-family: "KaiTi", "STKaiti", "楷体", serif;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.waiting-quote-source {
+  margin: 4px 0 0;
+  color: rgba(240, 230, 211, 0.52);
+  font-size: 0.68rem;
+}
+
+.waiting-quote-enter-active,
+.waiting-quote-leave-active {
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.waiting-quote-enter-from,
+.waiting-quote-leave-to {
+  opacity: 0;
+  transform: translateY(5px);
 }
 
 /* ===== 沉浸模式：藏起剧情与行动栏，让背景图完整露出来 ===== */
