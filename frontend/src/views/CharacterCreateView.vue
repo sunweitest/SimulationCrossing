@@ -15,14 +15,14 @@
       <h1 class="top-title">🎭 角色创建</h1>
       <span class="top-subtitle">{{ form.novel }} · {{ currentWorldImage.caption }}</span>
       <div v-if="authStore.isAuthenticated" class="top-auth">
-        <router-link to="/campaigns" class="top-link">🏛️ 战役</router-link>
+        <router-link to="/campaigns" class="top-link top-link-camp">🏛️ 战役</router-link>
         <router-link to="/ladder" class="top-link">🏆 天梯</router-link>
         <router-link to="/my-games" class="top-link">📋 我的游戏</router-link>
         <span class="top-user">{{ authStore.user?.email || authStore.user?.phone || '已登录' }}</span>
         <button class="btn btn-sm" @click="handleLogout">退出</button>
       </div>
       <div v-else class="top-auth">
-        <router-link to="/campaigns" class="top-link">🏛️ 战役</router-link>
+        <router-link to="/campaigns" class="top-link top-link-camp">🏛️ 战役</router-link>
         <span class="auth-hint">登录后可保存存档</span>
         <button class="btn btn-primary btn-sm" @click="showAuthModal = true; authModalTab = 'login'">登录</button>
         <button class="btn btn-sm" @click="showAuthModal = true; authModalTab = 'register'">注册</button>
@@ -33,6 +33,18 @@
     <div class="create-content" :class="{ 'is-world-step': step === 'world' }">
       <!-- ===== 第一步：选择世界（卡片网格） ===== -->
       <div v-if="step === 'world'" class="world-step">
+        <router-link to="/campaigns" class="campaign-banner">
+          <span class="cb-bg"></span>
+          <span class="cb-mask"></span>
+          <span class="cb-body">
+            <span class="cb-kicker">新玩法 · 全程专业模式</span>
+            <strong class="cb-title">战役模式：走进历史现场</strong>
+            <span class="cb-desc">你是当事人，不是旁观者。史料为骨、抉择为刃，亲手改写那一夜之后的走向。</span>
+            <span class="cb-meta">鸿门宴已上线 · 6 位当事人 · 6 幕 · 约 8–16 回合</span>
+            <span class="cb-cta">选择你的身份 →</span>
+          </span>
+        </router-link>
+
         <div class="world-step-head">
           <h2>选择你的穿越世界</h2>
           <p>共 {{ worldCards.length }} 个世界 · 点击「开始穿越」进入角色选择</p>
@@ -2059,5 +2071,110 @@ textarea.input {
   margin: 12px 0 0;
   font-size: 0.82rem;
   color: #cfc4a8;
+}
+
+/* ===== 战役模式通栏卡（世界网格最前） ===== */
+.campaign-banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 168px;
+  margin: 0 0 18px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 169, 106, 0.42);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  text-decoration: none;
+  isolation: isolate;
+}
+.cb-bg,
+.cb-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.cb-bg {
+  background-image: url('/images/hero/campaign.webp');
+  background-size: cover;
+  background-position: center 42%;
+  transform: scale(1.02);
+  transition: transform 0.5s ease;
+}
+.cb-mask {
+  background:
+    linear-gradient(90deg, rgba(10, 8, 6, 0.92) 0%, rgba(10, 8, 6, 0.72) 42%, rgba(10, 8, 6, 0.18) 78%),
+    linear-gradient(0deg, rgba(10, 8, 6, 0.88) 0%, rgba(10, 8, 6, 0.1) 60%);
+}
+.cb-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 20px 22px 18px;
+  max-width: 620px;
+}
+.cb-kicker {
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  color: #e0c084;
+  border: 1px solid rgba(224, 192, 132, 0.5);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.cb-title {
+  font-size: 21px;
+  line-height: 1.25;
+  color: #f3e9d6;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.cb-desc {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #cfc3ad;
+  max-width: 460px;
+}
+.cb-meta {
+  font-size: 11.5px;
+  color: #a2917a;
+}
+.cb-cta {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #201a12;
+  background: linear-gradient(180deg, #e6c98f, #bd9552);
+  border-radius: 999px;
+  padding: 7px 16px;
+}
+.campaign-banner:hover .cb-bg { transform: scale(1.06); }
+.campaign-banner:hover { border-color: rgba(224, 192, 132, 0.7); }
+
+@media (max-width: 560px) {
+  .campaign-banner { min-height: 186px; margin-bottom: 14px; border-radius: 12px; }
+  .cb-bg { background-position: 58% center; }
+  .cb-mask {
+    background:
+      linear-gradient(0deg, rgba(10, 8, 6, 0.94) 8%, rgba(10, 8, 6, 0.55) 55%, rgba(10, 8, 6, 0.18) 100%),
+      linear-gradient(90deg, rgba(10, 8, 6, 0.72) 0%, rgba(10, 8, 6, 0.15) 100%);
+  }
+  .cb-body { padding: 16px 14px 14px; gap: 5px; max-width: 100%; justify-content: flex-end; min-height: 186px; }
+  .cb-title { font-size: 17.5px; }
+  .cb-desc { font-size: 12px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cb-meta { font-size: 11px; }
+  .cb-cta { font-size: 12px; padding: 6px 14px; }
+}
+
+@media (max-width: 560px) {
+  .top-bar { flex-wrap: wrap; row-gap: 6px; }
+  .top-auth { flex-wrap: nowrap; gap: 6px; align-items: center; }
+  .top-link,
+  .top-auth .btn { white-space: nowrap; font-size: 11.5px; padding: 4px 8px; line-height: 1.3; }
+  .top-user { display: none; }
+  /* 战役入口由顶部通栏卡承担，顶栏不再重复，避免挤占一行 */
+  .top-link-camp { display: none; }
 }
 </style>
