@@ -44,6 +44,10 @@ class GameSession(Base):
     mode = Column(String, nullable=False, default="fun", server_default="fun")
     # 体验局（未付费账号每天 1 局）：首回合只扣 1 次，第二回合起正常扣
     is_trial = Column(Boolean, nullable=False, default=False, server_default=text("false"))
+    # 战役模式：场景包固定版本 + 运行期状态（当前节拍、节点结果、关系变化）
+    campaign_id = Column(String, nullable=True, index=True)
+    campaign_version = Column(Integer, nullable=True)
+    campaign_state = Column(JSON, nullable=True)
 
     # 游戏状态
     points = Column(Integer, default=0)

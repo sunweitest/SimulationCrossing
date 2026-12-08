@@ -8,6 +8,56 @@ from redis.exceptions import RedisError
 from app.core.config import settings
 from app.services.pro_engine import ProEngine, enabled_for
 from app.services.quota import charge_units, consume_pro_trial, get_quota_status, is_paid_user
+from app.services.campaigns import (
+    apply_resolution as apply_campaign_resolution,
+    beat_of as campaign_beat_of,
+    character as campaign_character,
+    context as campaign_context,
+    detail as campaign_detail,
+    initial_state as campaign_initial_state,
+    all_packs as campaign_all_packs,
+    summary as campaign_summary,
+    load_pack as campaign_load_pack,
+)
+
+
+def _campaign_view(pack: dict, state: dict) -> dict:
+    """下发给前端的战役视图：只有公开进度，不含 NPC 私密目标。"""
+    beat = campaign_beat_of(pack, state) or {}
+    return {
+        "id": pack.get("id"),
+        "version": pack.get("version", 1),
+        "title": pack.get("title"),
+        "beat": beat.get("id"),
+        "beat_title": beat.get("title"),
+        "beat_objective": beat.get("objective"),
+        "beat_index": int((state or {}).get("beat_index") or 0) + 1,
+        "beat_count": len(pack.get("beats") or []),
+        "nodes": (state or {}).get("nodes") or {},
+        "rewritten": bool((state or {}).get("rewritten")),
+        "finished": bool((state or {}).get("finished")),
+        "sources": [s.get("title") for s in (pack.get("source_manifest") or [])],
+    }
+
+
+def _campaign_context_for(session) -> dict | None:
+    if not getattr(session, "campaign_id", None):
+        return None
+    pack = campaign_load_pack(session.campaign_id, session.campaign_version)
+    if not pack:
+        return None
+    state = session.campaign_state or campaign_initial_state(pack)
+    return campaign_context(pack, state, state.get("player_role") or "")
+
+
+async def _save_campaign_state(db, session, plan) -> dict:
+    pack = campaign_load_pack(session.campaign_id, session.campaign_version)
+    if not pack:
+        return {}
+    state = apply_campaign_resolution(pack, session.campaign_state or {}, plan.campaign_update or {})
+    session.campaign_state = state
+    await db.commit()
+    return _campaign_view(pack, state)
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, delete
@@ -190,7 +240,31 @@ async def create_game_session(
     mode = (data.mode or "fun").strip().lower()
     if mode not in ("fun", "pro"):
         raise HTTPException(status_code=400, detail="mode 只能是 fun 或 pro")
-    if mode == "pro" and not enabled_for(character.novel):
+
+    # 战役模式：内容来自 content/campaigns/<id>.json，开局即专业模式
+    pack = None
+    campaign_state = None
+    if data.campaign_id:
+        pack = campaign_load_pack(data.campaign_id)
+        if not pack:
+            raise HTTPException(status_code=404, detail="战役不存在或尚未发布")
+        role_id = (data.player_role_id or "").strip()
+        if role_id not in (pack.get("player_roles") or []):
+            raise HTTPException(status_code=400, detail="请选择这个战役里可扮演的角色")
+        role = campaign_character(pack, role_id) or {}
+        mode = "pro"
+        character.novel = pack.get("world") or character.novel
+        character.timeline = pack.get("timeline") or character.timeline
+        character.character_type = "custom"
+        character.name = role.get("name") or character.name
+        character.rank = role.get("rank") or "未知"
+        character.background = role.get("background") or character.background
+        character.age = int(role.get("age") or character.age or 30)
+        character.gender = role.get("gender") or character.gender or "男"
+        campaign_state = campaign_initial_state(pack)
+        campaign_state["player_role"] = role_id
+
+    if mode == "pro" and not (pack or enabled_for(character.novel)):
         raise HTTPException(status_code=400, detail="这个世界暂未开放专业模式")
     trial_granted = False
     if mode == "pro":
@@ -285,6 +359,9 @@ async def create_game_session(
         character_type=character.character_type,
         mode=mode,
         is_trial=trial_granted,
+        campaign_id=(pack or {}).get("id") if pack else None,
+        campaign_version=int(pack.get("version") or 1) if pack else None,
+        campaign_state=campaign_state,
         points=session_character["starting_points"],
         achievements=[]
     )
@@ -300,6 +377,15 @@ async def create_game_session(
             "novel": character.novel,
             "timeline": character.timeline,
         })
+    if pack:
+        beat0 = campaign_beat_of(pack, campaign_state) or {}
+        mission_def = {
+            "title": f"{pack.get('title')}·{beat0.get('title') or ''}",
+            "goal": beat0.get("objective") or pack.get("summary"),
+            "stages": [{"name": b.get("title")} for b in (pack.get("beats") or [])],
+            "deadline_turns": 12,
+            "stakes": beat0.get("conflict") or "",
+        }
     game_session.mission_state = GameService.init_mission_state(mission_def)
 
     # 自定义角色：开局现拟三条行动（失败回退通用三条，不阻塞开局）
@@ -332,6 +418,16 @@ async def create_game_session(
         game_session.achievements.append("穿越开始")
 
     initial_scene["mission"] = GameService.mission_public(game_session)
+    if pack:
+        beat0 = campaign_beat_of(pack, campaign_state) or {}
+        role0 = campaign_character(pack, campaign_state.get("player_role")) or {}
+        initial_scene["scene_description"] = (
+            f"{pack.get('summary') or ''}\n\n"
+            f"【第 {campaign_state.get('beat_index', 0) + 1} 幕 · {beat0.get('title') or ''}】"
+            f"{beat0.get('public_info') or ''}\n"
+            f"你以{role0.get('name')}的身份（{role0.get('rank')}）在场，接下来的每一步都会改写这一席酒。"
+        )
+        initial_scene["campaign"] = _campaign_view(pack, campaign_state)
     game_session.current_scene = initial_scene
 
     # 保存到数据库
@@ -352,6 +448,20 @@ async def create_game_session(
     await db.commit()
 
     return game_session
+
+
+@router.get("/campaigns", summary="战役列表", tags=["game"])
+async def list_campaigns():
+    """返回 content/campaigns/*.json 里的战役摘要与可扮演角色。"""
+    return [campaign_summary(p) for p in campaign_all_packs()]
+
+
+@router.get("/campaigns/{campaign_id}", summary="战役详情", tags=["game"])
+async def get_campaign(campaign_id: str):
+    for p in campaign_all_packs():
+        if p.get("id") == campaign_id:
+            return campaign_detail(p)
+    raise HTTPException(status_code=404, detail="战役不存在")
 
 
 @router.post("/action", response_model=Scene, summary="执行一回合（同步）", responses={403: {"description": "无权访问该存档"}, 409: {"description": "主角已死亡，对局结束"}, 429: {"description": "今日次数用尽"}})
@@ -463,13 +573,17 @@ async def perform_action(
 
     # 专业模式：同步接口走同一套导演/NPC/裁判，避免绕过
     if (game_session.mode or "fun") == "pro":
+        campaign_ctx = _campaign_context_for(game_session)
+        campaign_view = None
         try:
-            pro_plan = await ProEngine.plan(db, game_session, action_data.action)
+            pro_plan = await ProEngine.plan(db, game_session, action_data.action, campaign=campaign_ctx)
         except Exception as exc:  # noqa: BLE001
             logger.warning("PRO_PLAN_FALLBACK_SYNC: %s", exc)
             pro_plan = None
         if pro_plan and not pro_plan.fallback_used:
             character_info = {**character_info, "pro_context": pro_plan.to_context()}
+            if campaign_ctx:
+                campaign_view = await _save_campaign_state(db, game_session, pro_plan)
 
     # 调用LLM（使用预组装的 messages，启用按需角色查询）
     raw_response, new_session_id = await GameService.call_llm_api(
@@ -736,6 +850,8 @@ async def perform_action_stream(
         pro_trial_free = False
         if (game_session_local.mode or "fun") == "pro" and getattr(game_session_local, "is_trial", False):
             pro_trial_free = (await _next_turn_index(db, game_session_local.id)) == 1
+        campaign_ctx = _campaign_context_for(game_session_local)
+        campaign_view = None
         if (game_session_local.mode or "fun") == "pro":
             pro_run = await ProEngine.begin_run(
                 db, game_session_local, action_data.action, action_data.turn_request_id
@@ -747,12 +863,14 @@ async def perform_action_stream(
                 return
             yield _sse("status", {"phase": "pro_director", "message": "整理局势"})
             try:
-                pro_plan = await ProEngine.plan(db, game_session_local, action_data.action)
+                pro_plan = await ProEngine.plan(db, game_session_local, action_data.action, campaign=campaign_ctx)
             except Exception as exc:  # noqa: BLE001
                 logger.warning("PRO_PLAN_FALLBACK: %s", exc)
                 pro_plan = None
             if pro_plan and pro_plan.fallback_used:
                 pro_plan = None
+            if pro_plan and campaign_ctx:
+                campaign_view = await _save_campaign_state(db, game_session_local, pro_plan)
             if pro_plan:
                 await ProEngine.save_plan(db, pro_run, pro_plan)
                 yield _sse("agent_activity", {
@@ -910,6 +1028,8 @@ async def perform_action_stream(
                     await charge_client.aclose()
             except Exception as exc:  # noqa: BLE001
                 logger.warning("PRO_CHARGE_FAIL: %s", exc)
+            if campaign_view:
+                new_scene["campaign"] = campaign_view
             new_scene["pro"] = {
                 "mode": "pro",
                 "resolution": pro_plan.resolution.get("outcome"),

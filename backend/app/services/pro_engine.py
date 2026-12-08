@@ -49,6 +49,8 @@ class ProPlan:
     fallback_used: bool = False
     # 本回合实际消耗的行动次数：叙事 1 + 导演 1 + 出手的 NPC 各 1 + 裁判 1
     charge: int = 1
+    # 战役模式：裁判给出的节拍推进/节点结果，交给 campaigns.apply_resolution 校验后写回
+    campaign_update: Dict = field(default_factory=dict)
 
     def cards(self) -> List[Dict]:
         """给前端的公开行动卡：只有公开描述，不含意图与私密信息。"""
@@ -186,15 +188,32 @@ class ProEngine:
 
     # ── 编排 ────────────────────────────────────────────────
     @staticmethod
-    async def plan(db: AsyncSession, session: GameSession, action: str) -> ProPlan:
+    async def plan(db: AsyncSession, session: GameSession, action: str,
+                   campaign: Optional[Dict] = None) -> ProPlan:
         t0 = time.time()
-        present = await ProEngine.pick_present(db, session)
+        if campaign:
+            present = campaign.get("npcs") or []
+        else:
+            present = await ProEngine.pick_present(db, session)
         scene = (session.current_scene or {}).get("scene_description", "")
         names = "、".join(f"{p['name']}（{p['rank']}）" for p in present) or "无"
 
+        # 战役模式：把本幕目标、公开局势与不可改动的史实交给导演
+        campaign_block = ""
+        if campaign:
+            b = campaign.get("beat") or {}
+            campaign_block = (
+                f"\n【战役】{campaign.get('title')} · 第 {int(b.get('index') or 0) + 1}/"
+                f"{b.get('count')} 幕「{b.get('title')}」"
+                f"\n本幕目标：{b.get('objective')}"
+                f"\n冲突：{b.get('conflict')}"
+                f"\n公开局势：{b.get('public_info')}"
+                f"\n不可违背的史实：{'；'.join(campaign.get('anchors') or []) or '（无）'}"
+            )
+
         brief_prompt = f"""世界：{session.novel}｜时间节点：{session.timeline}
 玩家角色：{session.character_name}（{session.character_rank}）
-当前场面：{scene[:500]}
+当前场面：{scene[:500]}{campaign_block}
 玩家这一回合做了：{action}
 场上其他角色：{names}
 
@@ -231,8 +250,16 @@ class ProEngine:
         async def npc_turn(p: Dict) -> Optional[Dict]:
             facts = await ProEngine.known_facts(db, session.id, p["key"])
             fact_text = "\n".join(f"- {f}" for f in facts) or "（你只知道眼前看到的事）"
+            role_block = ""
+            if campaign:
+                role_block = (
+                    f"\n你的目标：{'、'.join(p.get('goals') or []) or '（自己判断）'}"
+                    f"\n你与他人的关系：{json.dumps(p.get('relationships') or {}, ensure_ascii=False)}"
+                    f"\n只有你知道的事：{'；'.join(p.get('private') or []) or '（无）'}"
+                    f"\n本幕大家要解决的事：{(campaign.get('beat') or {}).get('objective')}"
+                )
             prompt = f"""你是{session.novel}里的{p['name']}，{p['rank']}。
-你的底色：{p['background']}
+你的底色：{p['background']}{role_block}
 你此刻知道的事（只有这些，别的一概不知）：
 {fact_text}
 
@@ -257,6 +284,25 @@ class ProEngine:
         npc_results = await asyncio.gather(*(npc_turn(p) for p in acting), return_exceptions=True)
         npc_actions = [r for r in npc_results if isinstance(r, dict)]
 
+        campaign_rules = ""
+        campaign_fields = ""
+        if campaign:
+            b = campaign.get("beat") or {}
+            campaign_rules = (
+                f"\n本幕目标：{b.get('objective')}\n本幕冲突：{b.get('conflict')}"
+                f"\n本幕之后：{b.get('next_title') or '（这是最后一幕）'}"
+                f"\n不可违背的史实：{'；'.join(campaign.get('anchors') or []) or '（无）'}"
+                f"\n可用关键节点（只能从中选）：{'、'.join(b.get('nodes') or []) or '（无）'}"
+                "\n如果玩家这一回合明显改变了史载结果（例如本该被杀/被扣留却脱身），"
+                "把 rewrite_history 置 true。"
+                "\n当本幕目标已基本达成、或局势已经推进到下一阶段（例如已经入席、已经动手、已经脱身），"
+                "必须把 beat_done 置 true，并在 node_results 里写清完成的是哪个关键节点。"
+            )
+            campaign_fields = (
+                ', "beat_done": false, "node_results": [{"node": "节点id", "result": "success/partial/fail"}],'
+                ' "relation_changes": [{"character_id": "角色id", "note": "<=20字"}], "rewrite_history": false'
+            )
+
         resolver_prompt = f"""你是裁判。判定这一回合的结果。
 
 玩家：{session.character_name}（{session.character_rank}）
@@ -267,10 +313,10 @@ class ProEngine:
 
 判定规则：行动与局势、身份相符才算得手；力量或信息明显不足只能是部分得手或失手；
 不能让玩家一句话解决整场冲突。给出 outcome（success / partial / fail）、reasons（1-3 条依据）、
-costs（0-2 条代价）、facts（0-2 条本回合产生的新事实，每条要写 known_by 名单，只能包含亲历者）。
+costs（0-2 条代价）、facts（0-2 条本回合产生的新事实，每条要写 known_by 名单，只能包含亲历者）。{campaign_rules}
 
 只输出 JSON：{{"outcome": "partial", "reasons": ["..."], "costs": ["..."],
-"facts": [{{"text": "<=30字", "known_by": ["角色名"]}}]}}"""
+"facts": [{{"text": "<=30字", "known_by": ["角色名"]}}]{campaign_fields}}}"""
         think_resolver = settings.PRO_THINKING in ("director_resolver", "all")
         resolution = await ProEngine._json_call(
             resolver_prompt, max_tokens=1100 if think_resolver else 500,
@@ -281,7 +327,17 @@ costs（0-2 条代价）、facts（0-2 条本回合产生的新事实，每条�
 
         # 实际扣次：叙事 1 + 导演 1 + 每个真正出手的 NPC 1 + 裁判 1（导演降级时只扣 1）
         charge = 3 + len(npc_actions)
-        plan = ProPlan(brief=brief, npc_actions=npc_actions, resolution=resolution, charge=charge)
+        campaign_update = {}
+        if campaign:
+            campaign_update = {
+                "beat_done": bool(resolution.get("beat_done")),
+                "node_results": resolution.get("node_results") or [],
+                "relation_changes": resolution.get("relation_changes") or [],
+                "rewrite_history": bool(resolution.get("rewrite_history")),
+                "outcome": resolution.get("outcome"),
+            }
+        plan = ProPlan(brief=brief, npc_actions=npc_actions, resolution=resolution,
+                       charge=charge, campaign_update=campaign_update)
         logger.info(
             "PRO_PLAN_OK: session=%d npcs=%d outcome=%s charge=%d think=%s %.1fs",
             session.id, len(npc_actions), resolution.get("outcome"), charge,

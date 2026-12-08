@@ -45,6 +45,7 @@
         @click="toggleMission"
       >
         <span class="mb-mark">◎</span>
+        <span v-if="campaign" class="mb-chip mb-camp">战役 {{ campaign.beat_index }}/{{ campaign.beat_count }}</span>
         <span v-if="mission.act >= 2" class="mb-chip mb-act">{{ actLabel }}</span>
         <span class="mb-title">{{ mission.title }}</span>
         <span v-if="mission.status === 'done'" class="mb-chip mb-chip-done">使命达成</span>
@@ -62,7 +63,13 @@
         class="mission-panel"
         :class="{ 'panel-up': missionPanelUp }"
       >
-        <p class="mp-goal">{{ mission.goal }}</p>
+        <p v-if="campaign" class="mp-camp">
+          第 {{ campaign.beat_index }}/{{ campaign.beat_count }} 幕 · {{ campaign.beat_title }}
+          <span v-if="campaign.finished" class="mp-camp-done">全剧终</span>
+          <span class="mp-camp-goal">{{ campaign.beat_objective }}</span>
+          <span v-if="campaign.sources && campaign.sources.length" class="mp-camp-src">史料：{{ campaign.sources.join('、') }}</span>
+        </p>
+        <p v-if="!campaign" class="mp-goal">{{ mission.goal }}</p>
         <ol class="mp-stages">
         <li
           v-for="(stage, i) in mission.stages"
@@ -1015,6 +1022,8 @@ const actLabel = computed(() => {
   const n = Number(mission.value?.act || 1)
   return `第${cn[n] || n}幕`
 })
+
+const campaign = computed(() => currentScene.value?.campaign || null)
 
 const mission = computed(() => {
   const ms = gameStore.currentSession?.mission_state
@@ -2385,6 +2394,11 @@ const backToHome = () => {
 .mission-bar:hover { background: rgba(28, 24, 20, 0.78); border-color: rgba(214, 178, 108, 0.5); }
 .mission-bar { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .mission-panel.panel-up { top: auto; bottom: calc(100% + 8px); }
+.mb-camp { background: rgba(201, 169, 106, 0.18); border-color: rgba(201, 169, 106, 0.5); color: #e9d3a3; }
+.mp-camp { margin: 0 0 8px; font-size: 12.5px; color: #d8c19a; line-height: 1.6; }
+.mp-camp-goal { display: block; margin-top: 3px; color: #a99b86; font-size: 12px; }
+.mp-camp-src { display: block; margin-top: 4px; color: #7f7466; font-size: 11px; }
+.mp-camp-done { margin-left: 6px; color: #8fd18f; font-size: 11.5px; }
 .mission-bar.mb-dragging { cursor: grabbing; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42); }
 .player-chip { padding: 0; border: none; background: transparent; cursor: pointer; }
 .player-chip:active .player-avatar { transform: scale(0.95); }

@@ -168,6 +168,8 @@ class GameSessionCreate(BaseModel):
     """创建游戏会话"""
     character: CharacterCreate
     # fun 娱乐（默认）/ pro 专业；专业模式仅对灰度世界开放
+    campaign_id: Optional[str] = None
+    player_role_id: Optional[str] = None
     mode: Optional[str] = Field("fun", description="fun 娱乐 / pro 专业")
 
 

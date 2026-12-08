@@ -16,6 +16,11 @@ const routes = [
     component: () => import('@/views/RegisterView.vue')
   },
   {
+    path: '/campaigns',
+    name: 'Campaigns',
+    component: () => import('@/views/CampaignView.vue')
+  },
+  {
     path: '/character-create',
     name: 'CharacterCreate',
     component: () => import('@/views/CharacterCreateView.vue')

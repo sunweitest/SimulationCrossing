@@ -55,6 +55,8 @@ export const gameAPI = {
   getCharacters: (params) => api.get('/game/characters', { params }),
   getCharacterDetail: (novel, name, timeline) => api.get(`/game/character/${encodeURIComponent(novel)}/${encodeURIComponent(name)}`, { params: { timeline } }),
   getNovels: () => api.get('/game/novels'),
+  campaigns: () => api.get('/game/campaigns'),
+  campaign: (id) => api.get(`/game/campaigns/${id}`),
 }
 
 // 自定义角色（私有，只有自己能看见）
