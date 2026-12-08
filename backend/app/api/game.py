@@ -662,8 +662,12 @@ async def perform_action(
     if new_scene and new_scene.get("scene_description"):
         matcher = get_matcher()
         if getattr(game_session, "campaign_id", None):
+            # 战役没有自己的图库：跨世界全局匹配最像的一张，挑不到才退回战役封面
             pack = campaign_load_pack(game_session.campaign_id, game_session.campaign_version)
-            new_scene["scene_image"] = campaign_cover_image(pack) if pack else None
+            matched = None
+            if matcher and matcher.is_ready:
+                matched = await matcher.find_best_match(new_scene["scene_description"], novel=None)
+            new_scene["scene_image"] = matched or (campaign_cover_image(pack) if pack else None)
         elif matcher and matcher.is_ready:
             try:
                 new_scene["scene_image"] = await matcher.find_best_match(
@@ -952,7 +956,10 @@ async def perform_action_stream(
             else None
         )
         image_coro = (
-            matcher.find_best_match(scene_description, novel=game_session_local.novel)
+            matcher.find_best_match(
+                scene_description,
+                novel=None if getattr(game_session_local, "campaign_id", None) else game_session_local.novel,
+            )
             if matcher and matcher.is_ready
             else None
         )
@@ -983,7 +990,7 @@ async def perform_action_stream(
             "scene_image": scene_image,
             "scene_sfx": scene_sfx,
         }
-        if getattr(game_session_local, "campaign_id", None):
+        if getattr(game_session_local, "campaign_id", None) and not new_scene.get("scene_image"):
             _cp = campaign_load_pack(game_session_local.campaign_id, game_session_local.campaign_version)
             new_scene["scene_image"] = campaign_cover_image(_cp) if _cp else None
         mission_res = GameService.apply_mission_update(
