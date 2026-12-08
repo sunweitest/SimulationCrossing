@@ -588,6 +588,9 @@ const loadWorldCharacters = async () => {
   }
 }
 
+// 分享战报带来的时间节点：该角色支持时沿用，否则退回它的第一个时间点
+const challengeTimeline = ref('')
+
 const chooseCharacter = (c) => {
   selectedChar.value = c
   characterType.value = 'preset'
@@ -597,7 +600,9 @@ const chooseCharacter = (c) => {
   form.value.rank = c.rank || '未知'
   form.value.background = c.background || ''
   form.value.starting_points = c.starting_points || 0
-  form.value.timeline = c.timelines?.[0]?.name || timelines.value[0] || ''
+  const wanted = challengeTimeline.value
+  const supported = (c.timelines || []).some(t => t.name === wanted)
+  form.value.timeline = supported ? wanted : (c.timelines?.[0]?.name || timelines.value[0] || '')
 }
 
 const loadMyCharacters = async () => {
@@ -796,6 +801,13 @@ onMounted(async () => {
   if (step.value === 'character') {
     await loadWorldCharacters()
     await loadMyCharacters()
+  }
+
+  // 分享战报带来的挑战参数：只接受该世界真实存在的时间节点，非法值忽略
+  const queryTimeline = typeof route.query.timeline === 'string' ? route.query.timeline : ''
+  if (queryTimeline) {
+    challengeTimeline.value = queryTimeline
+    if (timelines.value.includes(queryTimeline)) form.value.timeline = queryTimeline
   }
 })
 

@@ -280,3 +280,23 @@ class CustomCharacter(Base):
     updated_at = Column(DateTime, default=now_cn, onupdate=now_cn)
 
     user = relationship("User")
+
+
+class ShareCard(Base):
+    """公开分享战报：只存白名单快照，token 只存哈希。"""
+
+    __tablename__ = "share_cards"
+
+    id = Column(Integer, primary_key=True, index=True)
+    game_session_id = Column(
+        Integer, ForeignKey("game_sessions.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    owner_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    public_token_hash = Column(String(64), nullable=False, unique=True, index=True)
+    snapshot = Column(JSON, nullable=False)
+    challenge_config = Column(JSON, nullable=False)
+    status = Column(String(12), nullable=False, default="active", server_default="active")
+    created_at = Column(DateTime, default=now_cn)
+    revoked_at = Column(DateTime, nullable=True)

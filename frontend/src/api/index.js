@@ -129,3 +129,9 @@ export const adminAPI = {
 
 export default api
 
+// 分享战报（公开页只走匿名 token 接口，不碰私有 session 接口）
+export const shareAPI = {
+  create: (sessionId, data) => api.post(`/game/session/${sessionId}/share`, data),
+  get: (token) => api.get(`/share/${token}`),
+  revoke: (sessionId, shareId) => api.delete(`/game/session/${sessionId}/share/${shareId}`),
+}

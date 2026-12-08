@@ -21,6 +21,11 @@ const routes = [
     component: () => import('@/views/CharacterCreateView.vue')
   },
   {
+    path: '/share/:token',
+    name: 'Share',
+    component: () => import('@/views/ShareView.vue')
+  },
+  {
     path: '/game/:id?',
     name: 'Game',
     component: () => import('@/views/GameView.vue'),
