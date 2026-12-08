@@ -21,6 +21,25 @@ from app.services.campaigns import (
 )
 
 
+def _campaign_list_fields(session) -> dict:
+    """我的游戏列表用：战役名 + 当前幕，非战役局全部返回 None。"""
+    if not getattr(session, "campaign_id", None):
+        return {}
+    pack = campaign_load_pack(session.campaign_id, session.campaign_version)
+    if not pack:
+        return {}
+    state = session.campaign_state or {}
+    beat = campaign_beat_of(pack, state) or {}
+    return {
+        "campaign_id": session.campaign_id,
+        "campaign_title": pack.get("title"),
+        "campaign_beat": beat.get("title"),
+        "campaign_beat_index": int(state.get("beat_index") or 0) + 1,
+        "campaign_beat_count": len(pack.get("beats") or []),
+        "campaign_finished": bool(state.get("finished")),
+    }
+
+
 def _campaign_view(pack: dict, state: dict) -> dict:
     """下发给前端的战役视图：只有公开进度，不含 NPC 私密目标。"""
     beat = campaign_beat_of(pack, state) or {}
@@ -1196,6 +1215,7 @@ async def list_game_sessions(
                 and s.current_scene.get("scene_description")
                 else None
             ),
+            **_campaign_list_fields(s),
             created_at=s.created_at,
             updated_at=s.updated_at,
         )

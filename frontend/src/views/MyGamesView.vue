@@ -60,6 +60,7 @@
             :style="{ backgroundImage: `url(${getWorldImage(session.novel)})` }"
           >
             <div class="game-card-banner-overlay">
+              <span v-if="session.campaign_title" class="badge badge-camp">🏛️ 战役</span>
               <span class="badge">{{ session.novel }}</span>
             </div>
           </div>
@@ -74,7 +75,14 @@
             </div>
             <div class="stat-item">
               <span class="stat-label">时间节点</span>
-              <span class="stat-value">{{ session.timeline }}</span>
+              <span class="stat-value">
+                {{ session.timeline }}
+                <em v-if="session.campaign_title" class="camp-line">
+                  {{ session.campaign_title }} · 第 {{ session.campaign_beat_index }}/{{ session.campaign_beat_count }} 幕
+                  <template v-if="session.campaign_beat">「{{ session.campaign_beat }}」</template>
+                  <template v-if="session.campaign_finished"> · 已完结</template>
+                </em>
+              </span>
             </div>
             <div class="stat-item">
               <span class="stat-label">积分</span>
@@ -482,5 +490,19 @@ onMounted(async () => {
 
 .modal-leave-to .confirm-dialog {
   transform: scale(0.95);
+}
+
+.badge-camp {
+  background: rgba(201, 169, 106, 0.18);
+  border: 1px solid rgba(201, 169, 106, 0.5);
+  color: #e9d3a3;
+}
+.camp-line {
+  display: block;
+  margin-top: 3px;
+  font-style: normal;
+  font-size: 11.5px;
+  color: #b79a68;
+  line-height: 1.5;
 }
 </style>

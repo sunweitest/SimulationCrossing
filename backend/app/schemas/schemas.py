@@ -220,6 +220,13 @@ class GameSessionListItem(BaseModel):
     points: int
     achievements: List[str]
     current_scene_desc: Optional[str] = None  # 场景描述预览（前80字）
+    # 战役局：列表里要能一眼认出是哪一场战役、打到第几幕
+    campaign_id: Optional[str] = None
+    campaign_title: Optional[str] = None
+    campaign_beat: Optional[str] = None
+    campaign_beat_index: Optional[int] = None
+    campaign_beat_count: Optional[int] = None
+    campaign_finished: Optional[bool] = None
     created_at: datetime
     updated_at: datetime
 
