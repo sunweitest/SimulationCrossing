@@ -96,6 +96,12 @@ export const adminAPI = {
   cancelUnlimited: (userId, adminKey) =>
     api.delete('/admin/monthly-unlimited', { params: { user_id: userId }, headers: { 'X-Admin-Key': adminKey } }),
 
+  // 会员档位：standard / plus / pro / max
+  setTier: (userId, tier, days, adminKey) =>
+    api.post('/admin/set-tier', null, { params: { user_id: userId, tier, days }, headers: { 'X-Admin-Key': adminKey } }),
+  cancelTier: (userId, adminKey) =>
+    api.delete('/admin/set-tier', { params: { user_id: userId }, headers: { 'X-Admin-Key': adminKey } }),
+
   // Novel CRUD
   listNovels: (adminKey) =>
     api.get('/admin/novels', { headers: { 'X-Admin-Key': adminKey } }),

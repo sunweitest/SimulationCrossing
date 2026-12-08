@@ -15,6 +15,8 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 from app.core.database import get_db
 from app.core.config import settings
+from app.services.quota import resolve_tier, tier_cap, user_tier_key  # noqa: E402
+
 from app.models.models import User, GameSession, PresetCharacter, CharacterTimeline, NovelConfig, TimelineConfig
 from app.schemas.schemas import (
     NovelCreate, NovelUpdate, NovelResponse,
@@ -165,6 +167,7 @@ async def list_users(
         except (TypeError, ValueError):
             extra = 0
         ttl = await r.ttl(_unlimited_key(u.id))
+        tier = await resolve_tier(r, u.id) if ttl > 0 else ""
         items.append({
             "id": u.id,
             "email": u.email,
@@ -174,6 +177,8 @@ async def list_users(
             "extra_quota": extra,
             "is_unlimited": ttl > 0,
             "unlimited_days_left": max(0, ttl // 86400) if ttl > 0 else 0,
+            "tier": tier or None,
+            "daily_cap": tier_cap(tier) if tier else None,
             "session_count": session_counts.get(u.id, 0),
         })
 
@@ -222,6 +227,62 @@ async def add_quota(
 
 
 # ── 包月不限次数 ──────────────────────────────────────────
+
+TIER_LABELS = {"standard": "标准会员（月卡/年卡）", "plus": "Plus 会员", "pro": "Pro 会员", "max": "Max 会员"}
+TIER_KEYS = ("plus", "pro", "max")
+
+
+@router.post("/set-tier", summary="开通/升级会员档位")
+async def set_user_tier(
+    user_id: int,
+    tier: str = "standard",
+    days: int = 30,
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    """给用户开通或升级会员：standard / plus / pro / max。
+
+    会清掉其它档位标记，避免 plus + max 同时存在导致额度计算混乱。
+    """
+    if tier not in TIER_LABELS:
+        raise HTTPException(status_code=400, detail="tier 只能是 standard / plus / pro / max")
+    user = await db.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="用户不存在")
+
+    days = max(1, min(int(days), 400))
+    r = _get_redis()
+    for key in TIER_KEYS:
+        await r.delete(user_tier_key(user_id, key))
+    if tier != "standard":
+        await r.set(user_tier_key(user_id, tier), "1", ex=days * 86400)
+    await r.set(_unlimited_key(user_id), "1", ex=days * 86400)
+
+    logger.info("ADMIN: set_tier user=%s tier=%s days=%s", user_id, tier, days)
+    return {
+        "message": f"已为 {user.email or user.phone} 开通 {TIER_LABELS[tier]} {days} 天（单日上限 {tier_cap(tier)} 次）",
+        "tier": tier,
+        "daily_cap": tier_cap(tier),
+        "days_left": days,
+    }
+
+
+@router.delete("/set-tier", summary="取消会员（含所有档位）")
+async def cancel_user_tier(
+    user_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    user = await db.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="用户不存在")
+    r = _get_redis()
+    for key in TIER_KEYS:
+        await r.delete(user_tier_key(user_id, key))
+    await r.delete(_unlimited_key(user_id))
+    logger.info("ADMIN: cancel_tier user=%s", user_id)
+    return {"message": f"已取消 {user.email or user.phone} 的会员"}
+
 
 @router.post("/monthly-unlimited", summary="开通本月不限次")
 async def set_monthly_unlimited(

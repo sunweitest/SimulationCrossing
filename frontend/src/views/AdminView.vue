@@ -75,7 +75,9 @@
               <span>{{ u.session_count }}</span>
               <span>{{ u.extra_quota }}</span>
               <span>
-                <span v-if="u.is_unlimited" class="badge badge-success">剩 {{ u.unlimited_days_left }} 天</span>
+                <span v-if="u.is_unlimited" class="badge badge-success">
+                  {{ tierShort(u.tier) }} · 剩 {{ u.unlimited_days_left }} 天
+                </span>
                 <span v-else class="text-muted">—</span>
               </span>
               <span><button class="btn btn-sm btn-secondary" @click.stop="selectUserFromList(u)">管理</button></span>
@@ -111,9 +113,11 @@
               <span class="stat-value"><span :class="user.extra_quota > 0 ? 'badge badge-success' : 'badge'">{{ user.extra_quota }} 次</span></span>
             </div>
             <div class="stat-item">
-              <span class="stat-label">30天不限次数</span>
+              <span class="stat-label">会员档位</span>
               <span class="stat-value">
-                <span v-if="user.is_unlimited" class="badge badge-success">已开通（剩 {{ user.unlimited_days_left }} 天）</span>
+                <span v-if="user.is_unlimited" class="badge badge-success">
+                  {{ tierLabel(user.tier) }}（剩 {{ user.unlimited_days_left }} 天 · 每日 {{ user.daily_cap }} 次）
+                </span>
                 <span v-else class="text-muted">未开通</span>
               </span>
             </div>
@@ -127,11 +131,14 @@
               </div>
             </div>
             <div class="action-card">
-              <h4>不限次数（月卡 / 年卡）</h4>
-              <div class="action-row">
-                <button v-if="!user.is_unlimited" class="btn btn-delete-danger" @click="setUnlimited(30)" :disabled="settingUnlimited">{{ settingUnlimited ? '处理中...' : '开通 30 天' }}</button>
-                <button v-if="!user.is_unlimited" class="btn btn-primary" @click="setUnlimited(365)" :disabled="settingUnlimited">{{ settingUnlimited ? '处理中...' : '开通 1 年' }}</button>
-                <button v-if="user.is_unlimited" class="btn btn-secondary" @click="cancelUnlimited" :disabled="cancelingUnlimited">{{ cancelingUnlimited ? '处理中...' : '取消不限次' }}</button>
+              <h4>会员档位（单日上限：标准 60 / Plus 120 / Pro 200 / Max 420）</h4>
+              <div class="action-row tier-row">
+                <button class="btn btn-secondary" @click="setTier('standard', 30)" :disabled="settingUnlimited">标准 30 天</button>
+                <button class="btn btn-secondary" @click="setTier('standard', 365)" :disabled="settingUnlimited">标准 1 年</button>
+                <button class="btn btn-primary" @click="setTier('plus', 30)" :disabled="settingUnlimited">Plus 30 天</button>
+                <button class="btn btn-primary" @click="setTier('pro', 30)" :disabled="settingUnlimited">Pro 30 天</button>
+                <button class="btn btn-primary" @click="setTier('max', 30)" :disabled="settingUnlimited">Max 30 天</button>
+                <button v-if="user.is_unlimited" class="btn btn-delete-danger" @click="cancelTier" :disabled="cancelingUnlimited">取消会员</button>
               </div>
             </div>
           </div>
@@ -361,6 +368,41 @@ const showMessage = (msg, type = 'success') => {
 }
 
 // ====== 用户管理 ======
+const tierLabel = (tier) => ({
+  standard: '标准会员', plus: 'Plus 会员', pro: 'Pro 会员', max: 'Max 会员',
+}[tier] || '会员')
+const tierShort = (tier) => ({ standard: '标准', plus: 'Plus', pro: 'Pro', max: 'Max' }[tier] || '会员')
+
+const setTier = async (tier, days) => {
+  if (!user.value) return
+  settingUnlimited.value = true
+  try {
+    const res = await adminAPI.setTier(user.value.id, tier, days, adminKey.value)
+    alert(res.message || '已开通')
+    await lookupUser()
+    await loadUsers(userPage.value)
+  } catch (e) {
+    alert(e.response?.data?.detail || '开通失败')
+  } finally {
+    settingUnlimited.value = false
+  }
+}
+
+const cancelTier = async () => {
+  if (!user.value) return
+  if (!confirm('确定取消该用户的会员？')) return
+  cancelingUnlimited.value = true
+  try {
+    const res = await adminAPI.cancelTier(user.value.id, adminKey.value)
+    alert(res.message || '已取消')
+    await lookupUser()
+    await loadUsers(userPage.value)
+  } catch (e) {
+    alert(e.response?.data?.detail || '取消失败')
+  } finally {
+    cancelingUnlimited.value = false
+  }
+}
 const searchQuery = ref('')
 const lookingUp = ref(false)
 const user = ref(null)
@@ -1097,4 +1139,6 @@ textarea.input { resize: vertical; font-family: inherit; }
   .user-row > span:nth-child(3),
   .user-row > span:nth-child(6) { display: none; }
 }
+
+.tier-row { flex-wrap: wrap; gap: 8px; }
 </style>

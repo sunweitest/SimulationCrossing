@@ -12,8 +12,9 @@ from app.services.quota import (
     user_extra_key,
     user_unlimited_key,
     user_unlimited_used_key,
-    user_plus_key,
     guest_daily_key,
+    resolve_tier,
+    tier_cap,
 )
 
 
@@ -61,26 +62,29 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                         is_unlimited = True
                         use_daily_count = False
                         # 不限次卡也有单日硬上限：成本按回合走，脚本刷起来是真金白银
-                        plus = bool(await self.redis_client.exists(user_plus_key(user_id)))
-                        cap = settings.PLUS_DAILY_CAP if plus else settings.DAILY_UNLIMITED_CAP
+                        tier = await resolve_tier(self.redis_client, user_id) or "standard"
+                        cap = tier_cap(tier) or settings.DAILY_UNLIMITED_CAP
                         cap_key = user_unlimited_used_key(user_id)
                         used_today = int(await self.redis_client.get(cap_key) or 0)
                         if used_today >= cap:
-                            tier = "Plus 会员" if plus else "会员"
+                            names = {"standard": "会员", "plus": "Plus 会员", "pro": "Pro 会员", "max": "Max 会员"}
+                            label = names.get(tier, "会员")
+                            nxt = {"standard": "Plus 每天 120 次", "plus": "Pro 每天 200 次",
+                                   "pro": "Max 每天 420 次", "max": ""}.get(tier, "")
                             upgrade = (
                                 "明天 0 点恢复；想再玩可以加 QQ 单独加额度"
-                                if plus else
-                                f"Plus 会员每日 {settings.PLUS_DAILY_CAP} 次，全模式通用，可升级继续"
+                                if not nxt else f"{nxt}，升级后可继续；也可以等明天 0 点恢复"
                             )
                             return JSONResponse(
                                 status_code=429,
                                 content={
                                     "detail": {
-                                        "message": f"{tier}今天已用 {cap} 次（防脚本上限），{upgrade}",
+                                        "message": f"{label}今天已用 {cap} 次（防脚本上限），{upgrade}",
                                         "needs_login": False,
                                         "remaining": 0,
                                         "cap_reached": True,
-                                        "is_plus": plus,
+                                        "tier": tier,
+                                        "is_plus": tier == "plus",
                                         "cap": cap,
                                     }
                                 }

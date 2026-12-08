@@ -18,7 +18,7 @@
       </div>
       <div class="top-bar-right">
         <span v-if="quota" :class="['top-stat', 'quota-stat', { 'quota-empty': quota.remaining === 0 }]" :title="quotaTitle">
-          <template v-if="quota.is_unlimited">♾️ {{ quota.is_plus ? 'Plus' : '不限次' }}</template>
+          <template v-if="quota.is_unlimited">♾️ {{ tierLabel }}</template>
           <template v-else-if="quota.plan && quota.plan !== 'none'">♾️ {{ quota.unlimited_used }}/{{ quota.unlimited_cap }}</template>
           <template v-else-if="quota.remaining === null || quota.remaining === undefined">💬 —</template>
           <template v-else>💬 剩 {{ quota.remaining }} 次</template>
@@ -237,22 +237,22 @@
       <div v-if="showQuotaModal" class="quota-modal-mask" @click.self="showQuotaModal = false">
         <div class="quota-modal">
           <div class="quota-modal-icon">{{ capReached ? '🛡️' : '⏳' }}</div>
-          <h3>{{ capReached ? '今天的会员额度用完了' : '今天的次数用完了' }}</h3>
+          <h3>{{ capReached ? (isTopTier ? '今天的额度用完了' : '今天的会员额度用完了') : '今天的次数用完了' }}</h3>
           <p v-if="capReached" class="quota-modal-desc">
-            <template v-if="capIsPlus">
-              Plus 会员每天 {{ capValue }} 次行动，今天已经用满，明天 0 点自动恢复。
-              想再加额度，加作者 QQ 说明用途即可。
+            <template v-if="isTopTier">
+              {{ tierName }}每天 {{ capValue }} 次行动，今天已经用满，明天 0 点自动恢复。
+              这个额度正常手速碰不到，真要更多加作者 QQ 说明用途即可。
             </template>
             <template v-else>
-              你的会员每天含 {{ capValue }} 次行动。战役/专业一回合 3–6 次，一天大约 10 局就到底了。
-              <strong>Plus 会员每天 120 次，全模式通用</strong>，升上去就能接着打；也可以等明天 0 点恢复。
+              你的{{ tierName }}每天含 {{ capValue }} 次行动。战役/专业一回合 3–6 次，很快就到底了。
+              <strong>升到更高档可以接着打</strong>，也可以等明天 0 点恢复。
             </template>
           </p>
           <p v-else class="quota-modal-desc">
             每天 0 点自动恢复。想现在继续，选一档，把下面这段发我 QQ 就行。
           </p>
 
-          <div class="plan-list">
+          <div v-if="modalPlans.length" class="plan-list">
             <button
               v-for="plan in modalPlans"
               :key="plan.id"
@@ -545,14 +545,20 @@ const qqCopied = ref(false)
 const orderCopied = ref(false)
 // 只列需要付钱的三档；免费档没有购买动作
 const paidPlans = computed(() => PLANS.filter((p) => p.id !== 'free'))
-// 会员额度用满时只推 Plus：次数包/普通会员对不限次用户没有意义
-const modalPlans = computed(() => (capReached.value
-  ? PLANS.filter((p) => p.id === 'plus')
-  : paidPlans.value))
+const TIER_RANK = { none: 0, standard: 1, plus: 2, pro: 3, max: 4 }
+const tierLabel = computed(() => ({ standard: '不限次', plus: 'Plus', pro: 'Pro', max: 'Max' }[quota.value?.plan] || '不限次'))
+// 会员额度用满时只推更高档：低档对不限次用户没有意义
+const modalPlans = computed(() => {
+  if (!capReached.value) return paidPlans.value
+  const cur = TIER_RANK[quota.value?.plan] ?? 0
+  return paidPlans.value.filter((p) => (TIER_RANK[p.tier] ?? 0) > cur)
+})
 const capReached = ref(false)
 const capIsPlus = ref(false)
 const capValue = ref(60)
-const selectedPlan = ref('pack')
+const tierName = computed(() => ({ standard: '会员', plus: 'Plus 会员', pro: 'Pro 会员', max: 'Max 会员' }[quota.value?.plan] || '会员'))
+const isTopTier = computed(() => quota.value?.plan === 'max')
+const selectedPlan = ref('month')
 const accountInput = ref(authStore.user?.phone || authStore.user?.email || '')
 
 const copyText = async (text) => {
@@ -1218,7 +1224,7 @@ const performAction = async (action) => {
         capReached.value = !!detail.cap_reached
         capIsPlus.value = !!detail.is_plus
         capValue.value = Number(detail.cap) || (detail.is_plus ? 120 : 60)
-        selectedPlan.value = detail.cap_reached ? 'plus' : 'pack'
+        selectedPlan.value = detail.cap_reached ? (modalPlans.value[0]?.id || 'plus') : 'month'
         showQuotaModal.value = true
       }
     } else if (err.response?.status === 409 && err.response?.data?.detail?.ended) {

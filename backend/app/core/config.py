@@ -92,6 +92,8 @@ class Settings(BaseSettings):
     DAILY_LOGGED_IN_EXTRA: int = 2  # 登录后再加 2 次，合计 6 次/天
     DAILY_UNLIMITED_CAP: int = 60  # 标准月卡/年卡的单日硬上限（防脚本）
     PLUS_DAILY_CAP: int = 120  # Plus 会员的单日硬上限
+    PRO_DAILY_CAP: int = 200  # Pro 会员的单日硬上限
+    MAX_DAILY_CAP: int = 420  # Max 会员的单日硬上限（对外称不限次，这是公平使用上限）
 
     # 场景图片匹配
     SCENE_IMAGE_DIR: str = "frontend/public/images/scene"  # 图片目录，相对项目根目录
