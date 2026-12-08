@@ -503,7 +503,7 @@ async def perform_action(
             desc = text[:6000]  # 匹配 LLM 典型输出长度
             # 轻量调用 LLM 生成贴合场景的选项
             provider = get_provider()
-            choices = await provider.generate_choices(desc, character_info)
+            choices = await provider.generate_choices(desc, character_info, history=context.messages)
             new_scene = {
                 "scene_description": desc,
                 "choices": choices,
@@ -798,8 +798,9 @@ async def perform_action_stream(
         matcher = get_matcher()
         metadata_coro = GameService.generate_scene_metadata(
             scene_description,
-            character_info,
+            scene_info,
             action_data.action,
+            history=context.messages,
         )
         mission_coro = (
             GameService.judge_mission(scene_description, character_info, action_data.action)

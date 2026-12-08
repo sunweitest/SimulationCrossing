@@ -852,6 +852,7 @@ class GameService:
         scene_description: str,
         character_info: Dict,
         user_input: str,
+        history: Optional[List[Dict]] = None,
     ) -> Dict:
         """根据剧情生成选项、积分和成就。"""
         provider = get_provider()
@@ -860,9 +861,10 @@ class GameService:
                 scene_description,
                 character_info,
                 user_input,
+                history=history,
             )
 
-        choices = await provider.generate_choices(scene_description, character_info)
+        choices = await provider.generate_choices(scene_description, character_info, history=history)
         return {
             "choices": choices,
             "game_update": {"points_awarded": 5, "new_achievement": ""},

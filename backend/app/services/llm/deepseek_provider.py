@@ -1110,19 +1110,70 @@ class DeepSeekProvider(LLMProvider):
         scene_description: str,
         character_info: Dict,
         user_input: str,
+        history: Optional[List[Dict]] = None,
     ) -> Dict:
         """根据已生成剧情补充选项、积分和成就。"""
+        summary = ""
+        recent_history = []
+        for item in history or []:
+            role = item.get("role")
+            content = str(item.get("content") or "").strip()
+            if not content:
+                continue
+            if role == "user" and content.startswith("【前情提要】"):
+                summary = content.split("\n\n", 1)[-1].strip()[:1400]
+                continue
+            if role == "assistant" and content.startswith("我已了解之前的故事背景"):
+                continue
+            if role not in ("user", "assistant"):
+                continue
+            limit = 220 if role == "user" else 650
+            label = "玩家行动" if role == "user" else "此前剧情"
+            recent_history.append(f"{label}：{content[:limit]}")
+
+        history_block = ""
+        if summary:
+            history_block += f"【较早剧情摘要】\n{summary}\n\n"
+        if recent_history:
+            history_block += "【最近几回合】\n" + "\n".join(recent_history[-6:])
+
+        mission_state = character_info.get("mission_state") or {}
+        mission = mission_state.get("mission") or {}
+        stages = mission.get("stages") or []
+        stage_index = int(mission_state.get("stage_index") or 0)
+        active_stage = stages[stage_index] if stage_index < len(stages) else {}
+        if isinstance(active_stage, dict):
+            active_stage = active_stage.get("name") or active_stage.get("detail") or ""
+        mission_block = ""
+        if mission:
+            mission_block = (
+                f"\n当前使命：{mission.get('title', '')}；目标：{mission.get('goal', '')}；"
+                f"当前阶段：{active_stage}；剩余回合：{mission_state.get('days_left', '')}\n"
+            )
+        pro_context = (character_info.get("pro_context") or "").strip()
+        if pro_context:
+            pro_context = f"\n【本回合已确定的局势与结果】\n{pro_context[:900]}\n"
+
         prompt = f"""角色：{character_info['name']}（{character_info['rank']}）
 世界：{character_info['novel']}
 时间节点：{character_info['timeline']}
 玩家行动：{user_input}
+{mission_block}
+{history_block}
+{pro_context}
 
 已生成剧情：
 {scene_description[:4000]}
 
-请生成行动选项、积分和成就。
+请结合整段故事目标、此前选择带来的后果和本回合局势，生成下一步行动选项、积分和成就。
 
-要求：3 个选项分别对应 ① 直接推进当前使命 ② 代价更大的激进做法 ③ 旁路或自保；不要给纯氛围动作。"""
+选项要求：
+- 恰好生成 {settings.CHOICE_COUNT} 个选项；每个选项是一项清楚、具体、现在就能执行的行动，26 字以内。
+- 至少一个选项能推进当前使命或故事主线；其他选项提供有意义且方向不同的策略，例如争取关键人物、获取重要信息、承担代价抢占主动或保存实力。
+- 优先选择会影响人物关系、资源、联盟、风险或主线进程的行动；不要把剧情引向无关琐事、重复观察、泛泛闲聊或没有目标的等待。
+- 选项必须承接当前场景和前情，不能假设角色知道其未获知的信息，也不能直接跳过关键过程或替玩家完成长期目标。
+- 选项之间应有真实取舍，避免只改措辞；不要强行把高风险行动包装成必胜。
+- 积分和成就只依据已发生的剧情，不为鼓励某个选项而预支奖励。"""
 
         # 选项生成链路：DeepSeek 主 → 阿里云 qwen-plus 备用。
         # 这条最容易“转圈”，所以给单独的超时（LLM_METADATA_TIMEOUT），
@@ -1651,18 +1702,53 @@ class DeepSeekProvider(LLMProvider):
             self,
             scene_description: str,
             character_info: Dict,
+            history: Optional[List[Dict]] = None,
     ) -> list[str]:
-        """根据场景描述，轻量调用 LLM 生成行动选项（数量见 settings.CHOICE_COUNT）。
+        """结合场景、使命和有限前情生成行动选项。"""
+        summary = ""
+        recent_lines = []
+        for item in history or []:
+            role = item.get("role")
+            content = str(item.get("content") or "").strip()
+            if not content:
+                continue
+            if role == "user" and content.startswith("【前情提要】"):
+                summary = content.split("\n\n", 1)[-1].strip()[:1200]
+            elif role == "assistant" and content.startswith("我已了解之前的故事背景"):
+                continue
+            elif role == "assistant":
+                recent_lines.append(f"此前剧情：{content[:500]}")
+            elif role == "user":
+                recent_lines.append(f"玩家此前行动：{content[:180]}")
 
-        这是一个简短的独立调用，不需要历史上下文。
-        """
+        history_sections = []
+        if summary:
+            history_sections.append(f"较早剧情摘要：{summary}")
+        if recent_lines:
+            history_sections.append("最近剧情与选择：\n" + "\n".join(recent_lines[-6:]))
+        history_block = "\n【故事前情】\n" + "\n\n".join(history_sections) if history_sections else ""
+
+        mission_state = character_info.get("mission_state") or {}
+        mission = mission_state.get("mission") or {}
+        mission_block = ""
+        if mission:
+            mission_block = (
+                f"\n当前使命：{mission.get('title', '')}；目标：{mission.get('goal', '')}；"
+                f"进度阶段：{mission_state.get('stage_index', 0)}；剩余回合：{mission_state.get('days_left', '')}\n"
+            )
+        pro_context = (character_info.get("pro_context") or "").strip()
+        if pro_context:
+            pro_context = f"\n本回合已确定的局势与结果：{pro_context[:700]}\n"
         prompt = f"""角色：{character_info['name']}（{character_info['rank']}），所处世界：{character_info['novel']}，时间节点：{character_info['timeline']}。
+{mission_block}{history_block}{pro_context}
 
 当前场景：
-{scene_description[:600]}
+{scene_description[:2400]}
 
-请根据以上场景，为玩家生成有意义且导向不同分支的行动选项。
-要求：每个选项26字以内，简洁有力。只输出一个数组，用于python解析成列表。如: ["选项A", "选项B", "选项C"]，不要其他额外内容。"""
+请结合角色长期目标、已有选择和当前场景，生成恰好 {settings.CHOICE_COUNT} 个行动选项。
+每项26字以内，必须具体、可执行、彼此有真实取舍；至少一个推进主线/使命，其余可体现结盟、探查关键情报、承担代价或保存实力。
+不要给无关琐事、重复观察、空泛等待，不要假设角色知道未获知的信息，也不要跳过关键过程或直接完成长期目标。
+只输出一个 JSON 数组，如：["选项A", "选项B", "选项C"]，不要其他内容。"""
 
         try:
             response = self._create(

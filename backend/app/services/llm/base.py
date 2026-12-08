@@ -20,6 +20,7 @@ class LLMProvider(ABC):
         self,
         scene_description: str,
         character_info: Dict,
+        history: Optional[List[Dict]] = None,
     ) -> list[str]:
         """根据场景生成行动选项（可选覆盖，默认返回通用选项）"""
         return ["继续探索", "伺机而动", "随机应变", "与人交谈", "静观其变"]
