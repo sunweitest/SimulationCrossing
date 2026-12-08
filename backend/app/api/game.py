@@ -14,6 +14,7 @@ from app.services.campaigns import (
     character as campaign_character,
     context as campaign_context,
     detail as campaign_detail,
+    cover_image as campaign_cover_image,
     initial_state as campaign_initial_state,
     all_packs as campaign_all_packs,
     summary as campaign_summary,
@@ -56,6 +57,7 @@ def _campaign_view(pack: dict, state: dict) -> dict:
         "rewritten": bool((state or {}).get("rewritten")),
         "finished": bool((state or {}).get("finished")),
         "sources": [s.get("title") for s in (pack.get("source_manifest") or [])],
+        "cover": pack.get("cover"),
     }
 
 
@@ -447,6 +449,7 @@ async def create_game_session(
             f"你以{role0.get('name')}的身份（{role0.get('rank')}）在场，接下来的每一步都会改写这一席酒。"
         )
         initial_scene["campaign"] = _campaign_view(pack, campaign_state)
+        initial_scene["scene_image"] = campaign_cover_image(pack)
     game_session.current_scene = initial_scene
 
     # 保存到数据库
@@ -461,7 +464,8 @@ async def create_game_session(
         scene_description=initial_scene['scene_description'],
         choices=initial_scene['choices'],
         points_awarded=initial_scene['game_update']['points_awarded'],
-        achievement=initial_scene['game_update']['new_achievement']
+        achievement=initial_scene['game_update']['new_achievement'],
+        scene_image=initial_scene.get('scene_image'),
     )
     db.add(scene_history)
     await db.commit()
@@ -657,7 +661,10 @@ async def perform_action(
     # 场景图片匹配（非流式端点，与 DB 更新串行即可）
     if new_scene and new_scene.get("scene_description"):
         matcher = get_matcher()
-        if matcher and matcher.is_ready:
+        if getattr(game_session, "campaign_id", None):
+            pack = campaign_load_pack(game_session.campaign_id, game_session.campaign_version)
+            new_scene["scene_image"] = campaign_cover_image(pack) if pack else None
+        elif matcher and matcher.is_ready:
             try:
                 new_scene["scene_image"] = await matcher.find_best_match(
                     new_scene["scene_description"], novel=game_session.novel
@@ -976,6 +983,9 @@ async def perform_action_stream(
             "scene_image": scene_image,
             "scene_sfx": scene_sfx,
         }
+        if getattr(game_session_local, "campaign_id", None):
+            _cp = campaign_load_pack(game_session_local.campaign_id, game_session_local.campaign_version)
+            new_scene["scene_image"] = campaign_cover_image(_cp) if _cp else None
         mission_res = GameService.apply_mission_update(
             game_session_local, mission_update or metadata.get("mission_update")
         )

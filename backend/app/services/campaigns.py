@@ -51,6 +51,24 @@ def list_packs() -> List[dict]:
     return [summary(p) for p in all_packs()]
 
 
+def cover_image(pack: dict) -> str | None:
+    """战役封面作为该战役所有场景的背景底图。"""
+    cover = (pack or {}).get("cover")
+    return f"/images/campaigns/{cover}.webp" if cover else None
+
+
+def cover_image(pack: dict) -> str | None:
+    """战役封面作为该战役所有场景的背景底图。"""
+    cover = (pack or {}).get("cover")
+    return f"/images/campaigns/{cover}.webp" if cover else None
+
+
+def cover_image(pack: dict) -> str | None:
+    """战役封面作为该战役所有场景的背景底图。"""
+    cover = (pack or {}).get("cover")
+    return f"/images/campaigns/{cover}.webp" if cover else None
+
+
 def summary(pack: dict) -> dict:
     return {
         "id": pack.get("id"),
