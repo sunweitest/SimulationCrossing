@@ -24,6 +24,7 @@ backend/.env
 # Logs & cache
 logs/
 backend/cache/
+backend/.cache/
 backend/logs/
 *.log
 

@@ -99,26 +99,29 @@ class ProEngine:
     # ── 基础调用 ────────────────────────────────────────────
     @staticmethod
     async def _json_call(prompt: str, *, max_tokens: int = 700, temperature: float = 0.8,
-                         timeout: float = 45, thinking: bool = False) -> Optional[dict]:
+                         timeout: float = 45, thinking: bool = False,
+                         stage: str = "pro") -> Optional[dict]:
+        from app.core import observability as obs
         provider = get_provider()
         if not hasattr(provider, "_acreate"):
             return None
         try:
-            resp = await provider._acreate(
-                model=settings.DEEPSEEK_MODEL,
-                messages=[
-                    {"role": "system", "content": "你是互动小说的裁判与导演，只输出 JSON，不解释。"},
-                    {"role": "user", "content": prompt},
-                ],
-                stream=False,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                timeout=timeout,
-                extra_body=(
-                    {"thinking": {"type": "enabled"}, "reasoning_effort": settings.PRO_REASONING_EFFORT}
-                    if thinking else {"thinking": {"type": "disabled"}}
-                ),
-            )
+            with obs.stage(stage):
+                resp = await provider._acreate(
+                    model=settings.DEEPSEEK_MODEL,
+                    messages=[
+                        {"role": "system", "content": "你是互动小说的裁判与导演，只输出 JSON，不解释。"},
+                        {"role": "user", "content": prompt},
+                    ],
+                    stream=False,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    timeout=timeout,
+                    extra_body=(
+                        {"thinking": {"type": "enabled"}, "reasoning_effort": settings.PRO_REASONING_EFFORT}
+                        if thinking else {"thinking": {"type": "disabled"}}
+                    ),
+                )
             text = (resp.choices[0].message.content or "").strip()
             u = getattr(resp, "usage", None)
             if u is not None:
@@ -237,7 +240,7 @@ class ProEngine:
         # 导演要协调全局，值得开思考；思考链不落库、不下发
         brief = await ProEngine._json_call(
             brief_prompt, max_tokens=900 if think_director else 400,
-            timeout=90, thinking=think_director,
+            timeout=90, thinking=think_director, stage="director",
         ) or {}
         if not brief.get("public_brief"):
             # 导演失败 → 交由调用方降级
@@ -282,7 +285,9 @@ class ProEngine:
 - public：旁人一眼能看见的动作描述，不超过 24 字（这句会给玩家看）。
 
 只输出 JSON：{{"intent": "...", "action": "...", "target": "...", "public": "..."}}"""
-            data = await ProEngine._json_call(prompt, max_tokens=300, temperature=0.9, timeout=40)
+            data = await ProEngine._json_call(
+                prompt, max_tokens=300, temperature=0.9, timeout=40, stage="npc",
+            )
             if not data:
                 return None
             data["character"] = p["name"]
@@ -331,7 +336,7 @@ costs（0-2 条代价）、facts（0-2 条本回合产生的新事实，每条�
         think_resolver = settings.PRO_THINKING in ("director_resolver", "all")
         resolution = await ProEngine._json_call(
             resolver_prompt, max_tokens=1100 if think_resolver else 500,
-            temperature=0.6, timeout=90, thinking=think_resolver,
+            temperature=0.6, timeout=90, thinking=think_resolver, stage="resolver",
         ) or {}
         if resolution.get("outcome") not in ("success", "partial", "fail"):
             resolution = {**resolution, "outcome": "partial", "reasons": resolution.get("reasons") or ["裁判输出无效，按部分得手处理"]}

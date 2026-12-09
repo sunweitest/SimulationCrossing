@@ -516,6 +516,8 @@ async def perform_action(
             detail="行动内容不能为空",
         )
     action_data.action = action_text
+    from app.core import observability as obs
+    obs.bind(action_data.game_session_id, getattr(action_data, "turn_request_id", None))
     t_total_start = time.time()
     logger.info("ACTION_START: session_id=%d action=%.40s user=%s",
                 action_data.game_session_id, action_data.action,
@@ -791,6 +793,8 @@ async def perform_action_stream(
             detail="行动内容不能为空",
         )
     action_data.action = action_text
+    from app.core import observability as obs
+    obs.bind(action_data.game_session_id, getattr(action_data, "turn_request_id", None))
     t_total_start = time.time()
     logger.info(
         "ACTION_STREAM_START: session_id=%d action=%.40s user=%s",

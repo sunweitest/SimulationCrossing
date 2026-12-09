@@ -304,3 +304,24 @@ class ShareCard(Base):
     status = Column(String(12), nullable=False, default="active", server_default="active")
     created_at = Column(DateTime, default=now_cn)
     revoked_at = Column(DateTime, nullable=True)
+
+
+class LLMCall(Base):
+    """一次模型调用的留痕：按 trace_id 串起一次用户行动里的所有调用。"""
+
+    __tablename__ = "llm_calls"
+
+    id = Column(Integer, primary_key=True, index=True)
+    trace_id = Column(String(32), index=True, nullable=False)
+    session_id = Column(Integer, nullable=True, index=True)
+    turn_request_id = Column(String(64), nullable=True)
+    stage = Column(String(32), index=True)          # director / npc / resolver / narrative / summarize ...
+    model = Column(String(64))
+    prompt = Column(Text)                            # 截断 8000 字
+    response = Column(Text)                          # 截断 4000 字
+    prompt_tokens = Column(Integer, default=0)
+    completion_tokens = Column(Integer, default=0)
+    latency_ms = Column(Integer, default=0)
+    ok = Column(Boolean, default=True)
+    error = Column(String(300))
+    created_at = Column(DateTime, default=now_cn, index=True)

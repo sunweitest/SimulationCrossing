@@ -1042,3 +1042,130 @@ async def import_characters(
         "updated": updated,
         "errors": errors,
     }
+
+# ── 可观测性：一次行动的全链路 ────────────────────────────────
+
+def _pct(values, p):
+    if not values:
+        return 0
+    values = sorted(values)
+    k = min(len(values) - 1, int(round((p / 100) * (len(values) - 1))))
+    return values[k]
+
+
+@router.get("/trace/{session_id}", summary="存档全链路追踪", tags=["admin"])
+async def trace_session(
+    session_id: int,
+    limit: int = Query(120, ge=1, le=500),
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    """给排查用：存档状态 + 逐回合剧情 + 每次 LLM 调用的 prompt/响应/耗时。
+
+    一次行动就是一个 trace_id，可以用它把日志（journalctl 里的 [trace] 前缀）
+    和这里的 llm_calls 对上。
+    """
+    session = await db.get(GameSession, session_id)
+    if not session:
+        raise HTTPException(status_code=404, detail="存档不存在")
+
+    from app.models.models import SceneHistory, ChoiceHistory, LLMCall
+
+    scenes = (await db.execute(
+        select(SceneHistory).where(SceneHistory.game_session_id == session_id)
+        .order_by(SceneHistory.turn_index)
+    )).scalars().all()
+    choices = (await db.execute(
+        select(ChoiceHistory).where(ChoiceHistory.game_session_id == session_id)
+        .order_by(ChoiceHistory.turn_index)
+    )).scalars().all()
+    action_by_turn = {c.turn_index: c.choice for c in choices}
+
+    calls = (await db.execute(
+        select(LLMCall).where(LLMCall.session_id == session_id)
+        .order_by(LLMCall.id.desc()).limit(limit)
+    )).scalars().all()
+
+    return {
+        "session": {
+            "id": session.id, "user_id": session.user_id, "novel": session.novel,
+            "timeline": session.timeline, "character": session.character_name,
+            "mode": session.mode, "points": session.points,
+            "summary_turn_count": session.summary_turn_count,
+            "running_summary": session.running_summary,
+            "characters_state": session.characters_state,
+            "campaign_state": session.campaign_state,
+        },
+        "turns": [
+            {
+                "turn_index": s.turn_index,
+                "action": action_by_turn.get(s.turn_index),
+                "scene": s.scene_description,
+                "image": s.scene_image,
+                "points": s.points_awarded,
+                "created_at": s.created_at.isoformat() if s.created_at else None,
+            }
+            for s in scenes
+        ],
+        "llm_calls": [
+            {
+                "id": c.id, "trace_id": c.trace_id, "turn_request_id": c.turn_request_id,
+                "stage": c.stage, "model": c.model,
+                "latency_ms": c.latency_ms, "ok": c.ok, "error": c.error,
+                "prompt_tokens": c.prompt_tokens, "completion_tokens": c.completion_tokens,
+                "prompt": c.prompt, "response": c.response,
+                "created_at": c.created_at.isoformat() if c.created_at else None,
+            }
+            for c in calls
+        ],
+    }
+
+
+@router.get("/metrics", summary="运行指标", tags=["admin"])
+async def metrics(
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    """HTTP 计数/延迟 + 最近 24 小时 LLM 调用统计。"""
+    import redis.asyncio as aioredis
+    from datetime import timedelta
+    from app.models.models import LLMCall
+    from app.core.timeutil import now_cn
+
+    r = aioredis.Redis(host=settings.REDIS_HOST, port=settings.REDIS_PORT,
+                       db=settings.REDIS_DB, decode_responses=True)
+    try:
+        raw = await r.mget("obs:req:total", "obs:req:2xx", "obs:req:4xx",
+                           "obs:req:5xx", "obs:slow")
+        lat = [int(x) for x in await r.lrange("obs:latency", 0, 999)]
+    finally:
+        await r.aclose()
+
+    since = now_cn() - timedelta(hours=24)
+    total, failed = (await db.execute(
+        select(func.count(LLMCall.id), func.count(LLMCall.id).filter(LLMCall.ok.is_(False)))
+        .where(LLMCall.created_at >= since)
+    )).one()
+    p95, avg = (await db.execute(
+        select(func.percentile_cont(0.95).within_group(LLMCall.latency_ms.asc()),
+               func.avg(LLMCall.latency_ms))
+        .where(LLMCall.created_at >= since)
+    )).one()
+    tokens_in, tokens_out = (await db.execute(
+        select(func.coalesce(func.sum(LLMCall.prompt_tokens), 0),
+               func.coalesce(func.sum(LLMCall.completion_tokens), 0))
+        .where(LLMCall.created_at >= since)
+    )).one()
+
+    return {
+        "http": {
+            "total": int(raw[0] or 0), "2xx": int(raw[1] or 0), "4xx": int(raw[2] or 0),
+            "5xx": int(raw[3] or 0), "slow_3s": int(raw[4] or 0),
+            "latency_ms": {"p50": _pct(lat, 50), "p95": _pct(lat, 95), "p99": _pct(lat, 99)},
+        },
+        "llm_24h": {
+            "calls": int(total or 0), "failed": int(failed or 0),
+            "p95_ms": int(p95 or 0), "avg_ms": int(avg or 0),
+            "prompt_tokens": int(tokens_in or 0), "completion_tokens": int(tokens_out or 0),
+        },
+    }

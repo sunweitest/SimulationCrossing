@@ -28,6 +28,7 @@
         <h1>🔧 管理后台</h1>
         <div class="tab-nav">
           <button :class="['tab-btn', { active: activeTab === 'users' }]" @click="activeTab = 'users'">用户管理</button>
+          <button :class="['tab-btn', { active: activeTab === 'obs' }]" @click="activeTab = 'obs'">可观测性</button>
           <button :class="['tab-btn', { active: activeTab === 'novels' }]" @click="activeTab = 'novels'">小说/时间线</button>
           <button :class="['tab-btn', { active: activeTab === 'characters' }]" @click="activeTab = 'characters'">角色管理</button>
         </div>
@@ -36,6 +37,59 @@
 
       <!-- 消息提示 -->
       <div v-if="message" :class="messageType === 'error' ? 'toast toast-error' : 'toast toast-success'">{{ message }}</div>
+
+
+      <!-- 可观测性 -->
+      <section v-if="activeTab === 'obs'" class="obs-panel">
+        <div class="obs-metrics" v-if="metrics">
+          <div class="obs-card"><span>HTTP 总请求</span><strong>{{ metrics.http.total }}</strong></div>
+          <div class="obs-card"><span>5xx</span><strong>{{ metrics.http['5xx'] }}</strong></div>
+          <div class="obs-card"><span>慢请求(&gt;3s)</span><strong>{{ metrics.http.slow_3s }}</strong></div>
+          <div class="obs-card"><span>p95 延迟</span><strong>{{ metrics.http.latency_ms.p95 }} ms</strong></div>
+          <div class="obs-card"><span>LLM 24h 调用</span><strong>{{ metrics.llm_24h.calls }}</strong></div>
+          <div class="obs-card"><span>LLM 失败</span><strong>{{ metrics.llm_24h.failed }}</strong></div>
+          <div class="obs-card"><span>LLM p95</span><strong>{{ metrics.llm_24h.p95_ms }} ms</strong></div>
+          <div class="obs-card"><span>tokens in/out</span><strong>{{ metrics.llm_24h.prompt_tokens }}/{{ metrics.llm_24h.completion_tokens }}</strong></div>
+        </div>
+        <div class="obs-search">
+          <input v-model="obsSessionId" class="input" placeholder="输入存档 ID（如 1064）" @keyup.enter="loadTrace" />
+          <button class="btn btn-primary" @click="loadTrace" :disabled="obsLoading">{{ obsLoading ? '查询中…' : '查全链路' }}</button>
+          <button class="btn btn-secondary" @click="loadMetrics">刷新指标</button>
+        </div>
+        <p v-if="obsError" class="error-message">{{ obsError }}</p>
+
+        <template v-if="trace">
+          <div class="obs-session">
+            <strong>#{{ trace.session.id }} {{ trace.session.character }}</strong>
+            <span>{{ trace.session.novel }} · {{ trace.session.timeline }} · {{ trace.session.mode }}</span>
+            <span>摘要回合 {{ trace.session.summary_turn_count }} · 死局账本 {{ (trace.session.campaign_state && trace.session.campaign_state.absent) ? trace.session.campaign_state.absent.join(',') : '—' }}</span>
+          </div>
+
+          <h3>回合（{{ trace.turns.length }}）</h3>
+          <div class="obs-turn" v-for="t in trace.turns" :key="t.turn_index">
+            <div class="obs-turn-head">
+              <span>T{{ t.turn_index }}</span>
+              <em>{{ t.action || '开局' }}</em>
+            </div>
+            <p>{{ (t.scene || '').slice(0, 160) }}</p>
+          </div>
+
+          <h3>模型调用（{{ trace.llm_calls.length }}）</h3>
+          <div class="obs-call" v-for="c in trace.llm_calls" :key="c.id">
+            <div class="obs-call-head" @click="toggleCall(c.id)">
+              <span class="obs-stage" :class="c.ok ? '' : 'bad'">{{ c.stage }}</span>
+              <span class="obs-trace">{{ c.trace_id }}</span>
+              <span>{{ c.latency_ms }}ms</span>
+              <span>{{ c.prompt_tokens }}/{{ c.completion_tokens }}</span>
+              <span v-if="!c.ok" class="bad">{{ c.error }}</span>
+            </div>
+            <pre v-if="expandedCall === c.id" class="obs-pre">{{ c.prompt }}
+
+--- 响应 ---
+{{ c.response }}</pre>
+          </div>
+        </template>
+      </section>
 
       <!-- Tab 1: 用户管理 -->
       <div v-if="activeTab === 'users'" class="tab-content">
@@ -340,6 +394,26 @@ const authenticated = ref(false)
 const authenticating = ref(false)
 const gateError = ref('')
 const adminKey = ref('')
+const activeTabObs = ref(false)
+const metrics = ref(null)
+const trace = ref(null)
+const obsSessionId = ref('')
+const obsLoading = ref(false)
+const obsError = ref('')
+const expandedCall = ref(null)
+
+const loadMetrics = async () => {
+  try { metrics.value = await adminAPI.metrics(adminKey.value) } catch (e) { obsError.value = '指标加载失败' }
+}
+const loadTrace = async () => {
+  const sid = (obsSessionId.value || '').trim()
+  if (!sid) { obsError.value = '请输入存档 ID'; return }
+  obsLoading.value = true; obsError.value = ''
+  try { trace.value = await adminAPI.trace(sid, adminKey.value) }
+  catch (e) { obsError.value = e?.response?.data?.detail || '查询失败'; trace.value = null }
+  finally { obsLoading.value = false }
+}
+const toggleCall = (id) => { expandedCall.value = expandedCall.value === id ? null : id }
 
 const authenticate = async () => {
   if (!adminKey.value) { gateError.value = '请输入管理密钥'; return }
@@ -1141,4 +1215,21 @@ textarea.input { resize: vertical; font-family: inherit; }
 }
 
 .tier-row { flex-wrap: wrap; gap: 8px; }
+
+.obs-panel { padding: 16px; }
+.obs-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.obs-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.obs-card span { font-size: 12px; color: var(--text-secondary); }
+.obs-card strong { font-size: 18px; }
+.obs-search { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.obs-session { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; margin-bottom: 12px; color: var(--text-secondary); }
+.obs-turn { border-left: 2px solid var(--border-color); padding: 4px 10px; margin-bottom: 6px; font-size: 13px; }
+.obs-turn-head { display: flex; gap: 8px; align-items: baseline; }
+.obs-turn-head em { color: var(--text-secondary); font-style: normal; font-size: 12px; }
+.obs-call { border-bottom: 1px solid var(--border-color); padding: 6px 0; font-size: 13px; }
+.obs-call-head { display: flex; gap: 10px; align-items: center; cursor: pointer; flex-wrap: wrap; }
+.obs-stage { background: var(--accent-color); color: #fff; border-radius: 6px; padding: 1px 8px; font-size: 12px; }
+.obs-stage.bad, .bad { color: #e5484d; }
+.obs-trace { font-family: monospace; color: var(--text-secondary); }
+.obs-pre { white-space: pre-wrap; background: #0f1115; color: #d7dae0; padding: 10px; border-radius: 8px; max-height: 420px; overflow: auto; font-size: 12px; line-height: 1.5; margin-top: 8px; }
 </style>

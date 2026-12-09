@@ -608,6 +608,22 @@ _PROMPTS = {
 }
 
 
+def _record_llm(kwargs, resp, latency_ms: float, err) -> None:
+    """把这次模型调用写进 llm_calls（失败不影响主流程）。"""
+    try:
+        from app.services import llm_trace
+        llm_trace.record(
+            model=kwargs.get("model") or "",
+            messages=kwargs.get("messages"),
+            resp=resp,
+            latency_ms=int(latency_ms),
+            ok=err is None,
+            error=str(err)[:300] if err else None,
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
+
 class DeepSeekProvider(LLMProvider):
     """DeepSeek LLM 提供者 (OpenAI 兼容接口)
 
@@ -660,29 +676,49 @@ class DeepSeekProvider(LLMProvider):
     # ── 故障转移封装 ─────────────────────────────────────
     def _create(self, **kwargs):
         """同步调用：主链路失败自动切阿里云同模型。"""
+        t0 = time.perf_counter()
+        resp = None
+        err = None
         try:
-            return self._client.chat.completions.create(**kwargs)
-        except Exception as e:
-            if not self._fallback_client:
-                raise
-            logger.warning("LLM_FAILOVER(sync): %s -> fallback model=%s err=%s",
-                           kwargs.get("model"), settings.LLM_FALLBACK_MODEL, str(e)[:160])
-            kw = dict(kwargs)
-            kw["model"] = settings.LLM_FALLBACK_MODEL
-            return self._fallback_client.chat.completions.create(**kw)
+            try:
+                resp = self._client.chat.completions.create(**kwargs)
+            except Exception as e:
+                if not self._fallback_client:
+                    raise
+                logger.warning("LLM_FAILOVER(sync): %s -> fallback model=%s err=%s",
+                               kwargs.get("model"), settings.LLM_FALLBACK_MODEL, str(e)[:160])
+                kw = dict(kwargs)
+                kw["model"] = settings.LLM_FALLBACK_MODEL
+                resp = self._fallback_client.chat.completions.create(**kw)
+            return resp
+        except Exception as e:  # noqa: BLE001
+            err = e
+            raise
+        finally:
+            _record_llm(kwargs, resp, (time.perf_counter() - t0) * 1000, err)
 
     async def _acreate(self, **kwargs):
         """异步非流式调用：主链路失败自动切阿里云。"""
+        t0 = time.perf_counter()
+        resp = None
+        err = None
         try:
-            return await self._async_client.chat.completions.create(**kwargs)
-        except Exception as e:
-            if not self._fallback_async_client:
-                raise
-            logger.warning("LLM_FAILOVER(async): %s -> fallback model=%s err=%s",
-                           kwargs.get("model"), settings.LLM_FALLBACK_MODEL, str(e)[:160])
-            kw = dict(kwargs)
-            kw["model"] = settings.LLM_FALLBACK_MODEL
-            return await self._fallback_async_client.chat.completions.create(**kw)
+            try:
+                resp = await self._async_client.chat.completions.create(**kwargs)
+            except Exception as e:
+                if not self._fallback_async_client:
+                    raise
+                logger.warning("LLM_FAILOVER(async): %s -> fallback model=%s err=%s",
+                               kwargs.get("model"), settings.LLM_FALLBACK_MODEL, str(e)[:160])
+                kw = dict(kwargs)
+                kw["model"] = settings.LLM_FALLBACK_MODEL
+                resp = await self._fallback_async_client.chat.completions.create(**kw)
+            return resp
+        except Exception as e:  # noqa: BLE001
+            err = e
+            raise
+        finally:
+            _record_llm(kwargs, resp, (time.perf_counter() - t0) * 1000, err)
 
     async def _acreate_stream(self, **kwargs):
         """异步流式：建流失败时切备用；已在输出中途失败则不再切换（前端会兜底）。"""

@@ -802,14 +802,16 @@ class GameService:
             user_input, characters_state, history=history
         )
 
-        result = await provider.generate(
-            character_info,
-            prefetched_input,
-            session_id,
-            history=history,
-            tools=tools,
-            tool_handler=tool_handler,
-        )
+        from app.core import observability as obs
+        with obs.stage("narrative"):
+            result = await provider.generate(
+                character_info,
+                prefetched_input,
+                session_id,
+                history=history,
+                tools=tools,
+                tool_handler=tool_handler,
+            )
         t_elapsed = time.time() - t_start
         logger.info(
             "LLM_CALL: time=%.1fs provider=%s success=%s",
@@ -869,15 +871,18 @@ class GameService:
     ) -> Dict:
         """根据剧情生成选项、积分和成就。"""
         provider = get_provider()
+        from app.core import observability as obs
         if hasattr(provider, "generate_scene_metadata"):
-            return await provider.generate_scene_metadata(
-                scene_description,
-                character_info,
-                user_input,
-                history=history,
-            )
+            with obs.stage("choices"):
+                return await provider.generate_scene_metadata(
+                    scene_description,
+                    character_info,
+                    user_input,
+                    history=history,
+                )
 
-        choices = await provider.generate_choices(scene_description, character_info, history=history)
+        with obs.stage("choices"):
+            choices = await provider.generate_choices(scene_description, character_info, history=history)
         return {
             "choices": choices,
             "game_update": {"points_awarded": 5, "new_achievement": ""},
@@ -893,7 +898,8 @@ class GameService:
         provider = get_provider()
         if hasattr(provider, "judge_mission"):
             try:
-                return await provider.judge_mission(scene_description, character_info, user_input)
+                with obs.stage("mission"):
+                    return await provider.judge_mission(scene_description, character_info, user_input)
             except Exception as e:
                 logger.warning("JUDGE_MISSION_FAIL: %s", e)
         return None

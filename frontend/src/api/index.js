@@ -102,6 +102,12 @@ export const adminAPI = {
   cancelTier: (userId, adminKey) =>
     api.delete('/admin/set-tier', { params: { user_id: userId }, headers: { 'X-Admin-Key': adminKey } }),
 
+  // 可观测性
+  trace: (sessionId, adminKey, limit = 120) =>
+    api.get(`/admin/trace/${sessionId}`, { params: { limit }, headers: { 'X-Admin-Key': adminKey } }),
+  metrics: (adminKey) =>
+    api.get('/admin/metrics', { headers: { 'X-Admin-Key': adminKey } }),
+
   // Novel CRUD
   listNovels: (adminKey) =>
     api.get('/admin/novels', { headers: { 'X-Admin-Key': adminKey } }),

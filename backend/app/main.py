@@ -11,9 +11,12 @@ from contextlib import asynccontextmanager
 # 配置业务日志
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+    # trace 放在行首，方便 grep 一次行动的全部日志
+    format="%(asctime)s [%(trace)s] [%(name)s] %(levelname)s: %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
 )
+from app.core.observability import install_logging_filter  # noqa: E402
+install_logging_filter()
 # 抑制第三方库的过多日志
 logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -149,6 +152,10 @@ app.add_middleware(
 
 # 添加速率限制中间件
 app.add_middleware(RateLimitMiddleware)
+
+# 最外层：给每个请求生成 trace_id（最先进入、最后退出）
+from app.middleware.trace import TraceMiddleware  # noqa: E402
+app.add_middleware(TraceMiddleware)
 
 # 注册路由
 app.include_router(auth.router)

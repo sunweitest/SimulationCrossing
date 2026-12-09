@@ -7,6 +7,7 @@
 """
 import json
 import re
+import time
 import logging
 from typing import Optional, List, Dict
 from openai import OpenAI
@@ -108,19 +109,28 @@ async def call_summarization(prompt: str) -> Optional[str]:
             {"role": "system", "content": SUMMARY_SYSTEM_PROMPT},
             {"role": "user", "content": prompt},
         ]
+        from app.core import observability as obs
+        from app.services import llm_trace
+
         summary = ""
         for attempt in (1, 2):
             # 第 2 次关掉思考：推理模型可能把 max_tokens 全花在 reasoning 上，
             # content 返回空串（SUMMARIZE_EMPTY），压缩就白跑了。
             extra = {"extra_body": {"thinking": {"type": "disabled"}}} if attempt == 2 else {}
             try:
-                response = client.chat.completions.create(
-                    model=settings.DEEPSEEK_PRO_MODEL,
-                    messages=messages,
-                    temperature=0.3,
-                    max_tokens=2048,
-                    stream=False,
-                    **{**_thinking_kwargs(), **extra},
+                t0 = time.perf_counter()
+                with obs.stage("summarize"):
+                    response = client.chat.completions.create(
+                        model=settings.DEEPSEEK_PRO_MODEL,
+                        messages=messages,
+                        temperature=0.3,
+                        max_tokens=2048,
+                        stream=False,
+                        **{**_thinking_kwargs(), **extra},
+                    )
+                llm_trace.record(
+                    model=settings.DEEPSEEK_PRO_MODEL, messages=messages, resp=response,
+                    latency_ms=int((time.perf_counter() - t0) * 1000), stage="summarize",
                 )
             except Exception as primary_err:
                 if not fallback:
