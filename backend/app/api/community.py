@@ -476,11 +476,19 @@ async def ladder(
     ]
     worlds.sort(key=lambda x: (-x["top_points"], -x["sessions"]))
 
+    # 已下架的世界不参与榜单（存档仍保留，只是不再露出入口）
+    from app.models.models import NovelConfig
+    active = set((await db.execute(
+        select(NovelConfig.name).where(NovelConfig.is_active.is_(True))
+    )).scalars().all())
+    worlds = [w for w in worlds if w["novel"] in active]
+
     tq = (
         select(GameSession, User.id, User.nickname)
         .outerjoin(User, User.id == GameSession.user_id)
         .order_by(desc(GameSession.points), desc(GameSession.updated_at))
     )
+    tq = tq.where(GameSession.novel.in_(active))
     if world and world not in ("", "all"):
         tq = tq.where(GameSession.novel == world)
     tq = tq.limit(limit)

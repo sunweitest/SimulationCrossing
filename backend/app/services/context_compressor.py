@@ -82,6 +82,18 @@ def build_summary_prompt(
         )
 
 
+_SENT_END = "。！？…」』”\"'"
+
+
+def _trim_incomplete_tail(text: str) -> str:
+    """把被 max_tokens 截断的半句话切到最后一个完整句末。"""
+    t = (text or "").rstrip()
+    for i in range(len(t) - 1, max(len(t) - 120, 0), -1):
+        if t[i] in _SENT_END:
+            return t[: i + 1]
+    return t
+
+
 async def call_summarization(prompt: str) -> Optional[str]:
     """调用 DeepSeek API 进行摘要
 
@@ -140,10 +152,23 @@ async def call_summarization(prompt: str) -> Optional[str]:
                     model=settings.LLM_FALLBACK_MODEL,
                     messages=messages,
                     temperature=0.3,
-                    max_tokens=1024,
+                    max_tokens=2048,
                     stream=False,
                 )
             summary = (response.choices[0].message.content or "").strip()
+            finish = (getattr(response.choices[0], "finish_reason", None) or "")
+            if summary and finish == "length":
+                logger.warning("SUMMARIZE_TRUNCATED: chars=%d attempt=%d", len(summary), attempt)
+                if attempt == 1:
+                    # 让模型自己重写一遍，明确字数上限，而不是硬切
+                    messages[1]["content"] = (
+                        prompt + "\n\n【注意】上一次输出因超长被截断。这次务必在 600 字内写完，"
+                        "结尾必须是完整句子，宁可少写细节。"
+                    )
+                    summary = ""
+                    continue
+                summary = _trim_incomplete_tail(summary)
+                logger.warning("SUMMARIZE_TRIMMED: chars=%d", len(summary))
             if summary:
                 break
             logger.warning("SUMMARIZE_EMPTY: attempt=%d 空响应", attempt)

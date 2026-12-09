@@ -108,6 +108,12 @@ export const adminAPI = {
   metrics: (adminKey) =>
     api.get('/admin/metrics', { headers: { 'X-Admin-Key': adminKey } }),
 
+  // 后台：用户存档与逐回合输入输出
+  userSessions: (userId, adminKey) =>
+    api.get(`/admin/user/${userId}/sessions`, { headers: { 'X-Admin-Key': adminKey } }),
+  sessionTurns: (sessionId, adminKey) =>
+    api.get(`/admin/session/${sessionId}/turns`, { headers: { 'X-Admin-Key': adminKey } }),
+
   // Novel CRUD
   listNovels: (adminKey) =>
     api.get('/admin/novels', { headers: { 'X-Admin-Key': adminKey } }),

@@ -23,6 +23,7 @@
       </div>
       <div v-else class="top-auth">
         <router-link to="/campaigns" class="top-link top-link-camp">🏛️ 战役</router-link>
+        <router-link to="/ladder" class="top-link">🏆 天梯</router-link>
         <span class="auth-hint">登录后可保存存档</span>
         <button class="btn btn-primary btn-sm" @click="showAuthModal = true; authModalTab = 'login'">登录</button>
         <button class="btn btn-sm" @click="showAuthModal = true; authModalTab = 'register'">注册</button>

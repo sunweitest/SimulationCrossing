@@ -126,7 +126,7 @@
               <span>#{{ u.id }}</span>
               <span class="user-account">{{ u.email || u.phone || '—' }}</span>
               <span class="text-muted">{{ formatDate(u.created_at) }}</span>
-              <span>{{ u.session_count }}</span>
+              <span><a class="link-btn" @click.stop="openUserSessions(u)">{{ u.session_count }}</a></span>
               <span>{{ u.extra_quota }}</span>
               <span>
                 <span v-if="u.is_unlimited" class="badge badge-success">
@@ -383,6 +383,45 @@
       </div>
     </template>
   </div>
+
+    <!-- 用户存档 & 回合明细 -->
+    <div v-if="sessModal.open" class="modal-mask" @click.self="sessModal.open = false">
+      <div class="sess-modal">
+        <div class="sess-head">
+          <strong>{{ sessModal.user?.email || sessModal.user?.phone }} 的存档</strong>
+          <button class="btn btn-sm" @click="sessModal.open = false">关闭</button>
+        </div>
+        <div v-if="sessModal.loading" class="text-muted">加载中…</div>
+        <div v-else-if="!sessModal.sessions.length" class="text-muted">暂无存档</div>
+        <template v-else>
+          <div class="sess-list">
+            <button
+              v-for="g in sessModal.sessions" :key="g.id"
+              :class="['sess-item', { active: sessModal.activeId === g.id }]"
+              @click="loadTurns(g.id)"
+            >
+              <b>#{{ g.id }} {{ g.character }}</b>
+              <span>{{ g.novel }} · {{ g.timeline }}</span>
+              <span class="text-muted">{{ g.turns }} 回合 · {{ g.mode }} · {{ formatDate(g.updated_at) }}</span>
+            </button>
+          </div>
+          <div class="sess-turns">
+            <div v-if="sessModal.loadingTurns" class="text-muted">读取回合…</div>
+            <template v-else-if="sessModal.turns.length">
+              <div class="turn-row" v-for="t in sessModal.turns" :key="t.turn_index">
+                <div class="turn-index">T{{ t.turn_index }}</div>
+                <div class="turn-body">
+                  <div class="turn-in"><b>玩家</b>{{ t.input || '（开局）' }}</div>
+                  <div class="turn-out"><b>系统</b>{{ t.output }}</div>
+                </div>
+              </div>
+            </template>
+            <div v-else class="text-muted">选择左侧存档查看逐回合内容</div>
+          </div>
+        </template>
+      </div>
+    </div>
+
 </template>
 
 <script setup>
@@ -414,6 +453,24 @@ const loadTrace = async () => {
   finally { obsLoading.value = false }
 }
 const toggleCall = (id) => { expandedCall.value = expandedCall.value === id ? null : id }
+
+const sessModal = reactive({
+  open: false, loading: false, loadingTurns: false,
+  user: null, sessions: [], activeId: null, turns: []
+})
+const openUserSessions = async (u) => {
+  Object.assign(sessModal, { open: true, loading: true, user: u, sessions: [], activeId: null, turns: [] })
+  try { sessModal.sessions = await adminAPI.userSessions(u.id, adminKey.value) }
+  catch (e) { sessModal.sessions = [] }
+  finally { sessModal.loading = false }
+}
+const loadTurns = async (sid) => {
+  sessModal.activeId = sid; sessModal.loadingTurns = true; sessModal.turns = []
+  try {
+    const d = await adminAPI.sessionTurns(sid, adminKey.value)
+    sessModal.turns = d.turns || []
+  } finally { sessModal.loadingTurns = false }
+}
 
 const authenticate = async () => {
   if (!adminKey.value) { gateError.value = '请输入管理密钥'; return }
@@ -1232,4 +1289,18 @@ textarea.input { resize: vertical; font-family: inherit; }
 .obs-stage.bad, .bad { color: #e5484d; }
 .obs-trace { font-family: monospace; color: var(--text-secondary); }
 .obs-pre { white-space: pre-wrap; background: #0f1115; color: #d7dae0; padding: 10px; border-radius: 8px; max-height: 420px; overflow: auto; font-size: 12px; line-height: 1.5; margin-top: 8px; }
+
+.link-btn { color: var(--accent-color); cursor: pointer; text-decoration: underline dotted; }
+.modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
+.sess-modal { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; width: min(980px, 96vw); max-height: 86vh; display: flex; flex-direction: column; padding: 14px; gap: 10px; }
+.sess-head { display: flex; justify-content: space-between; align-items: center; }
+.sess-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.sess-item { display: flex; flex-direction: column; gap: 2px; min-width: 190px; text-align: left; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--card-bg); cursor: pointer; font-size: 12px; }
+.sess-item.active { border-color: var(--accent-color); }
+.sess-turns { overflow-y: auto; flex: 1; border-top: 1px solid var(--border-color); padding-top: 8px; }
+.turn-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border-color); }
+.turn-index { width: 34px; color: var(--text-secondary); font-size: 12px; }
+.turn-body { flex: 1; font-size: 13px; line-height: 1.6; }
+.turn-in b, .turn-out b { display: inline-block; width: 44px; color: var(--text-secondary); font-weight: 600; }
+.turn-in { margin-bottom: 4px; }
 </style>

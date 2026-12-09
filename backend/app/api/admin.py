@@ -1169,3 +1169,78 @@ async def metrics(
             "prompt_tokens": int(tokens_in or 0), "completion_tokens": int(tokens_out or 0),
         },
     }
+
+
+@router.get("/user/{user_id}/sessions", summary="用户存档列表（后台）")
+async def admin_user_sessions(
+    user_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    """后台：某用户全部存档（世界、角色、回合数、模式、更新时间）。"""
+    from app.models.models import GameSession, SceneHistory
+
+    rows = (await db.execute(
+        select(GameSession).where(GameSession.user_id == user_id)
+        .order_by(GameSession.updated_at.desc())
+    )).scalars().all()
+
+    counts = dict((await db.execute(
+        select(SceneHistory.game_session_id, func.count(SceneHistory.id))
+        .where(SceneHistory.game_session_id.in_([r.id for r in rows] or [-1]))
+        .group_by(SceneHistory.game_session_id)
+    )).all())
+
+    return [{
+        "id": r.id,
+        "novel": r.novel,
+        "character": r.character_name,
+        "timeline": r.timeline,
+        "mode": r.mode,
+        "campaign_id": r.campaign_id,
+        "points": r.points,
+        "turns": counts.get(r.id, 0),
+        "created_at": r.created_at.isoformat() if r.created_at else None,
+        "updated_at": r.updated_at.isoformat() if r.updated_at else None,
+    } for r in rows]
+
+
+@router.get("/session/{session_id}/turns", summary="存档逐回合输入输出（后台）")
+async def admin_session_turns(
+    session_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    """后台：一局游戏每一回合「玩家输入 → 系统输出」。"""
+    from app.models.models import GameSession, SceneHistory, ChoiceHistory
+
+    sess = await db.get(GameSession, session_id)
+    if not sess:
+        raise HTTPException(status_code=404, detail="存档不存在")
+
+    scenes = (await db.execute(
+        select(SceneHistory).where(SceneHistory.game_session_id == session_id)
+        .order_by(SceneHistory.turn_index)
+    )).scalars().all()
+    choices = (await db.execute(
+        select(ChoiceHistory).where(ChoiceHistory.game_session_id == session_id)
+        .order_by(ChoiceHistory.turn_index)
+    )).scalars().all()
+    by_turn = {c.turn_index: c.choice for c in choices}
+
+    return {
+        "session": {
+            "id": sess.id, "user_id": sess.user_id, "novel": sess.novel,
+            "character": sess.character_name, "timeline": sess.timeline,
+            "mode": sess.mode, "points": sess.points,
+            "turn_index": sess.turn_index if hasattr(sess, "turn_index") else None,
+        },
+        "turns": [{
+            "turn_index": s.turn_index,
+            "input": by_turn.get(s.turn_index),
+            "output": s.scene_description,
+            "image": s.scene_image,
+            "points": s.points_awarded,
+            "created_at": s.created_at.isoformat() if getattr(s, "created_at", None) else None,
+        } for s in scenes],
+    }
