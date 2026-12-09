@@ -188,6 +188,9 @@ async def list_users(
             "email": u.email,
             "phone": u.phone,
             "nickname": u.nickname,
+            "banned": not bool(u.is_active),
+            "ban_reason": u.ban_reason,
+            "banned_at": u.banned_at.isoformat() if u.banned_at else None,
             "is_active": u.is_active,
             "created_at": u.created_at.isoformat() if u.created_at else None,
             "extra_quota": extra,
@@ -199,6 +202,41 @@ async def list_users(
         })
 
     return {"total": total, "page": page, "page_size": page_size, "items": items}
+
+
+@router.post("/ban", summary="封禁用户")
+async def ban_user(
+    user_id: int = Query(..., description="用户 ID"),
+    reason: str = Query("manual", description="封禁原因（不填则记为 manual）"),
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    """后台封禁：禁止登录与行动，前端会提示联系作者 QQ 申诉。"""
+    user = await db.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="用户不存在")
+    from datetime import datetime
+    user.is_active = False
+    user.banned_at = datetime.now()
+    user.ban_reason = (reason or "manual")[:200]
+    await db.commit()
+    return {"ok": True, "user_id": user_id, "banned": True, "reason": user.ban_reason}
+
+
+@router.post("/unban", summary="解封用户")
+async def unban_user(
+    user_id: int = Query(..., description="用户 ID"),
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    user = await db.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="用户不存在")
+    user.is_active = True
+    user.banned_at = None
+    user.ban_reason = None
+    await db.commit()
+    return {"ok": True, "user_id": user_id, "banned": False}
 
 
 # ── 追加次数 ──────────────────────────────────────────────

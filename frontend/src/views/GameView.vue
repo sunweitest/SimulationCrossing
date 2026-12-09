@@ -202,11 +202,16 @@
         <button
           @click="performCustomAction"
           class="free-action-submit"
-          :disabled="gameStore.isGenerating || isAwaitingOptions || !customAction.trim()"
+          :disabled="gameStore.isGenerating || isAwaitingOptions || !customAction.trim()
+            || (gameStore.currentSession?.points ?? 0) < FREE_ACTION_COST"
         >
           执行
         </button>
       </div>
+      <p class="free-action-hint">
+        自由行动消耗 {{ FREE_ACTION_COST }} 积分（当前 {{ gameStore.currentSession?.points ?? 0 }}）；
+        点选项行动不消耗
+      </p>
     </div>
 
     <!-- 加载失败 -->
@@ -461,6 +466,19 @@
       :session="gameStore.currentSession"
       @close="showShareEditor = false"
     />
+
+    <!-- 账号封禁提示 -->
+    <div v-if="bannedNotice" class="ban-mask">
+      <div class="ban-card">
+        <h3>账号已被封禁</h3>
+        <p>你提交的内容违反了内容规范，账号已停止使用。</p>
+        <p>如有异议，请联系作者申诉：</p>
+        <p class="ban-qq">QQ {{ bannedQQ }}</p>
+        <div class="ban-actions">
+          <button class="btn btn-primary" @click="bannedNotice = false">我知道了</button>
+        </div>
+      </div>
+    </div>
   </div>
   </template>
 
@@ -477,6 +495,10 @@ import ShareCardEditor from '@/components/ShareCardEditor.vue'
 import { WORLD_ART, heroOf, thumbOf, captionOf, bgLayers } from '@/utils/worldArt'
 import { PLANS } from '@/content/pricing'
 import { AUTHOR_QQ } from '@/content/contact'
+
+const FREE_ACTION_COST = 8
+const bannedNotice = ref(false)
+const bannedQQ = AUTHOR_QQ
 
 const router = useRouter()
 const route = useRoute()
@@ -1224,7 +1246,14 @@ const performAction = async (action) => {
       }
     }
   } catch (err) {
-    if (err.response?.status === 429) {
+    const detailCode = err.response?.data?.detail?.code
+    if (detailCode === 'account_banned') {
+      error.value = ''
+      bannedNotice.value = true
+      authStore.logout?.()
+    } else if (detailCode === 'not_enough_points') {
+      error.value = err.response.data.detail.message || '积分不足，先点选项攒积分'
+    } else if (err.response?.status === 429) {
       const detail = err.response.data.detail || {}
       if (detail.needs_login) {
         // 游客：提示登录
@@ -2731,4 +2760,12 @@ const backToHome = () => {
   border-left: 2px solid rgba(140, 190, 255, 0.5);
 }
 .pro-card strong { margin-right: 2px; color: #bcd9ff; }
+
+.free-action-hint { margin: 6px 2px 0; font-size: 12px; color: var(--text-secondary); }
+.ban-mask { position: fixed; inset: 0; background: rgba(0,0,0,.72); display: flex; align-items: center; justify-content: center; z-index: 3000; padding: 20px; }
+.ban-card { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 22px 20px; max-width: 420px; width: 100%; text-align: center; }
+.ban-card h3 { margin: 0 0 12px; color: #e5484d; }
+.ban-card p { margin: 6px 0; font-size: 14px; line-height: 1.6; }
+.ban-qq { font-size: 18px; font-weight: 700; color: var(--accent-color); }
+.ban-actions { margin-top: 16px; display: flex; justify-content: center; }
 </style>

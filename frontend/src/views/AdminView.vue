@@ -125,7 +125,10 @@
               @click="selectUserFromList(u)"
             >
               <span>#{{ u.id }}</span>
-              <span class="user-nick">{{ u.nickname || '—' }}</span>
+              <span class="user-nick">
+                {{ u.nickname || '—' }}
+                <span v-if="u.banned" class="badge badge-danger" title="封禁原因">封禁</span>
+              </span>
               <span class="user-account">{{ u.email || u.phone || '—' }}</span>
               <span class="text-muted">{{ formatDate(u.created_at) }}</span>
               <span><a class="link-btn" @click.stop="openUserSessions(u)">{{ u.session_count }}</a></span>
@@ -136,7 +139,11 @@
                 </span>
                 <span v-else class="text-muted">—</span>
               </span>
-              <span><button class="btn btn-sm btn-secondary" @click.stop="selectUserFromList(u)">管理</button></span>
+              <span>
+                <button class="btn btn-sm btn-secondary" @click.stop="selectUserFromList(u)">管理</button>
+                <button v-if="!u.banned" class="btn btn-sm btn-danger" @click.stop="banUser(u)">封禁</button>
+                <button v-else class="btn btn-sm" @click.stop="unbanUser(u)">解封</button>
+              </span>
             </div>
           </div>
 
@@ -549,6 +556,26 @@ const userList = ref([])
 const userListLoading = ref(false)
 const userListQuery = ref('')
 const userSort = ref('')
+const banUser = async (u) => {
+  const reason = window.prompt('封禁原因（会记录在后台，可留空）', 'manual')
+  if (reason === null) return
+  try {
+    await adminAPI.banUser(u.id, reason || 'manual', adminKey.value)
+    showMessage(`已封禁 #${u.id} ${u.nickname || u.email || u.phone || ''}`, 'success')
+    await loadUsers(userPage.value)
+  } catch (e) {
+    showMessage(e.response?.data?.detail || '封禁失败', 'error')
+  }
+}
+const unbanUser = async (u) => {
+  try {
+    await adminAPI.unbanUser(u.id, adminKey.value)
+    showMessage(`已解封 #${u.id}`, 'success')
+    await loadUsers(userPage.value)
+  } catch (e) {
+    showMessage(e.response?.data?.detail || '解封失败', 'error')
+  }
+}
 const toggleUserSort = () => {
   userSort.value = userSort.value === 'sessions_desc' ? 'sessions_asc'
     : userSort.value === 'sessions_asc' ? '' : 'sessions_desc'

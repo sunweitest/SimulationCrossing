@@ -199,7 +199,8 @@ async def import_world(path: Path, dry_run: bool = False, prune: bool = False) -
             row.age = ch.get("age") or row.age
             row.rank = ch.get("rank") or row.rank
             row.background = ch.get("background") or first_bg or row.background
-            row.starting_points = ch.get("starting_points", row.starting_points or 0)
+            # 没写初始积分的角色给 30，避免一进游戏就因「自由行动要花积分」被卡住
+            row.starting_points = ch.get("starting_points") or row.starting_points or 30
             row.is_minor = (ch.get("role") or "main") == "minor"
             if ch.get("image") is not None:
                 row.image = ch.get("image") or None

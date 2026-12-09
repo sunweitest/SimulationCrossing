@@ -27,6 +27,11 @@ class Settings(BaseSettings):
 
     # DashScope API配置（仅 LLM_PROVIDER=dashscope 时需要）
     DASHSCOPE_API_KEY: str = ""
+    # 自由行动消耗的积分（选项行动不消耗）
+    FREE_ACTION_POINTS: int = 8
+    # 内容安全检测（百炼 qwen-plus）
+    MODERATION_MODEL: str = "qwen-plus"
+    MODERATION_BASE_URL: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     SHUIHU_APP_ID: str = ""
     SANGUO_APP_ID: str = ""
     MINGDAI_APP_ID: str = ""

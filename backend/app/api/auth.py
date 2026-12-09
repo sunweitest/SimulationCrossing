@@ -170,8 +170,12 @@ async def login(login_data: UserLogin, db: AsyncSession = Depends(get_db)):
 
     if not user.is_active:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="账号已被禁用"
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "account_banned",
+                "message": "账号因发布违规内容已被封禁。如有异议请联系作者 QQ 1306344250 申诉。",
+                "contact_qq": "1306344250",
+            },
         )
 
     # 生成令牌

@@ -20,6 +20,7 @@ from app.services.campaigns import (
     summary as campaign_summary,
     load_pack as campaign_load_pack,
 )
+from app.services import moderation
 
 
 def _campaign_list_fields(session) -> dict:
@@ -240,6 +241,66 @@ async def get_my_quota(
         }
     finally:
         await client.aclose()
+
+
+
+
+BAN_MESSAGE = "账号因发布违规内容已被封禁。如有异议请联系作者 QQ 1306344250 申诉。"
+
+
+def _is_free_action(game_session, action_text: str) -> bool:
+    """点选项不花钱；手打的一句话算自由行动。"""
+    import re as _re
+    scene = game_session.current_scene or {}
+    choices = scene.get("choices") or []
+    norm = lambda s: _re.sub(r"\s+", "", s or "")  # noqa: E731
+    texts = set()
+    for c in choices:
+        if isinstance(c, str):
+            texts.add(norm(c))
+        elif isinstance(c, dict):
+            texts.add(norm(c.get("text") or c.get("action") or ""))
+    return norm(action_text) not in texts
+
+
+async def _guard_free_action(db, game_session, action_text: str, current_user):
+    """封禁检查 + 自由行动的内容审核。返回本回合应扣的积分（选项行动返回 0）。"""
+    if current_user is not None and not current_user.is_active:
+        raise HTTPException(status_code=403, detail={
+            "code": "account_banned", "message": BAN_MESSAGE, "contact_qq": "1306344250"})
+
+    if not _is_free_action(game_session, action_text):
+        return 0
+
+    cost = int(settings.FREE_ACTION_POINTS)
+    if (game_session.points or 0) < cost:
+        raise HTTPException(status_code=400, detail={
+            "code": "not_enough_points",
+            "message": f"自由行动需要 {cost} 积分，当前只有 {game_session.points or 0}。"
+                       "可以先点选项行动攒积分。",
+            "cost": cost, "points": game_session.points or 0})
+
+    flagged, category, reason = await moderation.check_action(action_text)
+    if not flagged:
+        return cost
+
+    from datetime import datetime
+    if current_user is not None:
+        current_user.is_active = False
+        current_user.banned_at = datetime.now()
+        current_user.ban_reason = f"{category}:{reason}"[:200]
+        await db.commit()
+        logger.warning("ACCOUNT_BANNED: user_id=%s category=%s reason=%.60s",
+                       current_user.id, category, reason)
+    raise HTTPException(status_code=403, detail={
+        "code": "account_banned", "message": BAN_MESSAGE, "contact_qq": "1306344250"})
+
+
+def _apply_free_cost(new_scene, cost: int):
+    """自由行动的积分从本回合得分里净扣，前端只加一次 points_awarded。"""
+    if cost:
+        new_scene["game_update"]["points_awarded"] -= cost
+        new_scene["game_update"]["free_action_cost"] = cost
 
 
 @router.post("/session", response_model=GameSessionResponse, summary="创建对局", responses={404: {"description": "世界或时间节点不存在"}})
@@ -553,6 +614,8 @@ async def perform_action(
             detail={"message": "这一局已经结束了。主角已经死了，去「我的游戏」开始新的一局吧。", "ended": True},
         )
 
+    free_cost = await _guard_free_action(db, game_session, action_text, current_user)
+
     # 上一回合使命失败 → 本回合切到第二幕
     if await GameService.enter_next_act(game_session, db):
         await db.commit()
@@ -713,6 +776,7 @@ async def perform_action(
     if mission_res["points"]:
         new_scene["game_update"]["points_awarded"] += mission_res["points"]
     new_scene["mission_achievements"] = mission_res["achievements"]
+    _apply_free_cost(new_scene, free_cost)
     game_session.points += new_scene['game_update']['points_awarded']
     for _ach in mission_res["achievements"]:
         _list = list(game_session.achievements) if game_session.achievements else []
@@ -827,6 +891,8 @@ async def perform_action_stream(
             status_code=status.HTTP_409_CONFLICT,
             detail={"message": "这一局已经结束了。主角已经死了，去「我的游戏」开始新的一局吧。", "ended": True},
         )
+
+    free_cost = await _guard_free_action(db, game_session, action_text, current_user)
 
     # 上一回合使命失败 → 本回合进入第二幕
     if await GameService.enter_next_act(game_session, db):
@@ -1017,6 +1083,7 @@ async def perform_action_stream(
         if new_session_id:
             game_session_local.session_id = new_session_id
 
+        _apply_free_cost(new_scene, free_cost)
         game_session_local.points += new_scene["game_update"]["points_awarded"]
         new_achievement = new_scene["game_update"]["new_achievement"]
         if new_achievement and new_achievement not in game_session_local.achievements:

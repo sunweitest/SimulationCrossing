@@ -93,7 +93,7 @@ class CharacterCreate(BaseModel):
     """
     name: str = Field(..., description="角色名；preset 时必须与预设角色一致")
     gender: str = Field(..., description="性别")
-    age: int = Field(..., ge=1, description="年龄（自定义角色要求 ≥1，页面默认 ≥18）")
+    age: Optional[int] = Field(None, ge=1, description="年龄；预设角色可不传（跨节点年龄不同，已不再展示），自定义角色必填")
     rank: Optional[str] = Field(None, max_length=20, description="身份，选填；留空按「未知」处理")
     background: Optional[str] = Field(None, description="角色背景，自定义角色会据此生成使命")
     novel: str = Field(..., description="世界名，如 三国演义 / 红楼梦 / 废土末世")
@@ -103,7 +103,7 @@ class CharacterCreate(BaseModel):
 
     @model_validator(mode="after")
     def _age_gate(self):
-        if self.character_type != "preset" and self.age < 18:
+        if self.character_type != "preset" and (self.age or 0) < 18:
             raise ValueError("自定义角色年龄需满 18 岁")
         return self
 
@@ -123,6 +123,7 @@ class CharacterInfo(BaseModel):
 
 # ===== 游戏相关 =====
 class GameUpdate(BaseModel):
+    free_action_cost: Optional[int] = None
     """游戏更新"""
     points_awarded: int = 0
     new_achievement: str = ""

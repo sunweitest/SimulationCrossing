@@ -45,6 +45,13 @@ async def get_current_active_user(
         )
     if not current_user.is_active:
         raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "account_banned",
+                    "message": "账号因发布违规内容已被封禁。如有异议请联系作者 QQ 1306344250 申诉。",
+                    "contact_qq": "1306344250"},
+        )
+    if not current_user.is_active:
+        raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="用户未激活"
         )
