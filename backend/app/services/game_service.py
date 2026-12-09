@@ -719,8 +719,21 @@ class GameService:
                     # ── 角色提取（独立于摘要，失败不影响摘要存储）──
                     try:
                         existing_state = session.characters_state
+                        # 摘要可能压缩掉最新转折（刘邦已离营之类），
+                        # 人物状态额外喂一遍最近几轮的原文，避免状态停在几回合前。
+                        recent_text = "\n".join(
+                            f"【{'场景' if m.get('role') == 'assistant' else '玩家'}】"
+                            f"{(m.get('content') or '')[:600]}"
+                            for m in (turns_to_compress or [])[-4:]
+                        )
+                        extract_input = new_summary
+                        if recent_text:
+                            extract_input = (
+                                f"{new_summary}\n\n【最近原始剧情（人物所在位置与在场状态以此为准）】\n"
+                                f"{recent_text}"
+                            )
                         char_state = await extract_characters(
-                            new_summary, existing_state
+                            extract_input, existing_state
                         )
                         if char_state:
                             char_state["last_updated_turn"] = (

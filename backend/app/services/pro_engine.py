@@ -51,6 +51,8 @@ class ProPlan:
     charge: int = 1
     # 战役模式：裁判给出的节拍推进/节点结果，交给 campaigns.apply_resolution 校验后写回
     campaign_update: Dict = field(default_factory=dict)
+    # 本回合结束后已离场的角色名：叙事不得让他们再出现
+    absent_names: List[str] = field(default_factory=list)
 
     def cards(self) -> List[Dict]:
         """给前端的公开行动卡：只有公开描述，不含意图与私密信息。"""
@@ -84,6 +86,11 @@ class ProPlan:
             lines.append(
                 "写作要求：以上结论已定，不得改写胜负；把其他人的行动写进场面，"
                 "让读者能从细节里看出这些行动发生过。"
+            )
+        if self.absent_names:
+            lines.append(
+                "已离场（本回合及之后都不得再出现、不得再说话、不得被写成在场）："
+                + "、".join(self.absent_names)
             )
         return "\n".join(lines)
 
@@ -209,6 +216,7 @@ class ProEngine:
                 f"\n冲突：{b.get('conflict')}"
                 f"\n公开局势：{b.get('public_info')}"
                 f"\n不可违背的史实：{'；'.join(campaign.get('anchors') or []) or '（无）'}"
+                f"\n已离场角色（不得再安排行动，也不得写成在场）：{'、'.join(campaign.get('absent_names') or []) or '（无）'}"
             )
 
         brief_prompt = f"""世界：{session.novel}｜时间节点：{session.timeline}
@@ -297,10 +305,13 @@ class ProEngine:
                 "把 rewrite_history 置 true。"
                 "\n当本幕目标已基本达成、或局势已经推进到下一阶段（例如已经入席、已经动手、已经脱身），"
                 "必须把 beat_done 置 true，并在 node_results 里写清完成的是哪个关键节点。"
+                "\n必须在 scene_state 里写清本回合结束后谁还在场（present）、谁已经离场（absent），"
+                "用角色姓名；离开过的人不得再回到 present，除非本回合剧情明确写了他们回来。"
             )
             campaign_fields = (
                 ', "beat_done": false, "node_results": [{"node": "节点id", "result": "success/partial/fail"}],'
-                ' "relation_changes": [{"character_id": "角色id", "note": "<=20字"}], "rewrite_history": false'
+                ' "relation_changes": [{"character_id": "角色id", "note": "<=20字"}], "rewrite_history": false,'
+                ' "scene_state": {"present": ["角色名"], "absent": ["角色名"]}'
             )
 
         resolver_prompt = f"""你是裁判。判定这一回合的结果。
@@ -333,11 +344,13 @@ costs（0-2 条代价）、facts（0-2 条本回合产生的新事实，每条�
                 "beat_done": bool(resolution.get("beat_done")),
                 "node_results": resolution.get("node_results") or [],
                 "relation_changes": resolution.get("relation_changes") or [],
+                "scene_state": resolution.get("scene_state") or {},
                 "rewrite_history": bool(resolution.get("rewrite_history")),
                 "outcome": resolution.get("outcome"),
             }
         plan = ProPlan(brief=brief, npc_actions=npc_actions, resolution=resolution,
-                       charge=charge, campaign_update=campaign_update)
+                       charge=charge, campaign_update=campaign_update,
+                       absent_names=list((campaign or {}).get("absent_names") or []))
         logger.info(
             "PRO_PLAN_OK: session=%d npcs=%d outcome=%s charge=%d think=%s %.1fs",
             session.id, len(npc_actions), resolution.get("outcome"), charge,

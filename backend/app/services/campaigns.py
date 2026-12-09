@@ -155,15 +155,24 @@ def facts_for(pack: dict, char: dict, beat: dict) -> List[dict]:
 
 
 def roster(pack: dict, state: dict, player_role: str) -> List[dict]:
-    """本幕可行动的 NPC：优先节拍指定的关键行动者，其余按角色补。"""
+    """本幕可行动的 NPC：优先节拍指定的关键行动者，其余按角色补。
+
+    已离场的角色（state["absent"]，由裁判每回合的 scene_state 写回）不再进候选，
+    否则「刘邦已回营」之后导演还会点他出手，剧情前后矛盾。
+    """
     beat = beat_of(pack, state) or {}
-    active_ids = [i for i in (beat.get("active_characters") or []) if i != player_role]
+    absent = set((state or {}).get("absent") or [])
+    active_ids = [
+        i for i in (beat.get("active_characters") or [])
+        if i != player_role and i not in absent
+    ]
     chars = {c["id"]: c for c in pack.get("characters") or []}
     picked = [chars[i] for i in active_ids if i in chars]
     if len(picked) < 2:
         for c in pack.get("characters") or []:
-            if c["id"] != player_role and c not in picked:
-                picked.append(c)
+            if c["id"] == player_role or c in picked or c["id"] in absent:
+                continue
+            picked.append(c)
             if len(picked) >= 3:
                 break
     return [
@@ -218,9 +227,15 @@ def context(pack: dict, state: dict, player_role: str) -> dict:
         "npcs": roster(pack, state, player_role),
         "anchors": [a.get("text") for a in (pack.get("historical_anchors") or []) if not a.get("can_change")],
         "player_facts": [f.get("text") for f in facts_for(pack, player, beat)],
+        "absent": state.get("absent") or [],
+        "absent_names": [
+            next((c["name"] for c in pack.get("characters") or [] if c["id"] == i), i)
+            for i in (state.get("absent") or [])
+        ],
         "state": {
             "nodes": state.get("nodes") or {},
             "relations": state.get("relations") or {},
+            "absent": state.get("absent") or [],
             "rewritten": bool(state.get("rewritten")),
         },
     }
@@ -237,6 +252,23 @@ def apply_resolution(pack: dict, state: dict, resolution: dict) -> dict:
         result = str(item.get("result") or "")
         if node in nodes and result in ("success", "partial", "fail"):
             state.setdefault("nodes", {})[node] = result
+
+    # 在场/离场账本：裁判每回合给 present/absent（角色名或 id 都接受）
+    scene_state = resolution.get("scene_state") or {}
+    if isinstance(scene_state, dict):
+        by_name = {c["name"]: c["id"] for c in pack.get("characters") or []}
+        by_id = {c["id"]: c["id"] for c in pack.get("characters") or []}
+        resolve_id = lambda v: by_id.get(str(v)) or by_name.get(str(v))  # noqa: E731
+        absent = set(state.get("absent") or [])
+        for v in scene_state.get("absent") or []:
+            cid = resolve_id(v)
+            if cid:
+                absent.add(cid)
+        for v in scene_state.get("present") or []:
+            cid = resolve_id(v)
+            if cid:
+                absent.discard(cid)
+        state["absent"] = sorted(absent)
 
     for item in (resolution.get("relation_changes") or [])[:3]:
         cid = str(item.get("character_id") or "")

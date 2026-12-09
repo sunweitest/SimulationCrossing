@@ -55,7 +55,8 @@ def build_summary_prompt(
     if existing_summary:
         return (
             "你是一个故事摘要助手。以下是一段已有的故事概要和新增的剧情。"
-            "请将新内容整合到概要中，形成一段连贯的概要（400-900字）。\n\n"
+            "请将新内容整合到概要中，形成一段连贯的概要（**总字数不超过 900 字**，"
+            "宁可删细节也要把最近发生的事写进去；先写最近剧情，再补旧事）。\n\n"
             "**必须包含以下内容，缺一不可：**\n"
             "- 剧情演进：将新增剧情中的重要事件和转折合并到已有概要中\n"
             "- 关键人物清单：列出截至目前故事中**所有出现过的重要人物**，"
@@ -117,7 +118,7 @@ async def call_summarization(prompt: str) -> Optional[str]:
                     model=settings.DEEPSEEK_PRO_MODEL,
                     messages=messages,
                     temperature=0.3,
-                    max_tokens=1024,
+                    max_tokens=2048,
                     stream=False,
                     **{**_thinking_kwargs(), **extra},
                 )
