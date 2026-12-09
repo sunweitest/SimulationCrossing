@@ -916,7 +916,7 @@ const stopWaitingQuote = () => {
 }
 const startWaitingQuote = () => {
   stopWaitingQuote()
-  if (!isProMode.value || !WAITING_QUOTES.length) return
+  if (!WAITING_QUOTES.length) return
 
   waitingQuoteIndex.value = waitingQuoteShuffler.next()
   // 快速完成的回合不闪卡片；只有等待一会儿才显示。
@@ -926,7 +926,7 @@ const startWaitingQuote = () => {
     waitingQuoteRotateTimer = setInterval(() => {
       waitingQuoteIndex.value = waitingQuoteShuffler.next()
     }, 9000)
-  }, 800)
+  }, isProMode.value ? 800 : 2200)
 }
 const showSidebar = ref(false)
 
