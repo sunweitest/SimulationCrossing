@@ -310,7 +310,7 @@
 
           <div class="profile-stats">
             <div><span class="ps-num">{{ playerGender }}</span><span class="ps-label">性别</span></div>
-            <div><span class="ps-num">{{ playerAge }}</span><span class="ps-label">年龄</span></div>
+            <div v-if="playerAge !== '—'"><span class="ps-num">{{ playerAge }}</span><span class="ps-label">年龄</span></div>
             <div><span class="ps-num">{{ gameStore.currentSession?.points || 0 }}</span><span class="ps-label">积分</span></div>
             <div><span class="ps-num">{{ currentTurn ?? '—' }}</span><span class="ps-label">已过回合</span></div>
           </div>

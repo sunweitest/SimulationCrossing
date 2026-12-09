@@ -179,7 +179,7 @@ class GameSessionResponse(BaseModel):
     session_id: Optional[str] = Field(None, description="模型会话标识，首次调用模型后生成")
     character_name: str
     character_gender: str
-    character_age: int
+    character_age: Optional[int] = None
     character_rank: str
     character_background: Optional[str]
     novel: str
@@ -212,7 +212,7 @@ class GameSessionListItem(BaseModel):
     id: int
     character_name: str
     character_gender: str
-    character_age: int
+    character_age: Optional[int] = None
     character_rank: str
     novel: str
     timeline: str

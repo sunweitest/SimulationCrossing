@@ -267,7 +267,9 @@ class GameService:
         return {
             "name": char.name,
             "gender": char.gender,
-            "age": char.age,
+            # 预设角色跨节点年龄不同，单一数字会误导（张辽 190 年 22 岁、200 年 32 岁），
+            # 因此不下发年龄；提示词里也不提岁数。自定义角色不受影响。
+            "age": None,
             "rank": char.rank,
             "background": char.background,
             "starting_points": char.starting_points,

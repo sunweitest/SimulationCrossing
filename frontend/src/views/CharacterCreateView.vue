@@ -208,7 +208,7 @@
                 <div class="char-meta">
                   <strong>{{ c.name }}</strong>
                   <span class="char-rank">{{ c.rank }}</span>
-                  <span class="char-sub">{{ c.gender }} · {{ c.age }}岁 · {{ c.timelines.length }} 个时间点</span>
+                  <span class="char-sub">{{ c.gender }} · {{ c.timelines.length }} 个时间点</span>
                 </div>
               </button>
 
@@ -343,7 +343,7 @@
               <span class="label">性别</span>
               <span class="value">{{ previewCharacter.gender }}</span>
             </div>
-            <div class="preview-item">
+            <div v-if="characterType === 'custom'" class="preview-item">
               <span class="label">年龄</span>
               <span class="value">{{ previewCharacter.age }}岁</span>
             </div>

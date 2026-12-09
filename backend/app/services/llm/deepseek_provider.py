@@ -1577,7 +1577,7 @@ class DeepSeekProvider(LLMProvider):
 
         prompt = f"""你在写一部多幕互动小说。主角刚刚**搞砸了**上一幕的使命，现在要写第{attempt}幕。
 
-主角：{context.get('name')}（{context.get('rank')}，{context.get('age')}岁，{context.get('gender')}）
+主角：{context.get('name')}（{context.get('rank')}{('，' + str(context.get('age')) + '岁') if context.get('age') else ''}，{context.get('gender')}）
 世界：{context.get('novel')} · {context.get('timeline')}
 
 【上一幕失败的使命】
@@ -1643,7 +1643,7 @@ class DeepSeekProvider(LLMProvider):
         """自定义角色：开局现拟三条贴合身份的具体行动（调用方负责超时与兜底）。"""
         prompt = f"""你要给一个刚穿越的人写 3 条开局可以立刻做的具体行动。
 
-人物：{character_info.get('name')}，{character_info.get('rank')}，{character_info.get('age')}岁，{character_info.get('gender')}
+人物：{character_info.get('name')}，{character_info.get('rank')}{('，' + str(character_info.get('age')) + '岁') if character_info.get('age') else ''}，{character_info.get('gender')}
 世界：{character_info.get('novel')}　时间节点：{character_info.get('timeline')}
 背景：{(character_info.get('background') or '')[:300]}
 
@@ -1683,7 +1683,7 @@ class DeepSeekProvider(LLMProvider):
         """给自定义角色按背景生成一条使命（开局时调用一次）。"""
         prompt = f"""你要给一个自定义角色设计这一局的主线使命。
 
-角色：{character_info.get('name')}，{character_info.get('rank')}，{character_info.get('age')}岁，{character_info.get('gender')}
+角色：{character_info.get('name')}，{character_info.get('rank')}{('，' + str(character_info.get('age')) + '岁') if character_info.get('age') else ''}，{character_info.get('gender')}
 世界：{character_info.get('novel')}
 时间节点：{character_info.get('timeline')}
 角色背景：{(character_info.get('background') or '')[:400]}
