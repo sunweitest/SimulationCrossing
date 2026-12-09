@@ -101,7 +101,7 @@
             </button>
           </div>
           <div class="lookup-row">
-            <input v-model="userListQuery" type="text" class="input" placeholder="按邮箱/手机号过滤，留空显示全部" @keyup.enter="loadUsers(1)" />
+            <input v-model="userListQuery" type="text" class="input" placeholder="按昵称 / 邮箱 / 手机号过滤，留空显示全部" @keyup.enter="loadUsers(1)" />
             <button class="btn btn-primary" @click="loadUsers(1)" :disabled="userListLoading">搜索</button>
           </div>
 
@@ -110,9 +110,10 @@
           <div v-if="userList.length > 0" class="user-table">
             <div class="user-row user-row-head">
               <span>ID</span>
+              <span>昵称</span>
               <span>账号</span>
               <span>注册时间</span>
-              <span>会话</span>
+              <span class="sortable" @click="toggleUserSort">会话 {{ userSort === 'sessions_asc' ? '↑' : userSort === 'sessions_desc' ? '↓' : '⇅' }}</span>
               <span>额外次数</span>
               <span>包月</span>
               <span></span>
@@ -124,6 +125,7 @@
               @click="selectUserFromList(u)"
             >
               <span>#{{ u.id }}</span>
+              <span class="user-nick">{{ u.nickname || '—' }}</span>
               <span class="user-account">{{ u.email || u.phone || '—' }}</span>
               <span class="text-muted">{{ formatDate(u.created_at) }}</span>
               <span><a class="link-btn" @click.stop="openUserSessions(u)">{{ u.session_count }}</a></span>
@@ -546,6 +548,12 @@ const cancelingUnlimited = ref(false)
 const userList = ref([])
 const userListLoading = ref(false)
 const userListQuery = ref('')
+const userSort = ref('')
+const toggleUserSort = () => {
+  userSort.value = userSort.value === 'sessions_desc' ? 'sessions_asc'
+    : userSort.value === 'sessions_asc' ? '' : 'sessions_desc'
+  loadUsers(1)
+}
 const userPage = ref(1)
 const userPageSize = 20
 const userTotal = ref(0)
@@ -555,6 +563,7 @@ const loadUsers = async (page = 1) => {
   try {
     const params = { page, page_size: userPageSize }
     if (userListQuery.value.trim()) params.q = userListQuery.value.trim()
+    if (userSort.value) params.sort = userSort.value
     const data = await adminAPI.listUsers(params, adminKey.value)
     userList.value = data.items || []
     userTotal.value = data.total || 0
@@ -1218,7 +1227,7 @@ textarea.input { resize: vertical; font-family: inherit; }
 
 .user-row {
   display: grid;
-  grid-template-columns: 70px minmax(160px, 1fr) 170px 60px 80px 110px 70px;
+  grid-template-columns: 60px 110px minmax(150px, 1fr) 150px 66px 80px 104px 64px;
   gap: 0.5rem;
   align-items: center;
   padding: 10px 14px;

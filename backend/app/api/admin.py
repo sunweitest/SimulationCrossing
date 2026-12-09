@@ -119,7 +119,8 @@ async def lookup_user(
 
 @router.get("/users", summary="用户列表")
 async def list_users(
-    q: Optional[str] = Query(None, description="按邮箱/手机号模糊搜索"),
+    q: Optional[str] = Query(None, description="按昵称/邮箱/手机号模糊搜索"),
+    sort: Optional[str] = Query(None, description="sessions_asc / sessions_desc（按会话数排序）"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -135,14 +136,28 @@ async def list_users(
     cond = None
     if q and q.strip():
         kw = f"%{q.strip()}%"
-        cond = (User.email.ilike(kw)) | (User.phone.ilike(kw))
+        cond = (User.email.ilike(kw)) | (User.phone.ilike(kw)) | (User.nickname.ilike(kw))
 
     count_stmt = select(func.count(User.id))
     if cond is not None:
         count_stmt = count_stmt.where(cond)
     total = (await db.execute(count_stmt)).scalar() or 0
 
-    list_stmt = select(User).order_by(User.id.desc())
+    # 会话数排序要用相关子查询，才能在分页前排出全库顺序
+    sess_count = (
+        select(func.count(GameSession.id))
+        .where(GameSession.user_id == User.id)
+        .correlate(User)
+        .scalar_subquery()
+    )
+    if sort == "sessions_asc":
+        order = (sess_count.asc(), User.id.desc())
+    elif sort == "sessions_desc":
+        order = (sess_count.desc(), User.id.desc())
+    else:
+        order = (User.id.desc(),)
+
+    list_stmt = select(User).order_by(*order)
     if cond is not None:
         list_stmt = list_stmt.where(cond)
     list_stmt = list_stmt.offset((page - 1) * page_size).limit(page_size)
@@ -172,6 +187,7 @@ async def list_users(
             "id": u.id,
             "email": u.email,
             "phone": u.phone,
+            "nickname": u.nickname,
             "is_active": u.is_active,
             "created_at": u.created_at.isoformat() if u.created_at else None,
             "extra_quota": extra,
