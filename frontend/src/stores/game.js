@@ -107,7 +107,7 @@ export const useGameStore = defineStore('game', () => {
         if (eventName === 'scene') {
           finalScene = payload
           currentSession.value.current_scene = payload
-          currentSession.value.points += payload.game_update.points_awarded
+          currentSession.value.points = Math.max(0, currentSession.value.points + (payload.game_update.points_awarded || 0))
           callbacks.onScene?.(payload)
         }
         if (eventName === 'done') callbacks.onDone?.(payload)

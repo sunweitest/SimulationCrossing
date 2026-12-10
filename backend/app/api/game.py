@@ -704,12 +704,14 @@ async def perform_action(
             )
             desc = text[:6000]  # 匹配 LLM 典型输出长度
             # 轻量调用 LLM 生成贴合场景的选项
-            provider = get_provider()
-            choices = await provider.generate_choices(desc, character_info, history=context.messages)
+            meta = await GameService.generate_scene_metadata(
+                desc, character_info, action_data.action, history=context.messages
+            )
             new_scene = {
                 "scene_description": desc,
-                "choices": choices,
-                "game_update": {"points_awarded": 5, "new_achievement": ""},
+                "choices": meta.get("choices") or [],
+                "game_update": dict(meta.get("game_update") or {"points_awarded": 0}),
+                "mission_update": meta.get("mission_update"),
             }
 
     # 最终兜底：完全没有有效响应
@@ -777,7 +779,7 @@ async def perform_action(
         new_scene["game_update"]["points_awarded"] += mission_res["points"]
     new_scene["mission_achievements"] = mission_res["achievements"]
     _apply_free_cost(new_scene, free_cost)
-    game_session.points += new_scene['game_update']['points_awarded']
+    game_session.points = max(0, game_session.points + new_scene['game_update']['points_awarded'])
     for _ach in mission_res["achievements"]:
         _list = list(game_session.achievements) if game_session.achievements else []
         if _ach not in _list:
@@ -1084,7 +1086,7 @@ async def perform_action_stream(
             game_session_local.session_id = new_session_id
 
         _apply_free_cost(new_scene, free_cost)
-        game_session_local.points += new_scene["game_update"]["points_awarded"]
+        game_session_local.points = max(0, game_session_local.points + new_scene["game_update"]["points_awarded"])
         new_achievement = new_scene["game_update"]["new_achievement"]
         if new_achievement and new_achievement not in game_session_local.achievements:
             achievements_list = list(game_session_local.achievements) if game_session_local.achievements else []

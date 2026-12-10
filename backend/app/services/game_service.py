@@ -887,7 +887,7 @@ class GameService:
             choices = await provider.generate_choices(scene_description, character_info, history=history)
         return {
             "choices": choices,
-            "game_update": {"points_awarded": 5, "new_achievement": ""},
+            "game_update": {"points_awarded": 0, "new_achievement": ""},
         }
 
     @staticmethod
@@ -1011,7 +1011,11 @@ class GameService:
                     result['choices'].append(d)
 
         game_update = result.setdefault('game_update', {})
-        game_update.setdefault('points_awarded', 5)
+        game_update.setdefault('points_awarded', 0)
+        try:
+            game_update['points_awarded'] = max(-100, min(int(game_update['points_awarded']), 100))
+        except (TypeError, ValueError):
+            game_update['points_awarded'] = 0
         game_update.setdefault('new_achievement', "")
 
         _log_llm_response(raw_text, game_session_id, success=True)

@@ -125,7 +125,7 @@ METADATA_SYSTEM_PROMPT = """你是互动小说游戏的规则裁判。
 {
   "choices": ["选项A", "选项B", "选项C", "选项D", "选项E"],
   "game_update": {
-    "points_awarded": 5,
+    "points_awarded": 0,
     "new_achievement": ""
   },
   "mission_update": {
@@ -138,7 +138,14 @@ METADATA_SYSTEM_PROMPT = """你是互动小说游戏的规则裁判。
 
 规则：
 - choices 必须有 3 个，每个 10-26 字，导向不同策略分支。
-- points_awarded 为 0-15 的整数，有利于玩家利益最大化的行为（1-5分），展现智慧与谋略的行为（3-8分），推动人类文明向前、向善发展的重大举措（8-15分）.
+- points_awarded 为 -100 到 100 的整数，按这一行动对局面的真实影响给分，0 表示空转：
+  · 51~100：改变格局的重大成功（赢下关键战役、扭转人心向背、改写势力版图）；
+  · 21~50：有效的谋略或关键进展（拿到要害情报、说动关键人物、稳住危局）；
+  · 1~20：稳妥的小成，按部就班地推进；
+  · -1~-20：明显失误（轻信小人、无谓树敌、浪费关键资源）；
+  · -21~-100：严重错误（叛主投敌、屠城失尽民心、暴露底牌导致全盘皆输）。
+  多数行动应落在 -20~20；只有真正改变局面时才给大分，不要每回合都给高分。
+  示例 JSON 里的 0 只是占位，必须按行动的实际影响重新给分，不要恒定为 0 或 5。
 - 没有明确里程碑时 new_achievement 返回空字符串。
 - mission_update 用于判定使命推进：advance=这一步让当前阶段更近了；stage_done=当前阶段的目标已经达成；setback=付出了代价或倒退；note 用一句话写清楚发生了什么。
 - stage_done 只看当前阶段的目标本身是否已经实现：目标达成即 true，哪怕后面还有麻烦、还有代价，也要判 true。不要因为"事情还没完"而判 false。
@@ -233,7 +240,7 @@ WASTELAND_METADATA_SYSTEM_PROMPT = """你是废土生存互动小说的规则裁
 {
   "choices": ["选项A", "选项B", "选项C", "选项D", "选项E"],
   "game_update": {
-    "points_awarded": 5,
+    "points_awarded": 0,
     "new_achievement": ""
   },
   "mission_update": {
@@ -246,7 +253,14 @@ WASTELAND_METADATA_SYSTEM_PROMPT = """你是废土生存互动小说的规则裁
 
 规则：
 - choices 必须有 3 个，每个 10-26 字，导向不同策略分支。
-- points_awarded 为 0-15 的整数，保障生存/获取关键资源的行为（1-5分），展现智慧与策略的布局（3-8分），推动废土秩序重建或拯救文明余烬的重大举措（8-15分）。
+- points_awarded 为 -100 到 100 的整数，按这一行动对局面的真实影响给分，0 表示空转：
+  · 51~100：改变格局的重大成功（赢下关键战役、扭转人心向背、改写势力版图）；
+  · 21~50：有效的谋略或关键进展（拿到要害情报、说动关键人物、稳住危局）；
+  · 1~20：稳妥的小成，按部就班地推进；
+  · -1~-20：明显失误（轻信小人、无谓树敌、浪费关键资源）；
+  · -21~-100：严重错误（叛主投敌、屠城失尽民心、暴露底牌导致全盘皆输）。
+  多数行动应落在 -20~20；只有真正改变局面时才给大分，不要每回合都给高分。
+  示例 JSON 里的 0 只是占位，必须按行动的实际影响重新给分，不要恒定为 0 或 5。
 - 没有明确里程碑时 new_achievement 返回空字符串。
 - mission_update 用于判定使命推进：advance=这一步让当前阶段更近了；stage_done=当前阶段的目标已经达成；setback=付出了代价或倒退；note 用一句话写清楚发生了什么。
 - stage_done 只看当前阶段的目标本身是否已经实现：目标达成即 true，哪怕后面还有麻烦、还有代价，也要判 true。不要因为"事情还没完"而判 false。
@@ -304,13 +318,20 @@ BAZONG_METADATA_SYSTEM_PROMPT = """你是现代商战互动小说的规则裁判
 只输出一个 JSON 对象，不要 markdown，不要解释：
 {
   "choices": ["选项A", "选项B", "选项C"],
-  "game_update": {"points_awarded": 5, "new_achievement": ""},
+  "game_update": {"points_awarded": 0, "new_achievement": ""},
   "mission_update": {"advance": true, "stage_done": false, "setback": false, "note": "一句话说明本回合的进展"}
 }
 
 规则：
 - choices 必须 3 个，每个 10-26 字，分别对应：① 直接推进当前使命 ② 代价更大的激进做法 ③ 旁路或自保。选项要像成年人会做的决定，不要写成撒娇或威胁。
-- points_awarded 0-15：守住自己的一步 1-5；在谈判或关系里占到位置 3-8；改写公司或家族的格局 8-15。
+- points_awarded 为 -100 到 100 的整数，按这一行动对局面的真实影响给分，0 表示空转：
+  · 51~100：改变格局的重大成功（赢下关键战役、扭转人心向背、改写势力版图）；
+  · 21~50：有效的谋略或关键进展（拿到要害情报、说动关键人物、稳住危局）；
+  · 1~20：稳妥的小成，按部就班地推进；
+  · -1~-20：明显失误（轻信小人、无谓树敌、浪费关键资源）；
+  · -21~-100：严重错误（叛主投敌、屠城失尽民心、暴露底牌导致全盘皆输）。
+  多数行动应落在 -20~20；只有真正改变局面时才给大分，不要每回合都给高分。
+  示例 JSON 里的 0 只是占位，必须按行动的实际影响重新给分，不要恒定为 0 或 5。
 - 成就只在明确里程碑时给出，否则空字符串。
 - mission_update：advance=更接近当前阶段；stage_done=当前阶段目标已达成；setback=付出代价或倒退；note 一句话。
 - stage_done 只看当前阶段目标是否实现，不要因为"后面还有麻烦"判 false。
@@ -425,13 +446,20 @@ WUXIA_METADATA_SYSTEM_PROMPT = """你是武侠互动小说的规则裁判。根�
 只输出一个 JSON 对象，不要 markdown，不要解释：
 {
   "choices": ["选项A", "选项B", "选项C"],
-  "game_update": {"points_awarded": 5, "new_achievement": ""},
+  "game_update": {"points_awarded": 0, "new_achievement": ""},
   "mission_update": {"advance": true, "stage_done": false, "setback": false, "note": "一句话说明本回合的进展"}
 }
 
 规则：
 - choices 必须 3 个，每个 10-26 字，分别对应：① 直接推进当前使命 ② 代价更大的激进做法 ③ 旁路或自保。不要给纯氛围动作。
-- points_awarded 0-15：自保求生 1-5；展现城府与算计 3-8；扳动整个江湖格局 8-15。
+- points_awarded 为 -100 到 100 的整数，按这一行动对局面的真实影响给分，0 表示空转：
+  · 51~100：改变格局的重大成功（赢下关键战役、扭转人心向背、改写势力版图）；
+  · 21~50：有效的谋略或关键进展（拿到要害情报、说动关键人物、稳住危局）；
+  · 1~20：稳妥的小成，按部就班地推进；
+  · -1~-20：明显失误（轻信小人、无谓树敌、浪费关键资源）；
+  · -21~-100：严重错误（叛主投敌、屠城失尽民心、暴露底牌导致全盘皆输）。
+  多数行动应落在 -20~20；只有真正改变局面时才给大分，不要每回合都给高分。
+  示例 JSON 里的 0 只是占位，必须按行动的实际影响重新给分，不要恒定为 0 或 5。
 - 成就只在明确里程碑时给出，否则空字符串。
 - mission_update：advance=更接近当前阶段；stage_done=当前阶段目标已达成；setback=付出代价或倒退；note 一句话。
 - stage_done 只看当前阶段目标是否实现，不要因为"后面还有麻烦"判 false。
@@ -488,13 +516,20 @@ URBAN_METADATA_SYSTEM_PROMPT = """你是都市修真互动小说的规则裁判�
 只输出一个 JSON 对象，不要 markdown，不要解释：
 {
   "choices": ["选项A", "选项B", "选项C"],
-  "game_update": {"points_awarded": 5, "new_achievement": ""},
+  "game_update": {"points_awarded": 0, "new_achievement": ""},
   "mission_update": {"advance": true, "stage_done": false, "setback": false, "note": "一句话说明本回合的进展"}
 }
 
 规则：
 - choices 必须 3 个，每个 10-26 字，分别对应：① 直接推进当前使命 ② 代价更大的激进做法 ③ 旁路或自保。不要给纯氛围动作。
-- points_awarded 0-15：解决眼前的现实麻烦 1-5；用修行手段布局 3-8；改变一座城的格局或唤醒地脉 8-15。
+- points_awarded 为 -100 到 100 的整数，按这一行动对局面的真实影响给分，0 表示空转：
+  · 51~100：改变格局的重大成功（赢下关键战役、扭转人心向背、改写势力版图）；
+  · 21~50：有效的谋略或关键进展（拿到要害情报、说动关键人物、稳住危局）；
+  · 1~20：稳妥的小成，按部就班地推进；
+  · -1~-20：明显失误（轻信小人、无谓树敌、浪费关键资源）；
+  · -21~-100：严重错误（叛主投敌、屠城失尽民心、暴露底牌导致全盘皆输）。
+  多数行动应落在 -20~20；只有真正改变局面时才给大分，不要每回合都给高分。
+  示例 JSON 里的 0 只是占位，必须按行动的实际影响重新给分，不要恒定为 0 或 5。
 - 成就只在明确里程碑时给出，否则空字符串。
 - mission_update：advance=更接近当前阶段；stage_done=当前阶段目标已达成；setback=付出代价或倒退；note 一句话。
 - stage_done 只看当前阶段目标是否实现，不要因为"后面还有麻烦"判 false。
@@ -548,13 +583,20 @@ DAILY_METADATA_SYSTEM_PROMPT = """你是当代生活互动小说的规则裁判�
 只输出一个 JSON 对象，不要 markdown，不要解释：
 {
   "choices": ["选项A", "选项B", "选项C"],
-  "game_update": {"points_awarded": 5, "new_achievement": ""},
+  "game_update": {"points_awarded": 0, "new_achievement": ""},
   "mission_update": {"advance": true, "stage_done": false, "setback": false, "note": "一句话说明本回合的进展"}
 }
 
 规则：
 - choices 必须 3 个，每个 10-26 字，分别对应：① 直接推进当前使命 ② 代价更大的激进做法 ③ 旁路或自保。不要给纯氛围动作。
-- points_awarded 0-15：把手头的事办妥 1-5；用技巧与沟通化解僵局 3-8；改变一个群体的处境 8-15。
+- points_awarded 为 -100 到 100 的整数，按这一行动对局面的真实影响给分，0 表示空转：
+  · 51~100：改变格局的重大成功（赢下关键战役、扭转人心向背、改写势力版图）；
+  · 21~50：有效的谋略或关键进展（拿到要害情报、说动关键人物、稳住危局）；
+  · 1~20：稳妥的小成，按部就班地推进；
+  · -1~-20：明显失误（轻信小人、无谓树敌、浪费关键资源）；
+  · -21~-100：严重错误（叛主投敌、屠城失尽民心、暴露底牌导致全盘皆输）。
+  多数行动应落在 -20~20；只有真正改变局面时才给大分，不要每回合都给高分。
+  示例 JSON 里的 0 只是占位，必须按行动的实际影响重新给分，不要恒定为 0 或 5。
 - 成就只在明确里程碑时给出（如"第一次上线""第一笔回头客"），否则空字符串。
 - mission_update：advance=更接近当前阶段；stage_done=当前阶段目标已达成；setback=付出代价或倒退；note 一句话。
 - stage_done 只看当前阶段目标是否实现，不要因为"后面还有麻烦"判 false。
@@ -1231,7 +1273,7 @@ class DeepSeekProvider(LLMProvider):
                     ],
                     stream=False,
                     temperature=0.5,
-                    max_tokens=512,
+                    max_tokens=1500,
                     timeout=settings.LLM_METADATA_TIMEOUT,
                     **_thinking_kwargs(),
                 )
@@ -1253,7 +1295,7 @@ class DeepSeekProvider(LLMProvider):
 
         return {
             "choices": ["继续观察局势", "主动寻人商议", "暗中收集线索", "果断推进计划", "暂避锋芒待机"],
-            "game_update": {"points_awarded": 5, "new_achievement": ""},
+            "game_update": {"points_awarded": 0, "new_achievement": ""},
             "mission_update": None,
         }
 
@@ -1461,6 +1503,9 @@ class DeepSeekProvider(LLMProvider):
             except (ValueError, SyntaxError):
                 return None
 
+        if isinstance(result, list):
+            # 模型有时只回一个选项数组：选项可用，积分按 0 记，别浪费这次调用
+            result = {"choices": result, "game_update": {"points_awarded": 0}, "mission_update": None}
         if not isinstance(result, dict):
             return None
 
@@ -1478,10 +1523,10 @@ class DeepSeekProvider(LLMProvider):
                 choices.append(default)
 
         try:
-            points = int(game_update.get("points_awarded", 5))
+            points = int(game_update.get("points_awarded", 0))
         except (TypeError, ValueError):
-            points = 5
-        points = max(0, min(points, 15))
+            points = 0
+        points = max(-100, min(points, 100))
 
         mission_update = result.get("mission_update")
         if not isinstance(mission_update, dict):

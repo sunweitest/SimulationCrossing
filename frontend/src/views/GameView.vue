@@ -363,7 +363,7 @@
             >
               <div class="turn-head">
                 <span class="turn-no">{{ t.turn_index === 0 ? '🎬 开局' : `第 ${t.turn_index} 回合` }}</span>
-                <span v-if="t.points_awarded" class="turn-points">+{{ t.points_awarded }}</span>
+                <span v-if="t.points_awarded" class="turn-points" :class="{ negative: t.points_awarded < 0 }">{{ t.points_awarded > 0 ? '+' : '' }}{{ t.points_awarded }}</span>
                 <span v-if="t.is_current" class="turn-now">当前</span>
               </div>
               <div class="turn-preview">{{ t.preview }}</div>
@@ -2768,4 +2768,5 @@ const backToHome = () => {
 .ban-card p { margin: 6px 0; font-size: 14px; line-height: 1.6; }
 .ban-qq { font-size: 18px; font-weight: 700; color: var(--accent-color); }
 .ban-actions { margin-top: 16px; display: flex; justify-content: center; }
+.turn-points.negative { color: #e5484d; }
 </style>
