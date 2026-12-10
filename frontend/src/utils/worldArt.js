@@ -23,6 +23,7 @@ export const WORLD_ART = {
   '西汉': { slug: 'xihan', caption: '大风起兮，四百年汉家' },
   '东汉': { slug: 'donghan', caption: '光武中兴，明章之治' },
   '西晋': { slug: 'xijin', caption: '三分归晋，一梦金墉' },
+  '东晋': { slug: 'dongjin', caption: '衣冠南渡，江左百年' },
   '南北朝': { slug: 'nanbeichao', caption: '隔江对峙，佛光照血' },
   '隋': { slug: 'sui', caption: '开河凿渠，二世而亡' },
   '唐': { slug: 'datang', caption: '贞观开元，万国来朝' },

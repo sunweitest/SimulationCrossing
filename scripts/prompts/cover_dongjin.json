@@ -1,0 +1,13 @@
+{
+  "size": "1664*928",
+  "style": "电影级概念设定图，写实厚重，低饱和，斜射体积光，胶片颗粒与轻微暗角，16:9 宽画幅。主体位于画面中下部，上方留出天空与远景层次，便于叠加文字。不要出现任何文字、水印、logo、界面元素，不要卡通或二次元风格。",
+  "negative": "text, letters, watermark, logo, signature, UI, HUD, border, frame, cartoon, anime, cel shading, oversaturated, lowres, jpeg artifacts, blurry, deformed hands, extra limbs, duplicate subject",
+  "items": [
+    {
+      "name": "东晋封面-新亭对泣",
+      "kind": "cover",
+      "cover_target": "dongjin",
+      "prompt": "长江南岸的石头城下，初秋清晨，江雾未散。画面中下部是一座临江的新亭，木柱草顶，几位衣冠整齐的士人立在亭中，一人按着栏杆向江北眺望，其余人默然垂首，衣袖被江风吹起。远处江面空阔，江北岸线的山影浮在雾里，几只南来的渡船正要靠岸，船上人扶老携幼，行李堆在船头。暖灰的晨光从右侧斜射，江面反光被雾打散，芦苇在脚边伏倒。气息安静而苍凉，宽画幅远景，人物小而清晰。"
+    }
+  ]
+}

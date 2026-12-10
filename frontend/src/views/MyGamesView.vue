@@ -202,7 +202,8 @@ const worldImageMap = {
   '武侠江湖': '/images/covers/wuxia.webp',
   '仙侠修真': '/images/covers/xianxia.webp',
   '大唐长安·天宝末年': '/images/covers/datang.webp',
-  '北宋汴京之变': '/images/covers/bianjing.webp'
+  '北宋汴京之变': '/images/covers/bianjing.webp',
+  '东晋': '/images/covers/dongjin.webp'
 }
 
 const getWorldImage = (novel) => worldImageMap[novel] || worldImageMap['三国演义']
