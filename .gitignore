@@ -41,3 +41,6 @@ CLAUDE.md
 
 # 脚本生成的图片产物
 scripts/out/
+
+# 用户上传的付款截图（隐私数据，不入库）
+backend/uploads/

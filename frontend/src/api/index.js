@@ -79,6 +79,14 @@ export const communityAPI = {
   getLadder: (params) => api.get('/community/ladder', { params }),
 }
 
+// 付款 API（扫码转账 + 上传截图 + 人工审核）
+export const paymentAPI = {
+  plans: () => api.get('/payments/plans'),
+  createOrder: (formData) =>
+    api.post('/payments/orders', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  myOrders: () => api.get('/payments/orders')
+}
+
 // 管理后台 API（需要 X-Admin-Key 请求头）
 export const adminAPI = {
   lookupUser: (q, adminKey) =>
@@ -113,6 +121,25 @@ export const adminAPI = {
     api.get(`/admin/trace/${sessionId}`, { params: { limit }, headers: { 'X-Admin-Key': adminKey } }),
   metrics: (adminKey) =>
     api.get('/admin/metrics', { headers: { 'X-Admin-Key': adminKey } }),
+
+  // 付款订单审核
+  paymentStats: (adminKey) =>
+    api.get('/admin/payments/stats', { headers: { 'X-Admin-Key': adminKey } }),
+  listPayments: (params, adminKey) =>
+    api.get('/admin/payments', { params, headers: { 'X-Admin-Key': adminKey } }),
+  paymentScreenshot: (orderId, adminKey) =>
+    api.get(`/admin/payments/${orderId}/screenshot`, {
+      headers: { 'X-Admin-Key': adminKey },
+      responseType: 'blob'
+    }),
+  approvePayment: (orderId, adminKey, days) =>
+    api.post(`/admin/payments/${orderId}/approve`, null, {
+      params: days ? { days } : {}, headers: { 'X-Admin-Key': adminKey }
+    }),
+  rejectPayment: (orderId, adminKey, reason) =>
+    api.post(`/admin/payments/${orderId}/reject`, null, {
+      params: { reason }, headers: { 'X-Admin-Key': adminKey }
+    }),
 
   // 后台：用户存档与逐回合输入输出
   userSessions: (userId, adminKey) =>

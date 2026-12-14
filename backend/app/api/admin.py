@@ -15,9 +15,10 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 from app.core.database import get_db
 from app.core.config import settings
-from app.services.quota import resolve_tier, tier_cap, user_tier_key  # noqa: E402
+from app.services.quota import resolve_tier, tier_cap, user_tier_key, grant_tier  # noqa: E402
+from fastapi.responses import FileResponse  # noqa: E402
 
-from app.models.models import User, GameSession, PresetCharacter, CharacterTimeline, NovelConfig, TimelineConfig
+from app.models.models import User, GameSession, PresetCharacter, CharacterTimeline, NovelConfig, TimelineConfig, PaymentOrder
 from app.schemas.schemas import (
     NovelCreate, NovelUpdate, NovelResponse,
     TimelineCreate, TimelineUpdate, TimelineResponse,
@@ -304,13 +305,8 @@ async def set_user_tier(
     if not user:
         raise HTTPException(status_code=404, detail="用户不存在")
 
-    days = max(1, min(int(days), 400))
     r = _get_redis()
-    for key in TIER_KEYS:
-        await r.delete(user_tier_key(user_id, key))
-    if tier != "standard":
-        await r.set(user_tier_key(user_id, tier), "1", ex=days * 86400)
-    await r.set(_unlimited_key(user_id), "1", ex=days * 86400)
+    days = await grant_tier(r, user_id, tier, days)
 
     logger.info("ADMIN: set_tier user=%s tier=%s days=%s", user_id, tier, days)
     return {
@@ -1298,3 +1294,151 @@ async def admin_session_turns(
             "created_at": s.created_at.isoformat() if getattr(s, "created_at", None) else None,
         } for s in scenes],
     }
+
+
+# ═══════════════════════════════════════════════════════════════
+# 扫码付款审核（用户上传截图 → 作者核对 → 点通过才开通）
+# ═══════════════════════════════════════════════════════════════
+
+def _pay_order_row(o: PaymentOrder, user: Optional[User]) -> dict:
+    from app.api.payments import PAY_METHODS, PAY_PLANS
+
+    plan = PAY_PLANS.get(o.plan, {})
+    return {
+        "id": o.id,
+        "user_id": o.user_id,
+        "user_email": (user.email if user else None),
+        "user_phone": (user.phone if user else None),
+        "user_nickname": (user.nickname if user else None),
+        "plan": o.plan,
+        "plan_name": plan.get("name", o.plan),
+        "tier": o.tier,
+        "amount": round((o.amount_cents or 0) / 100, 2),
+        "method": o.method,
+        "method_name": PAY_METHODS.get(o.method, {}).get("name", o.method),
+        "payer_note": o.payer_note,
+        "status": o.status,
+        "admin_note": o.admin_note,
+        "granted_days": o.granted_days,
+        "created_at": o.created_at.isoformat() if o.created_at else None,
+        "reviewed_at": o.reviewed_at.isoformat() if o.reviewed_at else None,
+    }
+
+
+@router.get("/payments/stats", summary="付款订单统计")
+async def payment_stats(db: AsyncSession = Depends(get_db), _: bool = Depends(_verify_admin)):
+    rows = (await db.execute(
+        select(PaymentOrder.status, func.count(PaymentOrder.id)).group_by(PaymentOrder.status)
+    )).all()
+    counts = {status: n for status, n in rows}
+    return {
+        "pending": counts.get("pending", 0),
+        "approved": counts.get("approved", 0),
+        "rejected": counts.get("rejected", 0),
+    }
+
+
+@router.get("/payments", summary="付款订单列表（默认待审核）")
+async def list_payments(
+    status: str = "pending",
+    limit: int = 50,
+    offset: int = 0,
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    """按状态列出订单：pending（待审核）/ approved / rejected / all。"""
+    limit = max(1, min(int(limit), 200))
+    stmt = (
+        select(PaymentOrder, User)
+        .outerjoin(User, User.id == PaymentOrder.user_id)
+        .order_by(PaymentOrder.created_at.desc())
+        .limit(limit)
+        .offset(max(0, int(offset)))
+    )
+    if status and status != "all":
+        stmt = stmt.where(PaymentOrder.status == status)
+    rows = (await db.execute(stmt)).all()
+    return {"orders": [_pay_order_row(o, u) for o, u in rows]}
+
+
+@router.get("/payments/{order_id}/screenshot", summary="查看付款截图")
+async def payment_screenshot(
+    order_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    from app.api.payments import UPLOAD_ROOT
+
+    order = await db.get(PaymentOrder, order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="订单不存在")
+    path = (UPLOAD_ROOT / order.screenshot).resolve()
+    # 防目录穿越：必须落在截图目录里
+    if not str(path).startswith(str(UPLOAD_ROOT.resolve())) or not path.exists():
+        raise HTTPException(status_code=404, detail="截图文件不存在")
+    media = "image/png" if path.suffix == ".png" else "image/jpeg"
+    return FileResponse(path, media_type=media)
+
+
+@router.post("/payments/{order_id}/approve", summary="审核通过并开通")
+async def approve_payment(
+    order_id: int,
+    days: Optional[int] = None,
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    """通过订单：按套餐档位写 Redis（tier + 不限次 TTL），订单置为 approved。
+
+    可选 `days` 覆盖默认天数（例如补 7 天），不传就用套餐里的天数。
+    """
+    from app.api.payments import PAY_PLANS
+
+    order = await db.get(PaymentOrder, order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="订单不存在")
+    if order.status == "approved":
+        raise HTTPException(status_code=400, detail="这单已经通过了")
+    if order.status == "rejected":
+        raise HTTPException(status_code=400, detail="这单已被驳回，要开通请让用户重新提交")
+
+    grant_days = int(days) if days else int(PAY_PLANS.get(order.plan, {}).get("days", 30))
+    r = _get_redis()
+    granted = await grant_tier(r, order.user_id, order.tier, grant_days)
+
+    order.status = "approved"
+    order.granted_days = granted
+    order.reviewed_at = datetime.now()
+    order.reviewer = "admin"
+    order.admin_note = order.admin_note or None
+    await db.commit()
+
+    logger.info("ADMIN: payment approved order=%s user=%s tier=%s days=%s",
+                order.id, order.user_id, order.tier, granted)
+    return {
+        "message": f"已通过并开通 {order.tier} 档 {granted} 天",
+        "order": _pay_order_row(order, await db.get(User, order.user_id)),
+        "tier": order.tier,
+        "days": granted,
+    }
+
+
+@router.post("/payments/{order_id}/reject", summary="驳回订单")
+async def reject_payment(
+    order_id: int,
+    reason: str = "",
+    db: AsyncSession = Depends(get_db),
+    _: bool = Depends(_verify_admin),
+):
+    order = await db.get(PaymentOrder, order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="订单不存在")
+    if order.status == "approved":
+        raise HTTPException(status_code=400, detail="这单已经通过并开通了，要收回请到用户管理里取消会员")
+
+    order.status = "rejected"
+    order.admin_note = (reason or "").strip()[:200] or "截图无法核对，请重新提交"
+    order.reviewed_at = datetime.now()
+    order.reviewer = "admin"
+    await db.commit()
+    logger.info("ADMIN: payment rejected order=%s reason=%s", order.id, order.admin_note)
+    return {"message": "已驳回", "order": _pay_order_row(order, await db.get(User, order.user_id))}

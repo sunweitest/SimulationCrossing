@@ -328,3 +328,32 @@ class LLMCall(Base):
     ok = Column(Boolean, default=True)
     error = Column(String(300))
     created_at = Column(DateTime, default=now_cn, index=True)
+
+class PaymentOrder(Base):
+    """扫码转账 + 人工审核开通的订单
+
+    用户用支付宝/微信收款码付款后上传付款截图，作者在后台核对金额与截图，
+    点「通过」才真正开通（Redis 里写 tier + 不限次 TTL）。
+    金额以「分」存整数，避免浮点误差；金额由后端套餐表决定，前端传不了。
+    """
+
+    __tablename__ = "payment_orders"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    plan = Column(String(16), nullable=False)          # month / plus / pro / max
+    tier = Column(String(12), nullable=False)          # standard / plus / pro / max
+    amount_cents = Column(Integer, nullable=False)
+    method = Column(String(12), nullable=False)        # alipay / wechat
+    screenshot = Column(String(255), nullable=False)   # 相对 backend/uploads 的路径
+    payer_note = Column(String(200), nullable=True)    # 用户备注：付款账号尾号/时间等
+    status = Column(String(12), nullable=False, default="pending", server_default="pending", index=True)
+    admin_note = Column(String(200), nullable=True)    # 驳回理由或审核备注
+    reviewer = Column(String(40), nullable=True)
+    granted_days = Column(Integer, nullable=True)
+    created_at = Column(DateTime, default=now_cn, index=True)
+    reviewed_at = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        Index("ix_payment_orders_status_created", "status", "created_at"),
+    )

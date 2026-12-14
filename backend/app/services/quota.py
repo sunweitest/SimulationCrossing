@@ -193,3 +193,24 @@ async def get_quota_status(redis_client, request, user=None) -> dict:
             else (0 if unlimited else daily_remaining + max(0, extra))
         ),
     }
+
+
+async def grant_tier(redis_client, user_id, tier: str, days: int) -> int:
+    """给用户开通/升级会员档位，返回实际天数。
+
+    单点写 Redis：清掉 +pro/+max/+plus 其它档位标记（避免两档同时存在导致额度算乱），
+    再写目标档位与「不限次」标记的 TTL，最后清掉当天计数，让额度立刻生效。
+    后台手动开通与「扫码付款审核通过」都走这里，别再各写一套。
+    """
+    if tier not in ("standard",) + TIER_ORDER:
+        raise ValueError(f"unknown tier: {tier}")
+    days = max(1, min(int(days or 30), 400))
+    ttl = days * 86400
+
+    for key_tier in TIER_ORDER:
+        await redis_client.delete(user_tier_key(user_id, key_tier))
+    if tier != "standard":
+        await redis_client.set(user_tier_key(user_id, tier), "1", ex=ttl)
+    await redis_client.set(user_unlimited_key(user_id), "1", ex=ttl)
+    await redis_client.delete(user_daily_key(user_id))
+    return days

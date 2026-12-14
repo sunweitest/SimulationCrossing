@@ -31,6 +31,10 @@
           <button :class="['tab-btn', { active: activeTab === 'obs' }]" @click="activeTab = 'obs'">可观测性</button>
           <button :class="['tab-btn', { active: activeTab === 'novels' }]" @click="activeTab = 'novels'">小说/时间线</button>
           <button :class="['tab-btn', { active: activeTab === 'characters' }]" @click="activeTab = 'characters'">角色管理</button>
+          <button :class="['tab-btn', { active: activeTab === 'payments' }]" @click="openPaymentsTab">
+            支付审核
+            <span v-if="payStats.pending" class="tab-badge">{{ payStats.pending }}</span>
+          </button>
         </div>
         <router-link to="/character-create" class="back-link">← 返回</router-link>
       </div>
@@ -204,6 +208,62 @@
                 <button v-if="user.is_unlimited" class="btn btn-delete-danger" @click="cancelTier" :disabled="cancelingUnlimited">取消会员</button>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: 支付审核（扫码付款 → 核对截图 → 开通） -->
+      <div v-if="activeTab === 'payments'" class="tab-content">
+        <div class="pay-toolbar">
+          <button
+            v-for="s in PAY_FILTERS"
+            :key="s.id"
+            :class="['pay-filter', { active: payStatus === s.id }]"
+            @click="payStatus = s.id; loadPayOrders()"
+          >
+            {{ s.label }}
+            <span v-if="payStats[s.id]" class="pay-count">{{ payStats[s.id] }}</span>
+          </button>
+          <button class="pay-filter" @click="loadPayOrders(); loadPayStats()">刷新</button>
+        </div>
+
+        <p v-if="payLoading" class="empty-hint">加载中…</p>
+        <p v-else-if="!payOrders.length" class="empty-hint">这里没有订单。</p>
+        <div v-else class="pay-table">
+          <div class="pay-row pay-head">
+            <span>时间</span><span>用户</span><span>套餐 / 金额</span><span>方式</span><span>备注</span><span>操作</span>
+          </div>
+          <div v-for="o in payOrders" :key="o.id" class="pay-row">
+            <span class="pay-time">{{ (o.created_at || '').slice(5, 16).replace('T', ' ') }}</span>
+            <span class="pay-user">{{ o.user_nickname || o.user_email || o.user_phone || ('#' + o.user_id) }}</span>
+            <span>{{ o.plan_name }} · ¥{{ o.amount }}</span>
+            <span>{{ o.method_name }}</span>
+            <span class="pay-note">{{ o.payer_note || '—' }}</span>
+            <span class="pay-actions">
+              <button class="mini-btn" @click="openPayShot(o)">看截图</button>
+              <template v-if="o.status === 'pending'">
+                <button class="mini-btn ok" @click="approvePay(o)">通过</button>
+                <button class="mini-btn danger" @click="rejectPay(o)">驳回</button>
+              </template>
+              <span v-else class="pay-state">
+                {{ o.status === 'approved' ? '已开通 ' + (o.granted_days || '') + ' 天' : '已驳回' }}
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div v-if="payShot.open" class="shot-mask" @click.self="closePayShot">
+          <div class="shot-card">
+            <div class="shot-head">
+              <span>
+                {{ payShot.order?.plan_name }} · ¥{{ payShot.order?.amount }} ·
+                {{ payShot.order?.user_email || payShot.order?.user_phone || payShot.order?.user_nickname }}
+              </span>
+              <button class="mini-btn" @click="closePayShot">关闭</button>
+            </div>
+            <p v-if="payShot.loading" class="empty-hint">加载中…</p>
+            <img v-else-if="payShot.url" :src="payShot.url" class="shot-img" alt="付款截图" />
+            <p v-else class="empty-hint">截图加载失败</p>
           </div>
         </div>
       </div>
@@ -489,6 +549,7 @@ const authenticate = async () => {
     await adminAPI.listNovels(adminKey.value)
     authenticated.value = true
     loadUsers(1)
+    loadPayStats()
   } catch (err) {
     gateError.value = err.response?.data?.detail || err.response?.status === 403 ? '密钥无效' : '验证失败，请检查网络'
   } finally {
@@ -498,6 +559,82 @@ const authenticate = async () => {
 
 // ====== Tab ======
 const activeTab = ref('users')
+
+// ====== 支付审核 ======
+const PAY_FILTERS = [
+  { id: 'pending', label: '待审核' },
+  { id: 'approved', label: '已通过' },
+  { id: 'rejected', label: '已驳回' }
+]
+const payStatus = ref('pending')
+const payOrders = ref([])
+const payStats = ref({ pending: 0, approved: 0, rejected: 0 })
+const payLoading = ref(false)
+const payShot = reactive({ open: false, loading: false, url: '', order: null })
+
+const loadPayStats = async () => {
+  try { payStats.value = await adminAPI.paymentStats(adminKey.value) } catch (e) { /* 静默 */ }
+}
+
+const loadPayOrders = async () => {
+  payLoading.value = true
+  try {
+    const d = await adminAPI.listPayments({ status: payStatus.value, limit: 100 }, adminKey.value)
+    payOrders.value = d.orders || []
+  } catch (e) {
+    showMessage(e?.response?.data?.detail || '订单加载失败', 'error')
+    payOrders.value = []
+  } finally {
+    payLoading.value = false
+  }
+}
+
+const openPaymentsTab = () => {
+  activeTab.value = 'payments'
+  loadPayOrders()
+  loadPayStats()
+}
+
+const openPayShot = async (o) => {
+  Object.assign(payShot, { open: true, loading: true, url: '', order: o })
+  try {
+    const blob = await adminAPI.paymentScreenshot(o.id, adminKey.value)
+    payShot.url = URL.createObjectURL(blob)
+  } catch (e) {
+    showMessage('截图加载失败', 'error')
+  } finally {
+    payShot.loading = false
+  }
+}
+
+const closePayShot = () => {
+  if (payShot.url) URL.revokeObjectURL(payShot.url)
+  Object.assign(payShot, { open: false, loading: false, url: '', order: null })
+}
+
+const approvePay = async (o) => {
+  const ok = window.confirm(`确认已收到 ¥${o.amount}（${o.plan_name}）？\n通过后立刻给 ${o.user_nickname || o.user_email || ('#' + o.user_id)} 开通 ${o.tier} 档会员。`)
+  if (!ok) return
+  try {
+    const res = await adminAPI.approvePayment(o.id, adminKey.value)
+    showMessage(res.message || '已通过')
+    await Promise.all([loadPayOrders(), loadPayStats()])
+  } catch (e) {
+    showMessage(e?.response?.data?.detail || '操作失败', 'error')
+  }
+}
+
+const rejectPay = async (o) => {
+  const reason = window.prompt('驳回理由（用户能看到）', '截图看不清，请重新上传')
+  if (reason === null) return
+  try {
+    await adminAPI.rejectPayment(o.id, adminKey.value, reason)
+    showMessage('已驳回')
+    await Promise.all([loadPayOrders(), loadPayStats()])
+  } catch (e) {
+    showMessage(e?.response?.data?.detail || '操作失败', 'error')
+  }
+}
 
 // ====== 消息 ======
 const message = ref('')
@@ -1339,4 +1476,131 @@ textarea.input { resize: vertical; font-family: inherit; }
 .turn-body { flex: 1; font-size: 13px; line-height: 1.6; }
 .turn-in b, .turn-out b { display: inline-block; width: 44px; color: var(--text-secondary); font-weight: 600; }
 .turn-in { margin-bottom: 4px; }
+
+/* ===== 支付审核 ===== */
+.tab-badge {
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #d9534f;
+  color: #fff;
+  font-size: 0.68rem;
+}
+
+.pay-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pay-filter {
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: transparent;
+  color: #c9d1d9;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pay-filter.active {
+  border-color: rgba(88, 166, 255, 0.5);
+  background: rgba(88, 166, 255, 0.12);
+  color: #58a6ff;
+}
+
+.pay-count {
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(217, 83, 79, 0.85);
+  color: #fff;
+  font-size: 0.68rem;
+}
+
+.pay-table {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.pay-row {
+  display: grid;
+  grid-template-columns: 96px minmax(120px, 1.2fr) 130px 70px minmax(120px, 1.4fr) 190px;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.8rem;
+  color: #c9d1d9;
+}
+
+.pay-row:last-child { border-bottom: none; }
+
+.pay-head {
+  background: rgba(255, 255, 255, 0.04);
+  color: #8b949e;
+  font-size: 0.75rem;
+}
+
+.pay-time { color: #8b949e; font-size: 0.75rem; }
+.pay-user { word-break: break-all; }
+.pay-note { color: #8b949e; font-size: 0.75rem; }
+.pay-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pay-state { font-size: 0.75rem; color: #8b949e; }
+
+.mini-btn {
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  background: transparent;
+  color: #c9d1d9;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.mini-btn:hover { border-color: rgba(88, 166, 255, 0.5); color: #58a6ff; }
+.mini-btn.ok { border-color: rgba(63, 185, 80, 0.5); color: #3fb950; }
+.mini-btn.danger { border-color: rgba(248, 81, 73, 0.5); color: #f85149; }
+
+.shot-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.72);
+  padding: 20px;
+}
+
+.shot-card {
+  max-width: min(720px, 94vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #161b22;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.shot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: #c9d1d9;
+}
+
+.shot-img {
+  max-width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #000;
+}
 </style>
