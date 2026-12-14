@@ -246,7 +246,7 @@
           <p v-if="capReached" class="quota-modal-desc">
             <template v-if="isTopTier">
               {{ tierName }}每天 {{ capValue }} 次行动，今天已经用满，明天 0 点自动恢复。
-              这个额度正常手速碰不到，真要更多加作者 QQ 说明用途即可。
+              这个额度正常手速碰不到；确实需要更多，可以加作者 QQ 说明用途。
             </template>
             <template v-else>
               你的{{ tierName }}每天含 {{ capValue }} 次行动。战役/专业一回合 3–6 次，很快就到底了。
@@ -254,7 +254,7 @@
             </template>
           </p>
           <p v-else class="quota-modal-desc">
-            每天 0 点自动恢复。想现在继续，选一档，把下面这段发我 QQ 就行。
+            每天 0 点自动恢复。想现在继续，选一档，扫码付款后把「付款成功」截图传上来，我核对后开通。
           </p>
 
           <div v-if="modalPlans.length" class="plan-list">
@@ -270,30 +270,72 @@
             </button>
           </div>
 
-          <label class="account-row">
-            <span>我的账号</span>
-            <input
-              v-model="accountInput"
-              class="account-input"
-              type="text"
-              maxlength="40"
-              placeholder="注册用的手机号，方便我找到你"
-            />
-          </label>
+          <p v-if="!authStore.isAuthenticated" class="quota-modal-tip">
+            登录后可以直接扫码付款，订单自动记到你的账号上。
+          </p>
+
+          <div v-else-if="!modalPlans.length" class="quota-modal-tip">
+            已经是最高档，明天 0 点额度自动恢复。
+          </div>
+
+          <div v-else class="pay-inline">
+            <div class="pay-method-tabs">
+              <button
+                v-for="m in PAY_METHODS"
+                :key="m.id"
+                :class="['pay-method-tab', { active: payMethod === m.id }]"
+                @click="payMethod = m.id; payQrBroken = false"
+              >
+                {{ m.name }}
+              </button>
+            </div>
+
+            <div class="pay-qr-box">
+              <img
+                v-if="!payQrBroken"
+                :src="qrOf(payMethod)"
+                :alt="payMethod === 'wechat' ? '微信收款码' : '支付宝收款码'"
+                @error="payQrBroken = true"
+              />
+              <p v-else class="pay-qr-missing">这个收款码还没配好，换另一种试试。</p>
+            </div>
+
+            <p class="pay-amount">
+              扫上面付 <strong>¥{{ selectedPlanObj.price }}</strong>（{{ selectedPlanObj.name }}），
+              付完把「付款成功」截图传上来
+            </p>
+
+            <label class="pay-file-row">
+              <span class="pay-file-btn">{{ payFile ? '已选截图' : '选择付款截图' }}</span>
+              <input type="file" accept="image/*" @change="onPayFile" />
+              <em v-if="payFile" class="pay-file-name">{{ payFile.name }}</em>
+            </label>
+
+            <p v-if="payError" class="pay-error">{{ payError }}</p>
+            <p v-if="payOk" class="pay-ok">{{ payOk }}</p>
+          </div>
 
           <div class="quota-modal-actions">
-            <button class="btn-pricing" @click="copyOrder">
-              {{ orderCopied ? '✅ 已复制，去 QQ 粘贴' : '复制开通信息' }}
+            <button
+              v-if="authStore.isAuthenticated"
+              class="btn-pricing"
+              :disabled="paySubmitting || !payFile"
+              @click="submitQuotaPay"
+            >
+              {{ paySubmitting ? '提交中…' : '提交，等作者审核' }}
             </button>
-            <button class="btn-copy-qq" @click="copyQQ">
-              {{ qqCopied ? '✅ 已复制' : '复制作者 QQ' }}
-            </button>
+            <router-link
+              v-else
+              class="btn-pricing"
+              :to="{ path: '/login', query: { redirect: route.fullPath } }"
+            >
+              去登录再付款
+            </router-link>
             <button class="btn-later" @click="showQuotaModal = false">明天再说</button>
           </div>
 
           <p class="quota-modal-tip">
-            作者 QQ：<strong>{{ QQ_NUMBER }}</strong> · 加好友备注「穿越」，通过后把上一条粘过去，
-            我照账号直接开通（一般当天处理）。
+            核对金额后开通，通常当天生效；截图只用来核这一笔，不会公开。
           </p>
         </div>
       </div>
@@ -487,7 +529,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'
-import { gameAPI, communityAPI } from '@/api'
+import { gameAPI, communityAPI, paymentAPI } from '@/api'
 import { WORLD_AMBIENCE, AMBIENCE_VOLUME, AMBIENCE_DUCKED } from '@/content/ambience'
 import WAITING_QUOTES from '@/content/waiting_quotes.json'
 import { createQuoteShuffler } from '@/content/quoteOrder'
@@ -563,8 +605,48 @@ const goPricing = () => {
   showQuotaModal.value = false
   router.push('/pricing')
 }
-const qqCopied = ref(false)
-const orderCopied = ref(false)
+// 弹窗内直接扫码付款：收款码 + 上传截图
+const PAY_METHODS = [
+  { id: 'alipay', name: '支付宝' },
+  { id: 'wechat', name: '微信支付' }
+]
+const payMethod = ref('alipay')
+const payFile = ref(null)
+const payError = ref('')
+const payOk = ref('')
+const paySubmitting = ref(false)
+const payQrBroken = ref(false)
+const selectedPlanObj = computed(
+  () => paidPlans.value.find((p) => p.id === selectedPlan.value) || paidPlans.value[0] || { name: '', price: '' }
+)
+const qrOf = (m) => (m === 'wechat' ? '/images/pay/wechat.webp' : '/images/pay/alipay.webp')
+
+const onPayFile = (e) => {
+  payFile.value = e.target.files?.[0] || null
+  payError.value = ''
+  payOk.value = ''
+}
+
+const submitQuotaPay = async () => {
+  if (!payFile.value) { payError.value = '请先选择付款成功的截图'; return }
+  paySubmitting.value = true
+  payError.value = ''
+  payOk.value = ''
+  try {
+    const fd = new FormData()
+    fd.append('plan', selectedPlan.value)
+    fd.append('method', payMethod.value)
+    fd.append('payer_note', '对局内弹窗提交')
+    fd.append('screenshot', payFile.value)
+    await paymentAPI.createOrder(fd)
+    payOk.value = '已提交，作者核对后开通（通常当天）'
+    payFile.value = null
+  } catch (e) {
+    payError.value = e?.response?.data?.detail || '提交失败，请稍后再试'
+  } finally {
+    paySubmitting.value = false
+  }
+}
 // 只列需要付钱的三档；免费档没有购买动作
 const paidPlans = computed(() => PLANS.filter((p) => p.id !== 'free'))
 const TIER_RANK = { none: 0, standard: 1, plus: 2, pro: 3, max: 4 }
@@ -581,38 +663,6 @@ const capValue = ref(60)
 const tierName = computed(() => ({ standard: '会员', plus: 'Plus 会员', pro: 'Pro 会员', max: 'Max 会员' }[quota.value?.plan] || '会员'))
 const isTopTier = computed(() => quota.value?.plan === 'max')
 const selectedPlan = ref('month')
-const accountInput = ref(authStore.user?.phone || authStore.user?.email || '')
-
-const copyText = async (text) => {
-  try {
-    await navigator.clipboard.writeText(text)
-  } catch (e) {
-    const el = document.createElement('textarea')
-    el.value = text
-    document.body.appendChild(el)
-    el.select()
-    document.execCommand('copy')
-    document.body.removeChild(el)
-  }
-}
-
-const copyOrder = async () => {
-  const plan = paidPlans.value.find((p) => p.id === selectedPlan.value) || paidPlans.value[0]
-  const account = (accountInput.value || '').trim()
-  const text = [
-    `我要开通：${plan.name}（${plan.price} ${plan.unit}，${plan.tag}）`,
-    `账号：${account || '（这里填注册手机号）'}`,
-    '来源：wanchuanyue.com',
-  ].join('\n')
-  await copyText(text)
-  orderCopied.value = true
-  setTimeout(() => { orderCopied.value = false }, 4000)
-}
-const copyQQ = async () => {
-  await copyText(QQ_NUMBER)
-  qqCopied.value = true
-  setTimeout(() => { qqCopied.value = false }, 3000)
-}
 const displayedScene = ref('')
 const achievementToast = ref(null)
 const isAwaitingOptions = ref(false)
@@ -2769,4 +2819,85 @@ const backToHome = () => {
 .ban-qq { font-size: 18px; font-weight: 700; color: var(--accent-color); }
 .ban-actions { margin-top: 16px; display: flex; justify-content: center; }
 .turn-points.negative { color: #e5484d; }
+
+/* 弹窗内扫码付款 */
+.pay-inline { margin: 6px 0 12px; }
+.pay-method-tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.pay-method-tab {
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cdc9c3;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.pay-method-tab.active {
+  border-color: rgba(255, 212, 121, 0.6);
+  background: rgba(255, 212, 121, 0.14);
+  color: #ffd479;
+}
+.pay-qr-box {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.pay-qr-box img {
+  width: 168px;
+  height: 168px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+  padding: 6px;
+}
+.pay-qr-missing {
+  margin: 0;
+  padding: 22px 12px;
+  width: 168px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #a6a29a;
+}
+.pay-amount {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #cdc9c3;
+}
+.pay-amount strong { color: #ffd479; font-size: 1rem; }
+.pay-file-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.pay-file-row input[type="file"] { display: none; }
+.pay-file-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  font-size: 0.84rem;
+  color: #e8e6e3;
+}
+.pay-file-name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-style: normal;
+  color: #a6a29a;
+}
+.pay-error { margin: 6px 0 0; font-size: 0.8rem; color: #ff8a80; }
+.pay-ok { margin: 6px 0 0; font-size: 0.8rem; color: #8bd17c; }
 </style>
