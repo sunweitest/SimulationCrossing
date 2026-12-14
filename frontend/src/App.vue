@@ -6,6 +6,7 @@
           <h2>🎮 AI穿越模拟</h2>
           <div class="user-info">
             <router-link to="/my-games" class="header-link">我的游戏</router-link>
+            <router-link to="/pricing" class="header-link header-link-pay">💳 充值</router-link>
             <span>{{ authStore.user?.email || authStore.user?.phone }}</span>
             <button @click="handleLogout" class="btn btn-secondary">退出</button>
           </div>
@@ -81,6 +82,19 @@ const handleLogout = () => {
 .header-link:hover {
   background: var(--accent-color);
   color: white;
+}
+
+.header-link-pay {
+  margin-left: 0.35rem;
+  border: 1px solid rgba(240, 192, 64, 0.55);
+  background: rgba(240, 192, 64, 0.16);
+  color: #b8860b;
+}
+
+.header-link-pay:hover {
+  background: #e0a800;
+  border-color: #e0a800;
+  color: #fff;
 }
 
 .app-main {

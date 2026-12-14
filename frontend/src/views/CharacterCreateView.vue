@@ -18,12 +18,14 @@
         <router-link to="/campaigns" class="top-link top-link-camp">🏛️ 战役</router-link>
         <router-link to="/ladder" class="top-link">🏆 天梯</router-link>
         <router-link to="/my-games" class="top-link">📋 我的游戏</router-link>
+        <router-link to="/pricing" class="top-link top-link-pay">💳 充值</router-link>
         <span class="top-user">{{ authStore.user?.email || authStore.user?.phone || '已登录' }}</span>
         <button class="btn btn-sm" @click="handleLogout">退出</button>
       </div>
       <div v-else class="top-auth">
         <router-link to="/campaigns" class="top-link top-link-camp">🏛️ 战役</router-link>
         <router-link to="/ladder" class="top-link">🏆 天梯</router-link>
+        <router-link to="/pricing" class="top-link top-link-pay">💳 充值</router-link>
         <span class="auth-hint">登录后可保存存档</span>
         <button class="btn btn-primary btn-sm" @click="showAuthModal = true; authModalTab = 'login'">登录</button>
         <button class="btn btn-sm" @click="showAuthModal = true; authModalTab = 'register'">注册</button>
@@ -1082,6 +1084,21 @@ const startGame = async () => {
 
 .top-link:hover {
   color: #f0c040;
+}
+
+/* 充值入口：金色胶囊，和普通导航链接区分 */
+.top-link-pay {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 192, 64, 0.5);
+  background: rgba(240, 192, 64, 0.16);
+  color: #ffd479;
+  line-height: 1.4;
+}
+
+.top-link-pay:hover {
+  background: rgba(240, 192, 64, 0.3);
+  color: #ffe9a8;
 }
 
 .top-user {
@@ -2174,9 +2191,14 @@ textarea.input {
   .top-bar { flex-wrap: wrap; row-gap: 6px; }
   .top-auth { flex-wrap: nowrap; gap: 6px; align-items: center; }
   .top-link,
-  .top-auth .btn { white-space: nowrap; font-size: 11.5px; padding: 4px 8px; line-height: 1.3; }
+  .top-auth .btn { white-space: nowrap; font-size: 11px; padding: 3px 6px; line-height: 1.3; }
+  /* 加了「充值」后顶栏一度挤成三行（标题/导航/副标题），压缩字号与间距让标题和导航同行 */
+  .top-bar { column-gap: 8px; }
+  .top-title { white-space: nowrap; }
   .top-user { display: none; }
   /* 战役入口由顶部通栏卡承担，顶栏不再重复，避免挤占一行 */
   .top-link-camp { display: none; }
+  .auth-hint { display: none; }
+  .top-link-pay { padding: 2px 7px; }
 }
 </style>
