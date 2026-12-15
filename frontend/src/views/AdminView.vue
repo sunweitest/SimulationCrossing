@@ -28,6 +28,7 @@
         <h1>🔧 管理后台</h1>
         <div class="tab-nav">
           <button :class="['tab-btn', { active: activeTab === 'users' }]" @click="activeTab = 'users'">用户管理</button>
+          <button :class="['tab-btn', { active: activeTab === 'active' }]" @click="openActiveTab">活跃用户</button>
           <button :class="['tab-btn', { active: activeTab === 'obs' }]" @click="activeTab = 'obs'">可观测性</button>
           <button :class="['tab-btn', { active: activeTab === 'novels' }]" @click="activeTab = 'novels'">小说/时间线</button>
           <button :class="['tab-btn', { active: activeTab === 'characters' }]" @click="activeTab = 'characters'">角色管理</button>
@@ -93,6 +94,82 @@
 {{ c.response }}</pre>
           </div>
         </template>
+      </section>
+
+      <!-- 活跃用户趋势（含未登录游客） -->
+      <section v-if="activeTab === 'active'" class="active-panel">
+        <div class="active-toolbar">
+          <button
+            v-for="r in ACTIVE_RANGES"
+            :key="r.id"
+            :class="['pay-filter', { active: activeRange === r.id }]"
+            @click="loadActive(r.id)"
+          >
+            {{ r.label }}
+          </button>
+          <button class="pay-filter" @click="loadActive(activeRange)" :disabled="activeLoading">
+            {{ activeLoading ? '加载中…' : '刷新' }}
+          </button>
+        </div>
+
+        <template v-if="activeData">
+          <div class="active-cards">
+            <div class="active-card">
+              <span>今日活跃</span>
+              <strong>{{ activeData.summary.today.total }}</strong>
+              <em>登录 {{ activeData.summary.today.registered }} · 游客 {{ activeData.summary.today.guests }}</em>
+            </div>
+            <div class="active-card">
+              <span>昨日活跃</span>
+              <strong>{{ activeData.summary.yesterday.total }}</strong>
+              <em>登录 {{ activeData.summary.yesterday.registered }} · 游客 {{ activeData.summary.yesterday.guests }}</em>
+            </div>
+            <div class="active-card">
+              <span>近 7 日日均</span>
+              <strong>{{ activeData.summary.avg_7d }}</strong>
+              <em>按自然日</em>
+            </div>
+            <div class="active-card">
+              <span>近 30 日日均</span>
+              <strong>{{ activeData.summary.avg_30d }}</strong>
+              <em>峰值 {{ activeData.summary.peak_30d.total }}（{{ activeData.summary.peak_30d.date.slice(5) }}）</em>
+            </div>
+          </div>
+
+          <div class="active-chart-box">
+            <div class="active-chart-head">
+              <strong>{{ activeRange === 'today' ? '今日分时活跃（0–23 时）' : activeRange === '7d' ? '近 7 日活跃' : '近 30 日活跃' }}</strong>
+              <span class="chart-sub">单位：人 / 每桶去重</span>
+            </div>
+            <svg :viewBox="`0 0 ${CHART.w} ${CHART.h}`" class="chart-svg" preserveAspectRatio="xMidYMid meet">
+              <g v-for="tk in chart.ticks" :key="tk.v">
+                <line
+                  :x1="CHART.padL" :x2="CHART.w - CHART.padR" :y1="tk.y" :y2="tk.y"
+                  stroke="rgba(255,255,255,0.08)" stroke-width="1"
+                />
+                <text :x="CHART.padL - 8" :y="tk.y + 4" text-anchor="end" class="chart-label">{{ tk.v }}</text>
+              </g>
+              <polyline
+                v-for="s in chart.lines" :key="s.key"
+                :points="s.points" fill="none" :stroke="s.color"
+                :stroke-width="s.width" stroke-linejoin="round" stroke-linecap="round"
+              />
+              <circle
+                v-for="d in chart.dots" :key="d.key"
+                :cx="d.x" :cy="d.y" r="2.6" :fill="d.color"
+              />
+              <text
+                v-for="l in chart.xLabels" :key="l.i"
+                :x="l.x" :y="CHART.h - 8" text-anchor="middle" class="chart-label"
+              >{{ l.t }}</text>
+            </svg>
+            <div class="chart-legend">
+              <span v-for="s in chart.lines" :key="s.key"><i :style="{ background: s.color }"></i>{{ s.name }}</span>
+            </div>
+            <p class="chart-note">{{ activeData.note }}</p>
+          </div>
+        </template>
+        <p v-else-if="activeLoading" class="empty-hint">加载中…</p>
       </section>
 
       <!-- Tab 1: 用户管理 -->
@@ -494,7 +571,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, watch, computed } from 'vue'
 import { adminAPI } from '@/api'
 
 // ====== 密钥门控 ======
@@ -559,6 +636,80 @@ const authenticate = async () => {
 
 // ====== Tab ======
 const activeTab = ref('users')
+
+// ====== 活跃用户 ======
+const ACTIVE_RANGES = [
+  { id: 'today', label: '今日' },
+  { id: '7d', label: '近 7 日' },
+  { id: '30d', label: '近 30 日' }
+]
+const activeRange = ref('7d')
+const activeData = ref(null)
+const activeLoading = ref(false)
+
+const loadActive = async (r) => {
+  activeRange.value = r
+  activeLoading.value = true
+  try {
+    activeData.value = await adminAPI.activeUsers(r, adminKey.value)
+  } catch (e) {
+    showMessage(e?.response?.data?.detail || '活跃数据加载失败', 'error')
+  } finally {
+    activeLoading.value = false
+  }
+}
+
+const openActiveTab = () => {
+  activeTab.value = 'active'
+  loadActive(activeRange.value)
+}
+
+// 手写 SVG 折线图（不引图表库）
+const CHART = { w: 760, h: 250, padL: 44, padR: 18, padT: 16, padB: 34 }
+const niceCeil = (v) => {
+  if (v <= 5) return 5
+  const pow = Math.pow(10, Math.floor(Math.log10(v)))
+  const n = v / pow
+  // 1 / 2 / 2.5 / 3 / 4 / 5 / 6 / 8 / 10 档，避免峰值 56 被抬到 100 让曲线缩在底部
+  const m = [1, 2, 2.5, 3, 4, 5, 6, 8, 10].find((x) => n <= x) || 10
+  return m * pow
+}
+const chart = computed(() => {
+  const s = activeData.value?.series || []
+  const n = s.length
+  if (!n) return { ticks: [], lines: [], dots: [], xLabels: [] }
+  const ceil = niceCeil(Math.max(1, ...s.map((p) => p.total)))
+  const x = (i) =>
+    n <= 1
+      ? (CHART.padL + CHART.w - CHART.padR) / 2
+      : CHART.padL + ((CHART.w - CHART.padL - CHART.padR) * i) / (n - 1)
+  const y = (v) => CHART.padT + (CHART.h - CHART.padT - CHART.padB) * (1 - v / ceil)
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ v: Math.round(ceil * f), y: y(ceil * f) }))
+  const mk = (key, name, color, width, val) => ({
+    key, name, color, width,
+    points: s.map((p, i) => `${x(i).toFixed(1)},${y(val(p)).toFixed(1)}`).join(' ')
+  })
+  const lines = [
+    mk('total', '合计', '#3fb950', 2.4, (p) => p.total),
+    mk('registered', '登录用户', '#58a6ff', 1.8, (p) => p.registered),
+    mk('guests', '游客（按对局）', '#d29922', 1.8, (p) => p.guests)
+  ]
+  // 点太多就不画圆点，避免糊成一片
+  const dots = n <= 7
+    ? lines.flatMap((ln, li) =>
+        s.map((p, i) => ({
+          key: `${ln.key}-${i}`, x: x(i),
+          y: y(li === 0 ? p.total : li === 1 ? p.registered : p.guests),
+          color: ln.color
+        }))
+      )
+    : []
+  const step = n <= 7 ? 1 : n === 24 ? 3 : 5
+  const xLabels = s
+    .map((p, i) => ({ i, t: p.label, x: x(i) }))
+    .filter((o) => o.i % step === 0 || o.i === n - 1)
+  return { ticks, lines, dots, xLabels }
+})
 
 // ====== 支付审核 ======
 const PAY_FILTERS = [
@@ -1603,4 +1754,69 @@ textarea.input { resize: vertical; font-family: inherit; }
   border-radius: 6px;
   background: #000;
 }
+
+/* ===== 活跃用户 ===== */
+.active-panel .pay-filter:disabled { opacity: 0.6; cursor: default; }
+.active-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+.active-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.active-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.active-card span { font-size: 0.75rem; color: #8b949e; }
+.active-card strong { font-size: 1.6rem; line-height: 1.1; color: #e6edf3; }
+.active-card em { font-size: 0.72rem; font-style: normal; color: #8b949e; }
+
+.active-chart-box {
+  padding: 14px 14px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.active-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  color: #c9d1d9;
+}
+
+.chart-sub { font-size: 0.72rem; color: #8b949e; }
+.chart-svg { width: 100%; height: auto; display: block; }
+.chart-label { font-size: 10px; fill: #7d8590; }
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: #c9d1d9;
+}
+
+.chart-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+
+.chart-note { margin: 6px 0 0; font-size: 0.72rem; color: #7d8590; line-height: 1.6; }
 </style>

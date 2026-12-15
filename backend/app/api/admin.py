@@ -15,17 +15,19 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 from app.core.database import get_db
 from app.core.config import settings
+from app.core.timeutil import now_cn
 from app.services.quota import resolve_tier, tier_cap, user_tier_key, grant_tier  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 
-from app.models.models import User, GameSession, PresetCharacter, CharacterTimeline, NovelConfig, TimelineConfig, PaymentOrder
+from app.models.models import User, GameSession, PresetCharacter, CharacterTimeline, NovelConfig, TimelineConfig, PaymentOrder, SceneHistory
 from app.schemas.schemas import (
     NovelCreate, NovelUpdate, NovelResponse,
     TimelineCreate, TimelineUpdate, TimelineResponse,
     PresetCharacterAdminCreate, PresetCharacterAdminUpdate, PresetCharacterAdminResponse,
     TimelineEntrySchema,
 )
-from datetime import date, datetime
+from datetime import date, datetime, time as dtime, timedelta
+from sqlalchemy import text
 from typing import Optional
 import redis.asyncio as redis
 
@@ -1442,3 +1444,149 @@ async def reject_payment(
     await db.commit()
     logger.info("ADMIN: payment rejected order=%s reason=%s", order.id, order.admin_note)
     return {"message": "已驳回", "order": _pay_order_row(order, await db.get(User, order.user_id))}
+
+# ═══════════════════════════════════════════════════════════════
+# 活跃用户趋势（登录用户 + 未登录游客）
+# ═══════════════════════════════════════════════════════════════
+_ACTIVE_SQL_BASE = """
+    FROM scene_history sh
+    JOIN game_sessions gs ON gs.id = sh.game_session_id
+    WHERE sh.turn_index >= 1
+      AND sh.created_at >= :start
+      AND sh.created_at < :end
+"""
+
+
+async def _active_distinct(db: AsyncSession, start: datetime, end: datetime) -> tuple[int, int]:
+    """区间内去重活跃数：登录用户按 user_id 去重，游客按对局（session）去重。"""
+    row = (
+        await db.execute(
+            text(
+                "SELECT "
+                "count(DISTINCT gs.user_id) FILTER (WHERE gs.user_id IS NOT NULL) AS reg, "
+                "count(DISTINCT gs.id) FILTER (WHERE gs.user_id IS NULL) AS guest "
+                + _ACTIVE_SQL_BASE
+            ),
+            {"start": start, "end": end},
+        )
+    ).one()
+    return int(row.reg or 0), int(row.guest or 0)
+
+
+@router.get("/active-users", summary="活跃用户趋势（今日 / 近7日 / 近30日，含游客）")
+async def active_users(
+    period: str = Query("7d", alias="range", pattern="^(today|7d|30d)$"),
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(_verify_admin),
+):
+    """活跃口径：当天产生过「对话回合」的用户。
+
+    - 只统计真实回合（`scene_history.turn_index >= 1`），开局那一幕不算对话；
+    - 登录用户按 `user_id` 去重；未登录用户没有账号，按对局（`game_sessions.id`）去重；
+    - 时间切分按存库的北京时间（`now_cn()` 写入的就是北京时间 naive），日界线是北京时间 0 点。
+
+    `range=today` 返回今日按小时（0–23）的序列；`7d` / `30d` 返回按天序列（含今天）。
+    `summary` 里始终给出今日/昨日去重总数与近 7 / 30 日日均。
+    """
+    now = now_cn()
+    today = now.date()
+    day0 = datetime.combine(today, dtime.min)
+
+    series: list[dict] = []
+    if period == "today":
+        rows = (
+            await db.execute(
+                text(
+                    "SELECT extract(hour FROM sh.created_at)::int AS h, "
+                    "count(DISTINCT gs.user_id) FILTER (WHERE gs.user_id IS NOT NULL) AS reg, "
+                    "count(DISTINCT gs.id) FILTER (WHERE gs.user_id IS NULL) AS guest "
+                    + _ACTIVE_SQL_BASE
+                    + " GROUP BY 1"
+                ),
+                {"start": day0, "end": day0 + timedelta(days=1)},
+            )
+        ).all()
+        by_hour = {int(r.h): (int(r.reg or 0), int(r.guest or 0)) for r in rows}
+        for h in range(24):
+            reg, guest = by_hour.get(h, (0, 0))
+            series.append(
+                {
+                    "label": f"{h:02d}",
+                    "date": f"{today.isoformat()}T{h:02d}",
+                    "registered": reg,
+                    "guests": guest,
+                    "total": reg + guest,
+                }
+            )
+    else:
+        days = 7 if period == "7d" else 30
+        start_day = today - timedelta(days=days - 1)
+        rows = (
+            await db.execute(
+                text(
+                    "SELECT date(sh.created_at) AS d, "
+                    "count(DISTINCT gs.user_id) FILTER (WHERE gs.user_id IS NOT NULL) AS reg, "
+                    "count(DISTINCT gs.id) FILTER (WHERE gs.user_id IS NULL) AS guest "
+                    + _ACTIVE_SQL_BASE
+                    + " GROUP BY 1"
+                ),
+                {"start": datetime.combine(start_day, dtime.min), "end": day0 + timedelta(days=1)},
+            )
+        ).all()
+        by_day = {r.d: (int(r.reg or 0), int(r.guest or 0)) for r in rows}
+        for i in range(days):
+            d = start_day + timedelta(days=i)
+            reg, guest = by_day.get(d, (0, 0))
+            series.append(
+                {
+                    "label": d.strftime("%m-%d"),
+                    "date": d.isoformat(),
+                    "registered": reg,
+                    "guests": guest,
+                    "total": reg + guest,
+                }
+            )
+
+    # 汇总：今日 / 昨日 / 近7日日均 / 近30日日均
+    t_reg, t_guest = await _active_distinct(db, day0, day0 + timedelta(days=1))
+    y0 = day0 - timedelta(days=1)
+    y_reg, y_guest = await _active_distinct(db, y0, day0)
+
+    async def _daily_series(days: int) -> list[int]:
+        start_day = today - timedelta(days=days - 1)
+        rows = (
+            await db.execute(
+                text(
+                    "SELECT date(sh.created_at) AS d, "
+                    "count(DISTINCT gs.user_id) FILTER (WHERE gs.user_id IS NOT NULL) AS reg, "
+                    "count(DISTINCT gs.id) FILTER (WHERE gs.user_id IS NULL) AS guest "
+                    + _ACTIVE_SQL_BASE
+                    + " GROUP BY 1"
+                ),
+                {"start": datetime.combine(start_day, dtime.min), "end": day0 + timedelta(days=1)},
+            )
+        ).all()
+        m = {r.d: int(r.reg or 0) + int(r.guest or 0) for r in rows}
+        return [m.get(start_day + timedelta(days=i), 0) for i in range(days)]
+
+    d7 = await _daily_series(7)
+    d30 = await _daily_series(30)
+
+    return {
+        "range": period,
+        "generated_at": now.isoformat(timespec="seconds"),
+        "note": "活跃 = 当天产生过对话回合（turn_index>=1）；登录用户按账号去重，游客按对局去重",
+        "series": series,
+        "summary": {
+            "today": {"total": t_reg + t_guest, "registered": t_reg, "guests": t_guest},
+            "yesterday": {"total": y_reg + y_guest, "registered": y_reg, "guests": y_guest},
+            "avg_7d": round(sum(d7) / 7, 1),
+            "avg_30d": round(sum(d30) / 30, 1),
+            "peak_30d": {
+                "date": (
+                    today - timedelta(days=29) + timedelta(days=max(range(30), key=lambda i: d30[i]))
+                ).isoformat(),
+                "total": d30[max(range(30), key=lambda i: d30[i])] if d30 else 0,
+            },
+        },
+    }

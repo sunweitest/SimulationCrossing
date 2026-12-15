@@ -122,6 +122,10 @@ export const adminAPI = {
   metrics: (adminKey) =>
     api.get('/admin/metrics', { headers: { 'X-Admin-Key': adminKey } }),
 
+  // 活跃用户趋势（今日 / 7日 / 30日，含游客）
+  activeUsers: (range, adminKey) =>
+    api.get('/admin/active-users', { params: { range }, headers: { 'X-Admin-Key': adminKey } }),
+
   // 付款订单审核
   paymentStats: (adminKey) =>
     api.get('/admin/payments/stats', { headers: { 'X-Admin-Key': adminKey } }),
