@@ -388,7 +388,37 @@ class CustomWorld(Base):
     review_reason = Column(String(200), nullable=True)
     reviewed_by = Column(String(40), nullable=True)
     reviewed_at = Column(DateTime, nullable=True)
+
+    # 分享到社区：上架后其他登录用户也能玩；取消分享/下架/删除即从社区消失
+    is_shared = Column(Boolean, default=False, nullable=False, server_default="false")
+    shared_at = Column(DateTime, nullable=True)
+    play_count = Column(Integer, default=0, nullable=False, server_default="0")
+
     created_at = Column(DateTime, default=now_cn)
     updated_at = Column(DateTime, default=now_cn, onupdate=now_cn)
 
     user = relationship("User")
+
+
+class WorldReview(Base):
+    """世界短评 + 评分（官方世界与社区分享世界共用一张表）
+
+    world_type = "official"（world_ref 是 novel_configs.name）
+               / "community"（world_ref 是 custom_worlds.id 的字符串）
+    每个用户对同一个世界只能有一条评价（可改可删），评分 1-10 分、可不打分只写评语。
+    """
+
+    __tablename__ = "world_reviews"
+    __table_args__ = (
+        UniqueConstraint("world_type", "world_ref", "user_id", name="uq_world_review_per_user"),
+        Index("ix_world_reviews_world", "world_type", "world_ref"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    world_type = Column(String(16), nullable=False)
+    world_ref = Column(String(64), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    rating = Column(Integer, nullable=True)  # 1-10；NULL = 只写评语不打分
+    content = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=now_cn)
+    updated_at = Column(DateTime, default=now_cn, onupdate=now_cn)

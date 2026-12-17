@@ -5,6 +5,7 @@
         <div class="header-content">
           <h2>🎮 AI穿越模拟</h2>
           <div class="user-info">
+            <router-link to="/community" class="header-link">社区</router-link>
             <router-link to="/my-games" class="header-link">我的游戏</router-link>
             <router-link to="/pricing" class="header-link header-link-pay">💳 充值</router-link>
             <span>{{ authStore.user?.email || authStore.user?.phone }}</span>

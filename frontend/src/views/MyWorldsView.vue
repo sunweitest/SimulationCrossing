@@ -9,6 +9,7 @@
       </div>
       <div class="mw-actions">
         <router-link to="/character-create" class="mw-btn ghost">← 返回大厅</router-link>
+        <router-link to="/community" class="mw-btn">🌍 社区分享</router-link>
         <router-link v-if="worlds.length < limits.max_worlds" to="/my-worlds/new" class="mw-btn primary">＋ 创建世界</router-link>
       </div>
     </header>
@@ -27,14 +28,37 @@
             <span class="mw-badge" :class="'st-' + w.status">{{ statusText(w.status) }}</span>
           </div>
           <p class="mw-tagline">{{ w.tagline || '（没有副标题）' }}</p>
-          <p class="mw-meta">{{ w.timeline_count }} 个时间节点 · {{ w.character_count }} 个角色</p>
+          <p class="mw-meta">
+            {{ w.timeline_count }} 个时间节点 · {{ w.character_count }} 个角色
+            <template v-if="w.is_shared"> · 已分享到社区 · 已被 {{ w.play_count || 0 }} 人玩过</template>
+          </p>
           <p v-if="w.status === 'rejected'" class="mw-review">未通过：{{ w.review_reason || '内容不符合规范' }}</p>
           <p v-else-if="w.status === 'pending_review'" class="mw-review">待审核：{{ w.review_reason || '等待审核' }}</p>
           <p v-else-if="w.status === 'takedown'" class="mw-review">已被管理员下架：{{ w.review_reason || '内容不符合规范' }}</p>
-          <p v-else class="mw-review ok">已通过审核，可以开始游玩</p>
+          <p v-else class="mw-review ok">
+            {{ w.is_shared ? '已通过审核并分享到社区，其他人也能玩这个世界的设定' : '已通过审核，可以开始游玩' }}
+          </p>
 
           <div class="mw-card-actions">
             <router-link v-if="w.status === 'approved'" :to="`/my-worlds/${w.id}/play`" class="mw-btn primary sm">开始游戏</router-link>
+            <router-link
+              v-if="w.status === 'approved' && w.is_shared"
+              :to="`/community/worlds/${w.id}/play`"
+              class="mw-btn sm"
+            >社区页</router-link>
+            <button
+              v-if="w.status === 'approved' && !w.is_shared"
+              class="mw-btn sm"
+              type="button"
+              @click="openShare(w)"
+            >分享到社区</button>
+            <button
+              v-if="w.is_shared"
+              class="mw-btn sm"
+              type="button"
+              :disabled="busyId === w.id"
+              @click="unshare(w)"
+            >取消分享</button>
             <router-link :to="`/my-worlds/${w.id}/edit`" class="mw-btn sm">编辑</router-link>
             <button
               v-if="w.status === 'rejected' || w.status === 'pending_review'"
@@ -49,6 +73,26 @@
     </div>
 
     <p v-if="message" class="mw-toast">{{ message }}</p>
+
+    <!-- 分享确认 -->
+    <div v-if="shareTarget" class="mw-mask" @click.self="shareTarget = null">
+      <div class="mw-dialog">
+        <h3>把这个世界交给更多人？</h3>
+        <p class="mw-dialog-lead">「{{ shareTarget.name }}」</p>
+        <ul class="mw-dialog-list">
+          <li>分享后，其他玩家可以在「<strong>社区分享</strong>」里用你的世界观、时间节点和角色开局。</li>
+          <li>作者署名显示为「旅人」（如果你设置了昵称就显示昵称），<strong>不会公开你的邮箱和手机号</strong>。</li>
+          <li>别人可以在世界详情页给它打分（满分 10 分）和写短评。</li>
+          <li>你可以随时点「取消分享」下架；之后世界只对你自己可见，已经开始玩的人存档会退回通用设定。</li>
+        </ul>
+        <div class="mw-dialog-btns">
+          <button class="mw-btn" type="button" @click="shareTarget = null">再想想</button>
+          <button class="mw-btn primary" type="button" :disabled="busyId === shareTarget.id" @click="doShare">
+            {{ busyId === shareTarget.id ? '上架中…' : '确认分享' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -56,6 +100,7 @@
 import { ref, onMounted } from 'vue'
 import { customWorldAPI } from '@/api'
 
+const shareTarget = ref(null)
 const worlds = ref([])
 const limits = ref({ max_worlds: 3, max_reviews_per_day: 5 })
 const loading = ref(true)
@@ -87,6 +132,38 @@ const recheck = async (w) => {
     await load()
   } catch (e) {
     message.value = e?.response?.data?.detail || '重新审核失败'
+  } finally {
+    busyId.value = null
+  }
+}
+
+const openShare = (w) => { shareTarget.value = w }
+
+const doShare = async () => {
+  const w = shareTarget.value
+  if (!w) return
+  busyId.value = w.id
+  try {
+    const d = await customWorldAPI.share(w.id)
+    message.value = d.message || '已上架到社区分享'
+    shareTarget.value = null
+    await load()
+  } catch (e) {
+    message.value = e?.response?.data?.detail || '分享失败，请稍后再试'
+  } finally {
+    busyId.value = null
+  }
+}
+
+const unshare = async (w) => {
+  if (!window.confirm(`取消分享「${w.name}」？社区里将不再显示它，其他玩家也无法再体验。`)) return
+  busyId.value = w.id
+  try {
+    const d = await customWorldAPI.unshare(w.id)
+    message.value = d.message || '已取消分享'
+    await load()
+  } catch (e) {
+    message.value = e?.response?.data?.detail || '操作失败'
   } finally {
     busyId.value = null
   }
@@ -208,6 +285,37 @@ onMounted(load)
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #e8e6e3;
 }
+.mw-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 7, 10, 0.72);
+  backdrop-filter: blur(4px);
+}
+.mw-dialog {
+  width: min(480px, 100%);
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #15161a;
+  color: #e8e6e3;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+}
+.mw-dialog h3 { margin: 0 0 4px; font-size: 1.05rem; color: #f5f2ec; }
+.mw-dialog-lead { margin: 0 0 10px; font-size: 0.86rem; color: #ffd479; }
+.mw-dialog-list {
+  margin: 0 0 16px;
+  padding-left: 1.1em;
+  font-size: 0.84rem;
+  line-height: 1.9;
+  color: #cdc9c3;
+}
+.mw-dialog-list strong { color: #f5f2ec; }
+.mw-dialog-btns { display: flex; justify-content: flex-end; gap: 8px; }
 @media (max-width: 560px) {
   .mw-grid { grid-template-columns: 1fr; }
 }

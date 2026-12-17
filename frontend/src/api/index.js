@@ -77,6 +77,9 @@ export const communityAPI = {
   createSuggestion: (data) => api.post('/community/suggestions', data),
   voteSuggestion: (id) => api.post(`/community/suggestions/${id}/vote`),
   getLadder: (params) => api.get('/community/ladder', { params }),
+  // 社区分享世界（公开浏览，不需要登录）
+  worlds: (params) => api.get('/community/worlds', { params }),
+  worldDetail: (id) => api.get(`/community/worlds/${id}`),
 }
 
 // 付款 API（扫码转账 + 上传截图 + 人工审核）
@@ -93,7 +96,20 @@ export const customWorldAPI = {
   create: (data) => api.post('/custom-worlds', data),
   update: (id, data) => api.put(`/custom-worlds/${id}`, data),
   recheck: (id) => api.post(`/custom-worlds/${id}/recheck`),
-  remove: (id) => api.delete(`/custom-worlds/${id}`)
+  remove: (id) => api.delete(`/custom-worlds/${id}`),
+  share: (id) => api.post(`/custom-worlds/${id}/share`),
+  unshare: (id) => api.post(`/custom-worlds/${id}/unshare`)
+}
+
+// 世界评价（短评 + 1–10 分评分）
+export const reviewAPI = {
+  summary: (worldType, refs) =>
+    api.get('/worlds/reviews/summary', { params: refs ? { world_type: worldType, refs } : { world_type: worldType } }),
+  list: (worldType, worldRef) =>
+    api.get('/worlds/reviews', { params: { world_type: worldType, world_ref: worldRef } }),
+  submit: (data) => api.post('/worlds/reviews', data),
+  remove: (worldType, worldRef) =>
+    api.delete('/worlds/reviews', { params: { world_type: worldType, world_ref: worldRef } })
 }
 
 // 管理后台 API（需要 X-Admin-Key 请求头）
@@ -132,6 +148,12 @@ export const adminAPI = {
     api.get('/admin/metrics', { headers: { 'X-Admin-Key': adminKey } }),
 
   // 活跃用户趋势（今日 / 7日 / 30日，含游客）
+
+  // 世界评价管理
+  listReviews: (params, adminKey) =>
+    api.get('/admin/reviews', { params, headers: { 'X-Admin-Key': adminKey } }),
+  deleteReview: (id, adminKey) =>
+    api.delete(`/admin/reviews/${id}`, { headers: { 'X-Admin-Key': adminKey } }),
 
   // 自建世界管理
   customWorldStats: (adminKey) =>

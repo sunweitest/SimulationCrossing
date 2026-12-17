@@ -107,6 +107,9 @@ def _world_out(w: CustomWorld, include_content: bool = True) -> dict:
         "updated_at": w.updated_at.isoformat() if w.updated_at else None,
         "timeline_count": len(w.timelines or []),
         "character_count": len(w.characters or []),
+        "is_shared": bool(w.is_shared),
+        "shared_at": w.shared_at.isoformat() if w.shared_at else None,
+        "play_count": int(w.play_count or 0),
     }
     if include_content:
         base.update(
@@ -396,3 +399,51 @@ async def delete_world(
     await db.delete(w)
     await db.commit()
     return {"message": "已删除。已有存档还留着，但世界里设定的背景不会再注入剧情"}
+
+
+@router.post("/{world_id}/share", summary="分享到社区（其他登录用户可以体验）")
+async def share_world(
+    world_id: int,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_active_user),
+):
+    w = await _owned_world(db, user, world_id)
+    if w.status != "approved":
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="只有审核通过的世界才能分享到社区")
+    dup_pub = (
+        await db.execute(select(NovelConfig).where(NovelConfig.name == w.name))
+    ).scalar_one_or_none()
+    if dup_pub:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="这个名字已经是站内公共世界了，改个名字再分享")
+    dup_shared = (
+        await db.execute(
+            select(CustomWorld).where(
+                CustomWorld.is_shared == True,  # noqa: E712
+                CustomWorld.name == w.name,
+                CustomWorld.id != w.id,
+            )
+        )
+    ).scalar_one_or_none()
+    if dup_shared:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="社区里已经有同名世界了，改个名字再分享")
+    if not w.is_shared:
+        w.is_shared = True
+        w.shared_at = now_cn()
+        await db.commit()
+        await db.refresh(w)
+    return {"message": f"已把「{w.name}」上架到社区分享，其他人现在可以体验了", "world": _world_out(w)}
+
+
+@router.post("/{world_id}/unshare", summary="取消分享（从社区下架，自己的世界仍可玩）")
+async def unshare_world(
+    world_id: int,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_active_user),
+):
+    w = await _owned_world(db, user, world_id)
+    if w.is_shared:
+        w.is_shared = False
+        w.shared_at = None
+        await db.commit()
+        await db.refresh(w)
+    return {"message": f"已取消分享「{w.name}」，其他人将无法再体验", "world": _world_out(w)}

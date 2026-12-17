@@ -40,6 +40,7 @@
             自定义世界
             <span v-if="cwStats.pending_review" class="tab-badge">{{ cwStats.pending_review }}</span>
           </button>
+          <button :class="['tab-btn', { active: activeTab === 'reviews' }]" @click="openArTab">评价管理</button>
         </div>
         <router-link to="/character-create" class="back-link">← 返回</router-link>
       </div>
@@ -419,6 +420,36 @@
         </div>
       </div>
 
+      <!-- Tab: 世界评价管理 -->
+      <div v-if="activeTab === 'reviews'" class="tab-content">
+        <div class="pay-toolbar">
+          <button
+            v-for="f in AR_FILTERS"
+            :key="f.id || 'all'"
+            :class="['pay-filter', { active: arType === f.id }]"
+            @click="arType = f.id; loadAr()"
+          >{{ f.label }}</button>
+          <input v-model="arQ" class="cw-search" placeholder="搜评语 / 世界" @keyup.enter="loadAr" />
+          <span class="ar-total" v-if="!arLoading">共 {{ arTotal }} 条</span>
+          <button class="pay-filter" @click="loadAr">刷新</button>
+        </div>
+
+        <p v-if="arLoading" class="empty-hint">加载中…</p>
+        <p v-else-if="!arList.length" class="empty-hint">暂无评价。</p>
+        <div v-else class="ar-list">
+          <div v-for="r in arList" :key="r.id" class="ar-row">
+            <div class="ar-head">
+              <span class="ar-world">{{ r.world_type === 'official' ? '官方' : '社区' }} · {{ r.world_ref }}</span>
+              <span class="ar-score" :class="{ none: !r.rating }">{{ r.rating ? r.rating + ' / 10' : '未打分' }}</span>
+              <span class="ar-user">{{ r.user_nickname || r.user_email || ('#' + r.user_id) }}</span>
+              <span class="ar-time">{{ (r.updated_at || r.created_at || '').slice(0, 16).replace('T', ' ') }}</span>
+              <button class="mini-btn danger" @click="arDelete(r)">删除</button>
+            </div>
+            <p class="ar-content">{{ r.content }}</p>
+          </div>
+        </div>
+      </div>
+
       <!-- Tab 2: 小说/时间线管理 -->
       <div v-if="activeTab === 'novels'" class="tab-content">
         <div class="novel-layout">
@@ -784,6 +815,51 @@ const chart = computed(() => {
     .filter((o) => o.i % step === 0 || o.i === n - 1)
   return { ticks, lines, dots, xLabels }
 })
+
+// ====== 世界评价管理 ======
+const AR_FILTERS = [
+  { id: '', label: '全部' },
+  { id: 'official', label: '官方世界' },
+  { id: 'community', label: '社区世界' }
+]
+const arType = ref('')
+const arQ = ref('')
+const arList = ref([])
+const arTotal = ref(0)
+const arLoading = ref(false)
+
+const loadAr = async () => {
+  arLoading.value = true
+  try {
+    const params = { limit: 200 }
+    if (arType.value) params.world_type = arType.value
+    if (arQ.value.trim()) params.q = arQ.value.trim()
+    const d = await adminAPI.listReviews(params, adminKey.value)
+    arList.value = d.reviews || []
+    arTotal.value = d.total || 0
+  } catch (e) {
+    showMessage(e?.response?.data?.detail || '评价加载失败', 'error')
+    arList.value = []
+  } finally {
+    arLoading.value = false
+  }
+}
+
+const openArTab = () => {
+  activeTab.value = 'reviews'
+  loadAr()
+}
+
+const arDelete = async (r) => {
+  if (!window.confirm('删除这条评价？删除后世界评分会同步变化。')) return
+  try {
+    await adminAPI.deleteReview(r.id, adminKey.value)
+    showMessage('评价已删除')
+    loadAr()
+  } catch (e) {
+    showMessage(e?.response?.data?.detail || '删除失败', 'error')
+  }
+}
 
 // ====== 自建世界 ======
 const CW_FILTERS = [
@@ -2007,4 +2083,21 @@ textarea.input { resize: vertical; font-family: inherit; }
 .cw-detail-body h4 { margin: 14px 0 4px; font-size: 0.88rem; color: #f0e6d3; }
 .cw-pre { margin: 0; white-space: pre-wrap; }
 .cw-mission { margin: 4px 0 0; font-size: 0.8rem; color: #ffd479; }
+
+/* ===== 世界评价管理 ===== */
+.ar-total { font-size: 0.76rem; color: #8f8b85; }
+.ar-list { display: flex; flex-direction: column; gap: 8px; }
+.ar-row {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+}
+.ar-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.78rem; color: #a8a49e; }
+.ar-world { color: #f0e6d3; }
+.ar-score { color: #ffd479; font-weight: 600; }
+.ar-score.none { color: #8f8b85; font-weight: 400; }
+.ar-user { color: #cdc9c3; }
+.ar-time { margin-left: auto; color: #8f8b85; font-size: 0.72rem; }
+.ar-content { margin: 6px 0 0; font-size: 0.84rem; line-height: 1.75; color: #cdc9c3; white-space: pre-wrap; word-break: break-word; }
 </style>

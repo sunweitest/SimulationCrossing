@@ -1,9 +1,14 @@
 <template>
   <div class="wp-page">
     <header class="wp-head">
-      <router-link to="/my-worlds" class="wp-back">← 我的世界</router-link>
+      <router-link :to="isCommunity ? '/community' : '/my-worlds'" class="wp-back">
+        {{ isCommunity ? '← 社区分享' : '← 我的世界' }}
+      </router-link>
       <h1 v-if="world">{{ world.name }}</h1>
       <p v-if="world" class="wp-tagline">{{ world.tagline }}</p>
+      <p v-if="world && isCommunity" class="wp-author">
+        来自「{{ world.author }}」的世界 · 已被 {{ world.play_count }} 人玩过
+      </p>
     </header>
 
     <p v-if="loading" class="wp-note">加载中…</p>
@@ -58,20 +63,44 @@
         <button class="wp-btn primary big" :disabled="starting || !pickedTimeline || !pickedChar" @click="start">
           {{ starting ? '正在进入世界…' : '开始穿越 →' }}
         </button>
-        <span class="wp-hint">进入后可以随时在「我的游戏」继续；自建世界目前只开放娱乐模式。</span>
+        <button
+          v-if="world && isCommunity"
+          class="wp-btn"
+          type="button"
+          @click="rv.open = true"
+        >★ {{ reviewAvg != null ? Number(reviewAvg).toFixed(1) : '暂无评分' }} · 查看评价（{{ reviewCount }}）</button>
+        <span class="wp-hint">进入后可以随时在「我的游戏」继续；社区世界目前只开放娱乐模式。</span>
       </div>
     </template>
+
+    <WorldReviews
+      v-model="rv.open"
+      world-type="community"
+      :world-ref="String(id)"
+      :world-name="world ? world.name : ''"
+      @updated="onReviewed"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { customWorldAPI, gameAPI } from '@/api'
+import { customWorldAPI, communityAPI, gameAPI } from '@/api'
+import WorldReviews from '@/components/WorldReviews.vue'
 
 const route = useRoute()
 const router = useRouter()
 const id = computed(() => Number(route.params.id))
+const isCommunity = computed(() => route.meta.communityPlay === true)
+
+const rv = reactive({ open: false })
+const reviewAvg = ref(null)
+const reviewCount = ref(0)
+const onReviewed = (p) => {
+  reviewAvg.value = p.avg
+  reviewCount.value = p.count || 0
+}
 
 const world = ref(null)
 const loading = ref(true)
@@ -113,14 +142,24 @@ const start = async () => {
 
 onMounted(async () => {
   try {
-    const d = await customWorldAPI.list()
-    world.value = (d.worlds || []).find((w) => w.id === id.value) || null
+    if (isCommunity.value) {
+      // 社区公开世界：不需要登录就能看详情，开局时才要登录
+      const d = await communityAPI.worldDetail(id.value)
+      world.value = { ...d, status: 'approved' }
+      reviewAvg.value = d.avg
+      reviewCount.value = d.review_count || 0
+    } else {
+      const d = await customWorldAPI.list()
+      world.value = (d.worlds || []).find((w) => w.id === id.value) || null
+    }
     if (world.value) {
       pickedTimeline.value = (world.value.timelines?.[0] || {}).name || ''
       pickedChar.value = (world.value.characters?.[0] || {}).name || ''
     }
   } catch (e) {
-    error.value = e?.response?.data?.detail || '加载失败'
+    const detail = e?.response?.data?.detail
+    error.value = typeof detail === 'string' ? detail : '加载失败'
+    world.value = null
   } finally {
     loading.value = false
   }
@@ -155,4 +194,5 @@ onMounted(async () => {
 .wp-hint { font-size: 0.78rem; color: #8f8b85; line-height: 1.6; }
 .wp-alert { margin-top: 14px; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255, 138, 128, 0.45); color: #ffb4ad; font-size: 0.85rem; }
 .wp-note { padding: 30px 0; text-align: center; color: #a8a49e; font-size: 0.88rem; }
+.wp-author { margin: 0 0 4px; font-size: 0.8rem; color: #a8a49e; }
 </style>

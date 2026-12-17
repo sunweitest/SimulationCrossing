@@ -19,7 +19,7 @@ from app.core.timeutil import now_cn
 from app.services.quota import resolve_tier, tier_cap, user_tier_key, grant_tier  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 
-from app.models.models import User, GameSession, PresetCharacter, CharacterTimeline, NovelConfig, TimelineConfig, PaymentOrder, SceneHistory, CustomWorld
+from app.models.models import User, GameSession, PresetCharacter, CharacterTimeline, NovelConfig, TimelineConfig, PaymentOrder, SceneHistory, CustomWorld, WorldReview
 from app.schemas.schemas import (
     NovelCreate, NovelUpdate, NovelResponse,
     TimelineCreate, TimelineUpdate, TimelineResponse,
@@ -1736,3 +1736,66 @@ async def delete_custom_world(
     await db.delete(w)
     await db.commit()
     return {"message": f"已删除「{name}」"}
+
+
+# ═══════════════════════════════════════════════════════════════
+# 世界评价管理（官方世界 + 社区分享世界）
+# ═══════════════════════════════════════════════════════════════
+@router.get("/reviews", summary="世界评价列表（后台）")
+async def admin_list_reviews(
+    q: Optional[str] = Query(None),
+    world_type: Optional[str] = Query(None),
+    limit: int = Query(100, ge=1, le=300),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(_verify_admin),
+):
+    conds = []
+    if world_type:
+        conds.append(WorldReview.world_type == world_type)
+    if q:
+        like = f"%{q.strip()}%"
+        conds.append(WorldReview.content.ilike(like) | WorldReview.world_ref.ilike(like))
+    rows = (
+        await db.execute(
+            select(WorldReview, User)
+            .join(User, User.id == WorldReview.user_id, isouter=True)
+            .where(*conds)
+            .order_by(WorldReview.updated_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+    ).all()
+    total = (await db.execute(select(func.count(WorldReview.id)).where(*conds))).scalar_one()
+    return {
+        "total": int(total),
+        "reviews": [
+            {
+                "id": r.id,
+                "world_type": r.world_type,
+                "world_ref": r.world_ref,
+                "rating": r.rating,
+                "content": r.content,
+                "user_id": r.user_id,
+                "user_email": u.email if u else None,
+                "user_nickname": u.nickname if u else None,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+                "updated_at": r.updated_at.isoformat() if r.updated_at else None,
+            }
+            for r, u in rows
+        ],
+    }
+
+
+@router.delete("/reviews/{review_id}", summary="删除一条世界评价")
+async def admin_delete_review(
+    review_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(_verify_admin),
+):
+    r = await db.get(WorldReview, review_id)
+    if not r:
+        raise HTTPException(status_code=404, detail="评价不存在")
+    await db.delete(r)
+    await db.commit()
+    return {"message": "评价已删除"}

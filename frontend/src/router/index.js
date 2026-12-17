@@ -42,6 +42,17 @@ const routes = [
     component: () => import('@/views/LadderView.vue')
   },
   {
+    path: '/community',
+    name: 'Community',
+    component: () => import('@/views/CommunityView.vue')
+  },
+  {
+    path: '/community/worlds/:id/play',
+    name: 'CommunityWorldPlay',
+    component: () => import('@/views/WorldPlayView.vue'),
+    meta: { communityPlay: true }
+  },
+  {
     path: '/my-worlds',
     name: 'MyWorlds',
     component: () => import('@/views/MyWorldsView.vue'),

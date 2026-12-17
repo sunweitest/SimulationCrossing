@@ -62,6 +62,15 @@
           <span class="cwe-cta">进入我的世界 →</span>
         </button>
 
+        <button class="custom-world-entry community" type="button" @click="router.push('/community')">
+          <span class="cwe-icon">🌍</span>
+          <span class="cwe-body">
+            <strong>社区分享</strong>
+            <em>其他玩家分享的世界 · 直接开局，还能打分写短评</em>
+          </span>
+          <span class="cwe-cta">去逛逛 →</span>
+        </button>
+
         <div class="world-grid">
           <div
             v-for="w in worldCards"
@@ -83,6 +92,11 @@
             <div class="world-info">
               <h3>{{ w.novel }}</h3>
               <p class="world-caption">{{ w.caption }}</p>
+              <button class="world-reviews" type="button" @click.stop="openReviews(w.novel)">
+                <template v-if="ratingOf(w.novel).avg != null">★ {{ Number(ratingOf(w.novel).avg).toFixed(1) }}<small>/10</small></template>
+                <template v-else>☆ 暂无评分</template>
+                <span>· 查看评价{{ ratingOf(w.novel).count ? `（${ratingOf(w.novel).count}）` : '' }}</span>
+              </button>
               <button class="world-start" @click.stop="selectWorld(w.novel)">开始穿越 →</button>
             </div>
           </div>
@@ -392,6 +406,14 @@
       </div>
     </div>
 
+    <WorldReviews
+      v-model="rv.open"
+      world-type="official"
+      :world-ref="rv.ref"
+      :world-name="rv.ref"
+      @updated="onReviewed"
+    />
+
     <!-- 底部链接 -->
     <div class="create-footer">
       <a href="tencent://message/?uin=1306344250" class="footer-btn footer-btn-feedback">
@@ -406,13 +428,14 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'
-import { gameAPI, communityAPI, customCharacterAPI } from '@/api'
+import { gameAPI, communityAPI, customCharacterAPI, reviewAPI } from '@/api'
 import { WORLD_ART, heroOf, thumbOf, captionOf, bgLayers } from '@/utils/worldArt'
 import AuthModal from '@/components/AuthModal.vue'
+import WorldReviews from '@/components/WorldReviews.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -571,6 +594,27 @@ const worldCards = computed(() => {
     }
   })
 })
+// 官方世界评分（卡片上的「查看评价」）
+const ratingMap = ref({})
+const rv = reactive({ open: false, ref: '' })
+const ratingOf = (novel) => ratingMap.value[novel] || {}
+const loadRatings = async () => {
+  try {
+    const d = await reviewAPI.summary('official')
+    ratingMap.value = d.summary || {}
+  } catch (e) {
+    /* 评分加载失败不影响选世界 */
+  }
+}
+const openReviews = (novel) => {
+  rv.ref = novel
+  rv.open = true
+}
+const onReviewed = (p) => {
+  const cur = ratingMap.value[rv.ref] || {}
+  ratingMap.value = { ...ratingMap.value, [rv.ref]: { ...cur, avg: p.avg, count: p.count || 0 } }
+}
+
 const selectedPresetInfo = computed(() => {
   const cacheKey = `${form.value.novel}/${selectedPresetCharacter.value}`
   const presetInfo = presetCharacterCache.value[cacheKey]
@@ -806,6 +850,7 @@ const loadCharacters = async () => {
 
 onMounted(async () => {
   loadPaidState()
+  loadRatings()
   // 加载动态小说/时间节点数据
   try {
     const data = await gameAPI.getNovels()
@@ -2221,6 +2266,32 @@ textarea.input {
   .top-link-pay { padding: 2px 7px; }
 }
 
+/* 世界卡片：查看评价 */
+.world-reviews {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 0.45rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 192, 64, 0.32);
+  background: rgba(20, 18, 12, 0.55);
+  color: #ffd479;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.world-reviews small { font-size: 0.64rem; color: rgba(255, 212, 121, 0.7); }
+
+.world-reviews span { color: rgba(255, 255, 255, 0.72); }
+
+.world-reviews:hover { border-color: rgba(240, 192, 64, 0.75); background: rgba(240, 192, 64, 0.16); }
+
 /* 自建世界入口 */
 .custom-world-entry {
   display: flex;
@@ -2242,6 +2313,20 @@ textarea.input {
   border-color: rgba(240, 192, 64, 0.85);
   background: rgba(40, 32, 18, 0.7);
 }
+
+.custom-world-entry.community {
+  border-color: rgba(120, 190, 230, 0.5);
+  background: rgba(14, 22, 30, 0.55);
+  margin-top: -6px;
+}
+
+.custom-world-entry.community:hover {
+  border-color: rgba(120, 190, 230, 0.85);
+  background: rgba(18, 34, 46, 0.7);
+}
+
+.custom-world-entry.community .cwe-body strong,
+.custom-world-entry.community .cwe-cta { color: #9fd6f2; }
 
 .cwe-icon { font-size: 1.5rem; }
 

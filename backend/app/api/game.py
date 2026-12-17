@@ -52,6 +52,9 @@ async def _attach_custom_world(db, game_session, character_info: dict) -> dict:
     world = await db.get(CustomWorld, game_session.custom_world_id)
     if not world or world.status != "approved":
         return character_info
+    # 作者取消分享后，别人的存档不再注入世界设定（自己的不受影响）
+    if not world.is_shared and world.user_id != game_session.user_id:
+        return character_info
     tl = find_timeline(world.timelines or [], game_session.timeline)
     character_info["world_setting"] = world_setting_text(
         world.name, world.tagline or "", world.worldview, tl
@@ -349,7 +352,11 @@ async def create_game_session(
         if current_user is None:
             raise HTTPException(status_code=401, detail="请先登录再玩自建世界")
         custom_world_row = await db.get(CustomWorld, data.custom_world_id)
-        if not custom_world_row or custom_world_row.user_id != current_user.id:
+        if not custom_world_row:
+            raise HTTPException(status_code=404, detail="世界不存在")
+        is_world_owner = custom_world_row.user_id == current_user.id
+        # 非作者：只有「已分享 + 已通过」的社区世界可以玩
+        if not is_world_owner and not (custom_world_row.is_shared and custom_world_row.status == "approved"):
             raise HTTPException(status_code=404, detail="世界不存在")
         if custom_world_row.status != "approved":
             raise HTTPException(status_code=400, detail="这个世界还没通过审核，先回去看看审核结果")
@@ -574,6 +581,9 @@ async def create_game_session(
     game_session.current_scene = initial_scene
 
     # 保存到数据库
+    if custom_world_row and custom_world_row.user_id != current_user.id:
+        # 社区世界游玩次数：只统计别人来玩，作者自己调试不涨
+        custom_world_row.play_count = int(custom_world_row.play_count or 0) + 1
     db.add(game_session)
     await db.commit()
     await db.refresh(game_session)

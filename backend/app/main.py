@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import close_db, init_db
-from app.api import auth, game, admin, community, custom_characters, share, payments, custom_worlds
+from app.api import auth, game, admin, community, custom_characters, share, payments, custom_worlds, world_reviews, community_worlds
 from app.middleware.rate_limit import RateLimitMiddleware
 from contextlib import asynccontextmanager
 
@@ -162,6 +162,8 @@ app.include_router(auth.router)
 app.include_router(game.router)
 app.include_router(admin.router)
 app.include_router(community.router)
+app.include_router(community_worlds.router)
+app.include_router(world_reviews.router)
 app.include_router(custom_characters.router)
 app.include_router(share.router)
 app.include_router(share.owner_router)
