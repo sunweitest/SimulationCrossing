@@ -87,6 +87,15 @@ export const paymentAPI = {
   myOrders: () => api.get('/payments/orders')
 }
 
+// 自建世界（只有本人可见）
+export const customWorldAPI = {
+  list: () => api.get('/custom-worlds'),
+  create: (data) => api.post('/custom-worlds', data),
+  update: (id, data) => api.put(`/custom-worlds/${id}`, data),
+  recheck: (id) => api.post(`/custom-worlds/${id}/recheck`),
+  remove: (id) => api.delete(`/custom-worlds/${id}`)
+}
+
 // 管理后台 API（需要 X-Admin-Key 请求头）
 export const adminAPI = {
   lookupUser: (q, adminKey) =>
@@ -123,6 +132,20 @@ export const adminAPI = {
     api.get('/admin/metrics', { headers: { 'X-Admin-Key': adminKey } }),
 
   // 活跃用户趋势（今日 / 7日 / 30日，含游客）
+
+  // 自建世界管理
+  customWorldStats: (adminKey) =>
+    api.get('/admin/custom-worlds/stats', { headers: { 'X-Admin-Key': adminKey } }),
+  listCustomWorlds: (params, adminKey) =>
+    api.get('/admin/custom-worlds', { params, headers: { 'X-Admin-Key': adminKey } }),
+  approveCustomWorld: (id, adminKey) =>
+    api.post(`/admin/custom-worlds/${id}/approve`, null, { headers: { 'X-Admin-Key': adminKey } }),
+  rejectCustomWorld: (id, adminKey, reason) =>
+    api.post(`/admin/custom-worlds/${id}/reject`, null, { params: { reason }, headers: { 'X-Admin-Key': adminKey } }),
+  takedownCustomWorld: (id, adminKey, reason) =>
+    api.post(`/admin/custom-worlds/${id}/takedown`, null, { params: { reason }, headers: { 'X-Admin-Key': adminKey } }),
+  deleteCustomWorld: (id, adminKey) =>
+    api.delete(`/admin/custom-worlds/${id}`, { headers: { 'X-Admin-Key': adminKey } }),
   activeUsers: (range, adminKey) =>
     api.get('/admin/active-users', { params: { range }, headers: { 'X-Admin-Key': adminKey } }),
 

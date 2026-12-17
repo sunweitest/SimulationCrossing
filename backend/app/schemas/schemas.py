@@ -171,6 +171,8 @@ class GameSessionCreate(BaseModel):
     # fun 娱乐（默认）/ pro 专业；专业模式仅对灰度世界开放
     campaign_id: Optional[str] = None
     player_role_id: Optional[str] = None
+    # 自建世界 id：传了就从该世界取角色/时间节点，并把世界观注入 prompt（只能本人用）
+    custom_world_id: Optional[int] = None
     mode: Optional[str] = Field("fun", description="fun 娱乐 / pro 专业")
 
 

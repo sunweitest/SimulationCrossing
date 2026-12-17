@@ -42,6 +42,30 @@ const routes = [
     component: () => import('@/views/LadderView.vue')
   },
   {
+    path: '/my-worlds',
+    name: 'MyWorlds',
+    component: () => import('@/views/MyWorldsView.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/my-worlds/new',
+    name: 'WorldNew',
+    component: () => import('@/views/WorldEditView.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/my-worlds/:id/edit',
+    name: 'WorldEdit',
+    component: () => import('@/views/WorldEditView.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/my-worlds/:id/play',
+    name: 'WorldPlay',
+    component: () => import('@/views/WorldPlayView.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
     path: '/my-games',
     name: 'MyGames',
     component: () => import('@/views/MyGamesView.vue'),

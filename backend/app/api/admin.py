@@ -19,7 +19,7 @@ from app.core.timeutil import now_cn
 from app.services.quota import resolve_tier, tier_cap, user_tier_key, grant_tier  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 
-from app.models.models import User, GameSession, PresetCharacter, CharacterTimeline, NovelConfig, TimelineConfig, PaymentOrder, SceneHistory
+from app.models.models import User, GameSession, PresetCharacter, CharacterTimeline, NovelConfig, TimelineConfig, PaymentOrder, SceneHistory, CustomWorld
 from app.schemas.schemas import (
     NovelCreate, NovelUpdate, NovelResponse,
     TimelineCreate, TimelineUpdate, TimelineResponse,
@@ -1590,3 +1590,149 @@ async def active_users(
             },
         },
     }
+
+# ═══════════════════════════════════════════════════════════════
+# 用户自建世界管理
+# ═══════════════════════════════════════════════════════════════
+def _admin_world_out(w: CustomWorld, user: Optional[User] = None) -> dict:
+    return {
+        "id": w.id,
+        "user_id": w.user_id,
+        "user_email": user.email if user else None,
+        "user_phone": user.phone if user else None,
+        "name": w.name,
+        "tagline": w.tagline or "",
+        "worldview": w.worldview,
+        "timelines": w.timelines or [],
+        "characters": w.characters or [],
+        "status": w.status,
+        "review_category": w.review_category,
+        "review_reason": w.review_reason,
+        "reviewed_by": w.reviewed_by,
+        "reviewed_at": w.reviewed_at.isoformat() if w.reviewed_at else None,
+        "created_at": w.created_at.isoformat() if w.created_at else None,
+        "updated_at": w.updated_at.isoformat() if w.updated_at else None,
+    }
+
+
+@router.get("/custom-worlds/stats", summary="自建世界状态统计")
+async def custom_world_stats(
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(_verify_admin),
+):
+    rows = (
+        await db.execute(
+            select(CustomWorld.status, func.count(CustomWorld.id)).group_by(CustomWorld.status)
+        )
+    ).all()
+    data = {"pending_review": 0, "approved": 0, "rejected": 0, "takedown": 0}
+    for st, n in rows:
+        data[st] = int(n)
+    return data
+
+
+@router.get("/custom-worlds", summary="自建世界列表（按状态筛选 / 搜索）")
+async def list_custom_worlds(
+    status: Optional[str] = Query(None),
+    q: Optional[str] = Query(None),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(_verify_admin),
+):
+    conds = []
+    if status:
+        conds.append(CustomWorld.status == status)
+    if q:
+        like = f"%{q.strip()}%"
+        conds.append(
+            CustomWorld.name.ilike(like)
+            | CustomWorld.worldview.ilike(like)
+        )
+    stmt = (
+        select(CustomWorld, User)
+        .join(User, User.id == CustomWorld.user_id, isouter=True)
+        .where(*conds)
+        .order_by(CustomWorld.updated_at.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    rows = (await db.execute(stmt)).all()
+    total = (
+        await db.execute(select(func.count(CustomWorld.id)).where(*conds))
+    ).scalar_one()
+    return {
+        "total": int(total),
+        "worlds": [_admin_world_out(w, u) for w, u in rows],
+    }
+
+
+@router.post("/custom-worlds/{world_id}/approve", summary="人工通过自建世界")
+async def approve_custom_world(
+    world_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(_verify_admin),
+):
+    w = await db.get(CustomWorld, world_id)
+    if not w:
+        raise HTTPException(status_code=404, detail="世界不存在")
+    w.status = "approved"
+    w.review_category = "manual_approve"
+    w.review_reason = None
+    w.reviewed_by = "admin"
+    w.reviewed_at = now_cn()
+    await db.commit()
+    return {"message": f"已通过「{w.name}」，用户现在可以游玩", "world": _admin_world_out(w)}
+
+
+@router.post("/custom-worlds/{world_id}/reject", summary="人工驳回自建世界")
+async def reject_custom_world(
+    world_id: int,
+    reason: str = Query("内容不符合规范，请修改后重新提交"),
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(_verify_admin),
+):
+    w = await db.get(CustomWorld, world_id)
+    if not w:
+        raise HTTPException(status_code=404, detail="世界不存在")
+    w.status = "rejected"
+    w.review_category = "manual_reject"
+    w.review_reason = (reason or "")[:200]
+    w.reviewed_by = "admin"
+    w.reviewed_at = now_cn()
+    await db.commit()
+    return {"message": f"已驳回「{w.name}」", "world": _admin_world_out(w)}
+
+
+@router.post("/custom-worlds/{world_id}/takedown", summary="下架自建世界（不可玩，保留数据）")
+async def takedown_custom_world(
+    world_id: int,
+    reason: str = Query("管理员下架"),
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(_verify_admin),
+):
+    w = await db.get(CustomWorld, world_id)
+    if not w:
+        raise HTTPException(status_code=404, detail="世界不存在")
+    w.status = "takedown"
+    w.review_category = "takedown"
+    w.review_reason = (reason or "")[:200]
+    w.reviewed_by = "admin"
+    w.reviewed_at = now_cn()
+    await db.commit()
+    return {"message": f"已下架「{w.name}」", "world": _admin_world_out(w)}
+
+
+@router.delete("/custom-worlds/{world_id}", summary="删除自建世界")
+async def delete_custom_world(
+    world_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: None = Depends(_verify_admin),
+):
+    w = await db.get(CustomWorld, world_id)
+    if not w:
+        raise HTTPException(status_code=404, detail="世界不存在")
+    name = w.name
+    await db.delete(w)
+    await db.commit()
+    return {"message": f"已删除「{name}」"}

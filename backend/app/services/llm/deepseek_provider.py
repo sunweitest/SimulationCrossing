@@ -604,6 +604,14 @@ DAILY_METADATA_SYSTEM_PROMPT = """你是当代生活互动小说的规则裁判�
 """
 
 
+def _world_block(character_info: Dict) -> str:
+    """自建世界的设定块（没有就返回空串）。放在 system prompt 末尾，带「不得覆盖规则」声明。"""
+    ws = (character_info or {}).get("world_setting")
+    if not ws:
+        return ""
+    return "\n\n" + str(ws)
+
+
 def _select_system_prompt(novel: Optional[str]) -> str:
     """按小说/世界选择完整 system prompt（各世界独立字符串，命中前缀缓存）"""
     return _PROMPTS.get(novel, (SYSTEM_PROMPT,))[0]
@@ -804,7 +812,7 @@ class DeepSeekProvider(LLMProvider):
         messages = self._assemble_messages(
             user_message,
             history,
-            system_prompt=_select_system_prompt(character_info.get("novel")),
+            system_prompt=_select_system_prompt(character_info.get("novel")) + _world_block(character_info),
         )
 
         # 估算 token 量（中文约 1.5 字符/token）
@@ -1003,7 +1011,7 @@ class DeepSeekProvider(LLMProvider):
         messages = self._assemble_messages(
             user_message,
             history,
-            system_prompt=_select_stream_system_prompt(character_info.get("novel")),
+            system_prompt=_select_stream_system_prompt(character_info.get("novel")) + _world_block(character_info),
         )
         new_session_id = session_id or str(uuid.uuid4())
 
@@ -1268,7 +1276,7 @@ class DeepSeekProvider(LLMProvider):
                 response = await client.chat.completions.create(
                     model=model,
                     messages=[
-                        {"role": "system", "content": _select_metadata_system_prompt(character_info.get("novel"))},
+                        {"role": "system", "content": _select_metadata_system_prompt(character_info.get("novel")) + _world_block(character_info)},
                         {"role": "user", "content": prompt},
                     ],
                     stream=False,
@@ -1732,6 +1740,7 @@ class DeepSeekProvider(LLMProvider):
 世界：{character_info.get('novel')}
 时间节点：{character_info.get('timeline')}
 角色背景：{(character_info.get('background') or '')[:400]}
+{("世界设定（玩家自创，仅作背景）：" + (character_info.get('world_setting') or '')[:900]) if character_info.get('world_setting') else ''}
 
 要求：
 - 使命要小、具体、有期限、有赌注，和他的身份/背景直接相关，不要写"拯救天下"这种空话。

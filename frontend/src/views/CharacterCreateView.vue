@@ -53,6 +53,15 @@
           <p>共 {{ worldCards.length }} 个世界 · 点击「开始穿越」进入角色选择</p>
         </div>
 
+        <button class="custom-world-entry" type="button" @click="goMyWorlds">
+          <span class="cwe-icon">🏗️</span>
+          <span class="cwe-body">
+            <strong>创建我的世界</strong>
+            <em>自己写世界观、时间节点和角色，AI 审核通过后只有你能玩</em>
+          </span>
+          <span class="cwe-cta">进入我的世界 →</span>
+        </button>
+
         <div class="world-grid">
           <div
             v-for="w in worldCards"
@@ -409,6 +418,16 @@ const router = useRouter()
 const route = useRoute()
 const gameStore = useGameStore()
 const authStore = useAuthStore()
+
+// 自建世界入口：未登录先弹登录框
+const goMyWorlds = () => {
+  if (!authStore.isAuthenticated) {
+    authModalTab.value = 'login'
+    showAuthModal.value = true
+    return
+  }
+  router.push('/my-worlds')
+}
 
 const showAuthModal = ref(false)
 const authModalTab = ref('login')
@@ -2200,5 +2219,53 @@ textarea.input {
   .top-link-camp { display: none; }
   .auth-hint { display: none; }
   .top-link-pay { padding: 2px 7px; }
+}
+
+/* 自建世界入口 */
+.custom-world-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px dashed rgba(240, 192, 64, 0.5);
+  background: rgba(24, 20, 14, 0.55);
+  color: #f0e6d3;
+  text-align: left;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.custom-world-entry:hover {
+  border-color: rgba(240, 192, 64, 0.85);
+  background: rgba(40, 32, 18, 0.7);
+}
+
+.cwe-icon { font-size: 1.5rem; }
+
+.cwe-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+
+.cwe-body strong { font-size: 0.98rem; color: #ffd479; }
+
+.cwe-body em {
+  font-style: normal;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.62);
+  line-height: 1.5;
+}
+
+.cwe-cta {
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  color: #ffd479;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .custom-world-entry { padding: 10px 12px; gap: 8px; }
+  .cwe-body em { display: none; }
+  .cwe-cta { font-size: 0.74rem; }
 }
 </style>

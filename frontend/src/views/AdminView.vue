@@ -36,6 +36,10 @@
             支付审核
             <span v-if="payStats.pending" class="tab-badge">{{ payStats.pending }}</span>
           </button>
+          <button :class="['tab-btn', { active: activeTab === 'cworlds' }]" @click="openCwTab">
+            自定义世界
+            <span v-if="cwStats.pending_review" class="tab-badge">{{ cwStats.pending_review }}</span>
+          </button>
         </div>
         <router-link to="/character-create" class="back-link">← 返回</router-link>
       </div>
@@ -341,6 +345,76 @@
             <p v-if="payShot.loading" class="empty-hint">加载中…</p>
             <img v-else-if="payShot.url" :src="payShot.url" class="shot-img" alt="付款截图" />
             <p v-else class="empty-hint">截图加载失败</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: 用户自建世界（AI 审核 → 人工复核/下架） -->
+      <div v-if="activeTab === 'cworlds'" class="tab-content">
+        <div class="pay-toolbar">
+          <button
+            v-for="s in CW_FILTERS"
+            :key="s.id || 'all'"
+            :class="['pay-filter', { active: cwStatus === s.id }]"
+            @click="cwStatus = s.id; loadCw()"
+          >
+            {{ s.label }}
+            <span v-if="s.id && cwStats[s.id]" class="pay-count">{{ cwStats[s.id] }}</span>
+          </button>
+          <input v-model="cwQ" class="cw-search" placeholder="搜世界名 / 世界观" @keyup.enter="loadCw" />
+          <button class="pay-filter" @click="loadCw(); loadCwStats()">刷新</button>
+        </div>
+
+        <p v-if="cwLoading" class="empty-hint">加载中…</p>
+        <p v-else-if="!cwList.length" class="empty-hint">这里没有自建世界。</p>
+        <div v-else class="cw-grid">
+          <article v-for="w in cwList" :key="w.id" class="cw-card">
+            <header>
+              <strong>{{ w.name }}</strong>
+              <span class="cw-state" :class="'s-' + w.status">{{ cwStatusText(w.status) }}</span>
+            </header>
+            <p class="cw-tag">{{ w.tagline || '（无副标题）' }}</p>
+            <p class="cw-user">
+              {{ w.user_email || w.user_phone || ('#' + w.user_id) }} ·
+              {{ (w.updated_at || '').slice(0, 16).replace('T', ' ') }}
+            </p>
+            <p v-if="w.review_reason" class="cw-review">{{ w.review_reason }}</p>
+            <div class="cw-actions">
+              <button class="mini-btn" @click="cwDetail = w">看详情</button>
+              <button v-if="w.status !== 'approved'" class="mini-btn ok" @click="cwApprove(w)">通过</button>
+              <button v-if="w.status !== 'rejected'" class="mini-btn" @click="cwReject(w)">驳回</button>
+              <button v-if="w.status !== 'takedown'" class="mini-btn" @click="cwTakedown(w)">下架</button>
+              <button class="mini-btn danger" @click="cwDelete(w)">删除</button>
+            </div>
+          </article>
+        </div>
+
+        <div v-if="cwDetail" class="shot-mask" @click.self="cwDetail = null">
+          <div class="shot-card cw-detail">
+            <div class="shot-head">
+              <span>{{ cwDetail.name }} · {{ cwDetail.user_email || cwDetail.user_phone || ('#' + cwDetail.user_id) }}</span>
+              <button class="mini-btn" @click="cwDetail = null">关闭</button>
+            </div>
+            <div class="cw-detail-body">
+              <p class="cw-tag">{{ cwDetail.tagline }}</p>
+              <h4>世界观</h4>
+              <p class="cw-pre">{{ cwDetail.worldview }}</p>
+              <template v-for="tl in cwDetail.timelines" :key="tl.name">
+                <h4>时间节点：{{ tl.name }}<span v-if="tl.desc"> — {{ tl.desc }}</span></h4>
+                <p class="cw-pre">{{ tl.opening_scene }}</p>
+              </template>
+              <template v-for="c in cwDetail.characters" :key="c.name">
+                <h4>角色：{{ c.name }}（{{ c.gender }} · {{ c.age }}岁 · {{ c.rank || '无身份' }}）</h4>
+                <p class="cw-pre">{{ c.background }}</p>
+                <p v-if="(c.mission || {}).title" class="cw-mission">
+                  预生成使命：{{ c.mission.title }} — {{ c.mission.goal || '' }}
+                </p>
+              </template>
+              <p v-if="cwDetail.review_reason" class="cw-review">
+                审核意见：{{ cwDetail.review_reason }}（{{ cwDetail.reviewed_by || '—' }}）
+              </p>
+              <p v-if="cwDetail.reviewed_at" class="cw-user">审核时间：{{ cwDetail.reviewed_at.slice(0, 16).replace('T', ' ') }}</p>
+            </div>
           </div>
         </div>
       </div>
@@ -710,6 +784,87 @@ const chart = computed(() => {
     .filter((o) => o.i % step === 0 || o.i === n - 1)
   return { ticks, lines, dots, xLabels }
 })
+
+// ====== 自建世界 ======
+const CW_FILTERS = [
+  { id: 'pending_review', label: '待审核' },
+  { id: 'approved', label: '已通过' },
+  { id: 'rejected', label: '未通过' },
+  { id: 'takedown', label: '已下架' },
+  { id: '', label: '全部' }
+]
+const cwStatus = ref('pending_review')
+const cwList = ref([])
+const cwStats = ref({ pending_review: 0, approved: 0, rejected: 0, takedown: 0 })
+const cwLoading = ref(false)
+const cwQ = ref('')
+const cwDetail = ref(null)
+const cwStatusText = (s) =>
+  ({ approved: '已通过', pending_review: '待审核', rejected: '未通过', takedown: '已下架' }[s] || s)
+
+const loadCwStats = async () => {
+  try { cwStats.value = await adminAPI.customWorldStats(adminKey.value) } catch (e) { /* 静默 */ }
+}
+
+const loadCw = async () => {
+  cwLoading.value = true
+  try {
+    const params = { limit: 100 }
+    if (cwStatus.value) params.status = cwStatus.value
+    if (cwQ.value.trim()) params.q = cwQ.value.trim()
+    const d = await adminAPI.listCustomWorlds(params, adminKey.value)
+    cwList.value = d.worlds || []
+  } catch (e) {
+    showMessage(e?.response?.data?.detail || '自建世界加载失败', 'error')
+    cwList.value = []
+  } finally {
+    cwLoading.value = false
+  }
+}
+
+const openCwTab = () => {
+  activeTab.value = 'cworlds'
+  loadCw()
+  loadCwStats()
+}
+
+const cwApprove = async (w) => {
+  if (!window.confirm(`通过「${w.name}」？通过后该用户就可以开始游玩。`)) return
+  try {
+    const d = await adminAPI.approveCustomWorld(w.id, adminKey.value)
+    showMessage(d.message || '已通过')
+    loadCw(); loadCwStats()
+  } catch (e) { showMessage(e?.response?.data?.detail || '操作失败', 'error') }
+}
+
+const cwReject = async (w) => {
+  const reason = window.prompt('驳回理由（会展示给用户）', '内容不符合规范，请修改后重新提交')
+  if (reason === null) return
+  try {
+    const d = await adminAPI.rejectCustomWorld(w.id, adminKey.value, reason)
+    showMessage(d.message || '已驳回')
+    loadCw(); loadCwStats()
+  } catch (e) { showMessage(e?.response?.data?.detail || '操作失败', 'error') }
+}
+
+const cwTakedown = async (w) => {
+  const reason = window.prompt('下架理由（会展示给用户）', '管理员下架')
+  if (reason === null) return
+  try {
+    const d = await adminAPI.takedownCustomWorld(w.id, adminKey.value, reason)
+    showMessage(d.message || '已下架')
+    loadCw(); loadCwStats()
+  } catch (e) { showMessage(e?.response?.data?.detail || '操作失败', 'error') }
+}
+
+const cwDelete = async (w) => {
+  if (!window.confirm(`删除「${w.name}」？删除不可恢复，已有存档会失去世界设定。`)) return
+  try {
+    const d = await adminAPI.deleteCustomWorld(w.id, adminKey.value)
+    showMessage(d.message || '已删除')
+    loadCw(); loadCwStats()
+  } catch (e) { showMessage(e?.response?.data?.detail || '操作失败', 'error') }
+}
 
 // ====== 支付审核 ======
 const PAY_FILTERS = [
@@ -1819,4 +1974,37 @@ textarea.input { resize: vertical; font-family: inherit; }
 }
 
 .chart-note { margin: 6px 0 0; font-size: 0.72rem; color: #7d8590; line-height: 1.6; }
+
+/* ===== 自建世界 ===== */
+.cw-search {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.25);
+  color: #e8e6e3;
+  font-size: 0.82rem;
+  min-width: 180px;
+}
+.cw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.cw-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+}
+.cw-card header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cw-card header strong { font-size: 0.95rem; color: #f5f2ec; }
+.cw-state { font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); color: #a8a49e; white-space: nowrap; }
+.cw-state.s-approved { color: #8bd17c; border-color: rgba(139, 209, 124, 0.45); }
+.cw-state.s-rejected, .cw-state.s-takedown { color: #ff8a80; border-color: rgba(255, 138, 128, 0.45); }
+.cw-state.s-pending_review { color: #ffd479; border-color: rgba(255, 212, 121, 0.45); }
+.cw-tag { margin: 6px 0 4px; font-size: 0.82rem; color: #cdc9c3; }
+.cw-user { margin: 0 0 6px; font-size: 0.74rem; color: #8f8b85; }
+.cw-review { margin: 0 0 8px; font-size: 0.78rem; line-height: 1.6; color: #ff9b93; }
+.cw-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cw-detail { max-width: 720px; width: 92vw; }
+.cw-detail-body { max-height: 70vh; overflow-y: auto; padding: 4px 2px 8px; font-size: 0.86rem; line-height: 1.8; color: #cdc9c3; }
+.cw-detail-body h4 { margin: 14px 0 4px; font-size: 0.88rem; color: #f0e6d3; }
+.cw-pre { margin: 0; white-space: pre-wrap; }
+.cw-mission { margin: 4px 0 0; font-size: 0.8rem; color: #ffd479; }
 </style>

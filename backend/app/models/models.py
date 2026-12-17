@@ -51,6 +51,8 @@ class GameSession(Base):
     campaign_id = Column(String, nullable=True, index=True)
     campaign_version = Column(Integer, nullable=True)
     campaign_state = Column(JSON, nullable=True)
+    # 自建世界（custom_worlds.id）：非空时开局注入该世界的设定
+    custom_world_id = Column(Integer, ForeignKey("custom_worlds.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # 游戏状态
     points = Column(Integer, default=0)
@@ -357,3 +359,36 @@ class PaymentOrder(Base):
     __table_args__ = (
         Index("ix_payment_orders_status_created", "status", "created_at"),
     )
+
+
+class CustomWorld(Base):
+    """玩家自建世界：只有创建者本人可见（和自定义角色同一套可见性），审核通过后可玩。
+
+    timelines / characters 用 JSON 存：结构由 API 层校验，不设子表
+    （世界是整块提交整块审核的，拆子表只会多两张没有独立生命周期的表）。
+    characters 里带 mission / initial_choices：创建时预生成，开局零等待。
+    """
+
+    __tablename__ = "custom_worlds"
+    __table_args__ = (
+        UniqueConstraint("user_id", "name", name="uq_custom_worlds_user_name"),
+        Index("ix_custom_worlds_status", "status"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(String(40), nullable=False)
+    tagline = Column(String(60), nullable=True)
+    worldview = Column(Text, nullable=False)
+    timelines = Column(JSON, nullable=False, default=list)
+    characters = Column(JSON, nullable=False, default=list)
+    # pending_review / approved / rejected / takedown
+    status = Column(String(20), nullable=False, default="pending_review", server_default="pending_review")
+    review_category = Column(String(40), nullable=True)
+    review_reason = Column(String(200), nullable=True)
+    reviewed_by = Column(String(40), nullable=True)
+    reviewed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=now_cn)
+    updated_at = Column(DateTime, default=now_cn, onupdate=now_cn)
+
+    user = relationship("User")

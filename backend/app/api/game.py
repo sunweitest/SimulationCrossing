@@ -42,6 +42,23 @@ def _campaign_list_fields(session) -> dict:
     }
 
 
+async def _attach_custom_world(db, game_session, character_info: dict) -> dict:
+    """自建世界：把世界观拼成提示词片段挂到 character_info["world_setting"]。
+
+    世界被删 / 被下架 / 未过审就不注入（老存档还能玩，但退回通用设定）。
+    """
+    if not getattr(game_session, "custom_world_id", None):
+        return character_info
+    world = await db.get(CustomWorld, game_session.custom_world_id)
+    if not world or world.status != "approved":
+        return character_info
+    tl = find_timeline(world.timelines or [], game_session.timeline)
+    character_info["world_setting"] = world_setting_text(
+        world.name, world.tagline or "", world.worldview, tl
+    )
+    return character_info
+
+
 def _campaign_view(pack: dict, state: dict) -> dict:
     """下发给前端的战役视图：只有公开进度，不含 NPC 私密目标。"""
     beat = campaign_beat_of(pack, state) or {}
@@ -85,7 +102,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, delete
 from app.core.database import get_db
 from app.api.deps import get_current_user, get_current_active_user
-from app.models.models import User, GameSession, SceneHistory, ChoiceHistory, NovelConfig, TimelineConfig
+from app.models.models import User, GameSession, SceneHistory, ChoiceHistory, NovelConfig, TimelineConfig, CustomWorld
+from app.services.custom_world import find_timeline, world_setting_text
 from app.schemas.schemas import (
     GameSessionCreate, GameSessionResponse, UserAction,
     Scene, GameStateResponse, GameSessionListItem,
@@ -323,6 +341,37 @@ async def create_game_session(
     if mode not in ("fun", "pro"):
         raise HTTPException(status_code=400, detail="mode 只能是 fun 或 pro")
 
+    # 自建世界：校验归属 + 审核状态；角色/时间节点从世界里取（不信任前端传的内容）
+    custom_world_row = None
+    custom_world_char = None
+    custom_world_tl = None
+    if data.custom_world_id:
+        if current_user is None:
+            raise HTTPException(status_code=401, detail="请先登录再玩自建世界")
+        custom_world_row = await db.get(CustomWorld, data.custom_world_id)
+        if not custom_world_row or custom_world_row.user_id != current_user.id:
+            raise HTTPException(status_code=404, detail="世界不存在")
+        if custom_world_row.status != "approved":
+            raise HTTPException(status_code=400, detail="这个世界还没通过审核，先回去看看审核结果")
+        if mode != "fun":
+            raise HTTPException(status_code=400, detail="自建世界暂只开放娱乐模式")
+        for c in (custom_world_row.characters or []):
+            if (c or {}).get("name") == character.name:
+                custom_world_char = c
+                break
+        if not custom_world_char:
+            raise HTTPException(status_code=400, detail="这个世界里没有这个角色")
+        custom_world_tl = find_timeline(custom_world_row.timelines or [], character.timeline)
+        if not custom_world_tl:
+            raise HTTPException(status_code=400, detail="这个世界里没有这个时间节点")
+        character.novel = custom_world_row.name
+        character.character_type = "custom"
+        g = custom_world_char.get("gender") or "男"
+        character.gender = {"男": "男性", "女": "女性"}.get(g, g)
+        character.age = custom_world_char.get("age") or character.age
+        character.rank = custom_world_char.get("rank") or character.rank
+        character.background = custom_world_char.get("background") or character.background
+
     # 战役模式：内容来自 content/campaigns/<id>.json，开局即专业模式
     pack = None
     campaign_state = None
@@ -441,6 +490,7 @@ async def create_game_session(
         character_type=character.character_type,
         mode=mode,
         is_trial=trial_granted,
+        custom_world_id=custom_world_row.id if custom_world_row else None,
         campaign_id=(pack or {}).get("id") if pack else None,
         campaign_version=int(pack.get("version") or 1) if pack else None,
         campaign_state=campaign_state,
@@ -448,6 +498,8 @@ async def create_game_session(
         achievements=[]
     )
     mission_def = (character_info or {}).get("mission")
+    if not mission_def and custom_world_char:
+        mission_def = custom_world_char.get("mission")
     if not mission_def and character.character_type != "preset":
         # 自定义角色：按姓名/身份/背景现拟一条使命
         mission_def = await GameService.generate_custom_mission({
@@ -473,7 +525,7 @@ async def create_game_session(
     # 自定义角色：开局现拟三条行动（失败回退通用三条，不阻塞开局）
     initial_choices = GameService.DEFAULT_INITIAL_CHOICES
     if not (character.character_type == "preset" and character_info):
-        initial_choices = await GameService.generate_custom_choices({
+        choices_ctx = {
             "name": session_character["name"],
             "rank": session_character["rank"],
             "age": session_character["age"],
@@ -481,7 +533,13 @@ async def create_game_session(
             "background": session_character.get("background") or "",
             "novel": character.novel,
             "timeline": character.timeline,
-        })
+        }
+        if custom_world_row:
+            choices_ctx["world_setting"] = world_setting_text(
+                custom_world_row.name, custom_world_row.tagline or "", custom_world_row.worldview, custom_world_tl
+            )
+            choices_ctx["scene"] = (custom_world_tl or {}).get("opening_scene") or ""
+        initial_choices = await GameService.generate_custom_choices(choices_ctx)
 
     # 创建初始场景
     if character.character_type == "preset" and character_info:
@@ -492,8 +550,10 @@ async def create_game_session(
         }
         game_session.achievements.append(f"成为{session_character['name']}")
     else:
+        opening = (custom_world_tl or {}).get("opening_scene") if custom_world_tl else ""
+        scene_text = opening or f"你穿越到了{character.novel}的{character.timeline}时期，成为了{character.rank}。你需要决定下一步的行动"
         initial_scene = {
-            "scene_description": f"你穿越到了{character.novel}的{character.timeline}时期，成为了{character.rank}。你需要决定下一步的行动",
+            "scene_description": scene_text,
             "choices": initial_choices,
             "game_update": {"points_awarded": 0, "new_achievement": "穿越开始"}
         }
@@ -643,6 +703,8 @@ async def perform_action(
         else:
             logger.warning("ACTION: 预设角色信息未找到 novel=%s name=%s timeline=%s",
                            game_session.novel, game_session.character_name, game_session.timeline)
+
+    character_info = await _attach_custom_world(db, game_session, character_info)
 
     # 构建对话上下文（含自动压缩逻辑）
     context = await GameService.build_conversation_history(
@@ -920,6 +982,8 @@ async def perform_action_stream(
         )
         if preset_info:
             character_info["dynamic_background"] = preset_info.get("dynamic_background")
+
+    character_info = await _attach_custom_world(db, game_session, character_info)
 
     context = await GameService.build_conversation_history(
         db,
