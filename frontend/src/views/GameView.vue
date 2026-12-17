@@ -456,6 +456,11 @@
             </div>
           </div>
 
+          <div v-if="worldIntro" class="sidebar-section">
+            <h3>📖 世界简介</h3>
+            <p class="sidebar-intro">{{ worldIntro }}</p>
+          </div>
+
           <div class="sidebar-section">
             <h3>🏅 成就列表</h3>
             <ul class="achievement-list">
@@ -559,6 +564,19 @@ const showProfile = ref(false)
 const playerAvatar = ref('')
 const showQuotaModal = ref(false)
 const playerName = computed(() => gameStore.currentSession?.character_name || '我')
+
+// 世界简介：按当前对局的世界名，从 /api/game/novels 的 intro 取（自建世界没有就是空）
+const worldIntros = ref({})
+const worldIntro = computed(() => worldIntros.value[gameStore.currentSession?.novel] || '')
+const loadWorldIntros = async () => {
+  if (Object.keys(worldIntros.value).length) return
+  try {
+    const list = await gameAPI.getNovels()
+    const map = {}
+    ;(list || []).forEach((n) => { if (n.intro) map[n.novel_name] = n.intro })
+    worldIntros.value = map
+  } catch (e) { /* 简介加载失败不影响游戏 */ }
+}
 const playerInitial = computed(() => (playerName.value || '我').trim().slice(0, 1))
 const profileRank = computed(() => gameStore.currentSession?.character_rank || '身份未定')
 const playerGender = computed(() => gameStore.currentSession?.character_gender || '—')
@@ -1196,6 +1214,7 @@ onBeforeUnmount(() => {
 
 onMounted(async () => {
   loadQuota()
+  loadWorldIntros()
   const sessionId = route.params.id
 
   if (sessionId) {
@@ -2900,4 +2919,11 @@ const backToHome = () => {
 }
 .pay-error { margin: 6px 0 0; font-size: 0.8rem; color: #ff8a80; }
 .pay-ok { margin: 6px 0 0; font-size: 0.8rem; color: #8bd17c; }
+.sidebar-intro {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: pre-wrap;
+}
 </style>

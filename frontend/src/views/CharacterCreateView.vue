@@ -189,6 +189,12 @@
             <button class="change-world" @click="backToWorlds">↺ 换世界</button>
           </div>
 
+          <!-- 世界简介：进世界先看明白这是什么作品 / 什么时代，避免误解 -->
+          <div v-if="currentIntro" class="world-intro">
+            <span class="world-intro-label">📖 世界简介</span>
+            <p class="world-intro-text">{{ currentIntro }}</p>
+          </div>
+
           <!-- 2A：选角色 -->
           <template v-if="!selectedChar">
             <h2>选择你要成为的人</h2>
@@ -577,6 +583,12 @@ const displayWorldImage = computed(() => {
   }
   const meta = currentWorldImage.value
   return { src: meta.src, css: bgLayers(form.value.novel) }
+})
+
+// 当前世界的简介（来自 /api/game/novels 的 intro；后台未填就没有）
+const currentIntro = computed(() => {
+  const hit = novelsData.value.find(n => n.novel_name === form.value.novel)
+  return (hit && hit.intro) || ''
 })
 
 // 世界卡片数据（优先用接口返回的小说列表，接口挂了用硬编码兜底）
@@ -2290,7 +2302,33 @@ textarea.input {
 
 .world-reviews span { color: rgba(255, 255, 255, 0.72); }
 
+
+
 .world-reviews:hover { border-color: rgba(240, 192, 64, 0.75); background: rgba(240, 192, 64, 0.16); }
+
+/* 世界简介（选角色页顶部） */
+.world-intro {
+  margin: -0.4rem 0 1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(12, 14, 20, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.world-intro-label {
+  display: inline-block;
+  margin-bottom: 0.3rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.5px;
+  color: #ffd479;
+}
+
+.world-intro-text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.78);
+}
 
 /* 自建世界入口 */
 .custom-world-entry {

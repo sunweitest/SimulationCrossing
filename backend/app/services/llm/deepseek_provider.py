@@ -605,11 +605,23 @@ DAILY_METADATA_SYSTEM_PROMPT = """你是当代生活互动小说的规则裁判�
 
 
 def _world_block(character_info: Dict) -> str:
-    """自建世界的设定块（没有就返回空串）。放在 system prompt 末尾，带「不得覆盖规则」声明。"""
-    ws = (character_info or {}).get("world_setting")
-    if not ws:
-        return ""
-    return "\n\n" + str(ws)
+    """附在 system prompt 末尾的背景块：官方世界简介 + 自建世界设定，都没有就返回空串。
+
+    世界简介只作「原著主旨 / 时代气质」的背景提示（自然体现、不要生硬复述或说教），
+    不改变现有系统规则；自建世界设定块自带「不得覆盖以上规则」声明。
+    """
+    info = character_info or {}
+    parts = []
+    intro = info.get("world_intro")
+    if intro:
+        parts.append(
+            "【世界简介（帮助把握原著主旨与时代气质：写剧情时自然体现，不要生硬复述，也不要变成说教）】\n"
+            + str(intro)
+        )
+    ws = info.get("world_setting")
+    if ws:
+        parts.append(str(ws))
+    return ("\n\n" + "\n\n".join(parts)) if parts else ""
 
 
 def _select_system_prompt(novel: Optional[str]) -> str:

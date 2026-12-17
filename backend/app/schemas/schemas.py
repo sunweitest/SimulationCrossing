@@ -382,5 +382,7 @@ class NovelTimelineResponse(BaseModel):
     novel_id: int
     novel_name: str
     description: Optional[str] = None
+    # 世界简介：大白话讲清这是什么作品/时代、主旨与常见误解（前端展示 + 注入 prompt）
+    intro: Optional[str] = None
     timelines: List[str] = []
     pro_available: bool = False

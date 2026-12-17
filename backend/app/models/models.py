@@ -191,6 +191,8 @@ class NovelConfig(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, unique=True, nullable=False, index=True)
     description = Column(Text, nullable=True)
+    # 世界简介（1-3 句大白话：这是什么作品/时代、主旨、别误解什么；用于界面展示与 prompt 背景）
+    intro = Column(Text, nullable=True)
     sort_order = Column(Integer, default=0)
     # 下架：不删内容、不进世界列表、不进 sitemap，老存档仍可继续玩
     is_active = Column(Boolean, default=True, nullable=False, server_default="true")

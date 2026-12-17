@@ -43,11 +43,19 @@ def _campaign_list_fields(session) -> dict:
 
 
 async def _attach_custom_world(db, game_session, character_info: dict) -> dict:
-    """自建世界：把世界观拼成提示词片段挂到 character_info["world_setting"]。
+    """给 system prompt 挂背景：自建世界挂 world_setting，官方世界挂 world_intro。
 
     世界被删 / 被下架 / 未过审就不注入（老存档还能玩，但退回通用设定）。
     """
     if not getattr(game_session, "custom_world_id", None):
+        # 官方世界：把「世界简介」交给模型当作主旨/时代基调的背景（不作硬性指令）
+        novel = (character_info or {}).get("novel") or getattr(game_session, "novel", None)
+        if novel:
+            row = (
+                await db.execute(select(NovelConfig.intro).where(NovelConfig.name == novel))
+            ).first()
+            if row and row[0]:
+                character_info["world_intro"] = row[0]
         return character_info
     world = await db.get(CustomWorld, game_session.custom_world_id)
     if not world or world.status != "approved":
@@ -219,6 +227,7 @@ async def get_novels(db: AsyncSession = Depends(get_db)):
             novel_id=n.id,
             novel_name=n.name,
             description=n.description,
+            intro=getattr(n, "intro", None),
             timelines=[t.name for t in sorted(n.timelines, key=lambda x: x.sort_order)],
             pro_available=enabled_for(n.name),
         )

@@ -144,7 +144,12 @@ async def import_world(path: Path, dry_run: bool = False, prune: bool = False) -
     async with AsyncSessionLocal() as db:
         novel = (await db.execute(select(NovelConfig).where(NovelConfig.name == name))).scalar_one_or_none()
         if novel is None:
-            novel = NovelConfig(name=name, description=data.get("description"), sort_order=data.get("sort_order", 0))
+            novel = NovelConfig(
+                name=name,
+                description=data.get("description"),
+                intro=data.get("intro"),
+                sort_order=data.get("sort_order", 0),
+            )
             db.add(novel)
             await db.flush()
             stats["novel"] = "created"
@@ -155,6 +160,9 @@ async def import_world(path: Path, dry_run: bool = False, prune: bool = False) -
             # （用户手工排好的顺序就这样丢过一次）。新世界用 JSON 的 sort_order 建就行。
             if data.get("description"):
                 novel.description = data["description"]
+            # 世界简介：JSON 里有就同步（后台没提供编辑入口，JSON 是唯一来源）
+            if data.get("intro"):
+                novel.intro = data["intro"]
             stats["novel"] = "updated"
 
         # 时间线
