@@ -126,7 +126,7 @@
           <div class="suggest-box">
             <div class="suggest-title">
               <strong>没看到想去的？自己写一个</strong>
-              <span v-if="authStore.isAuthenticated">世界名 + 一两句背景与人物</span>
+              <span v-if="authStore.isAuthenticated">世界名 + 一两句背景与人物（提交后经内容审核，低俗、恐怖惊悚题材不收录）</span>
               <span v-else>提交需要登录，点赞不用</span>
             </div>
 

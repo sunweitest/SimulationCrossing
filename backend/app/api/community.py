@@ -26,6 +26,7 @@ from app.models.models import (
 from app.core.timeutil import now_cn
 from datetime import timedelta
 from app.services.quota import client_ip
+from app.services.moderation import check_suggestion
 
 router = APIRouter(prefix="/api/community", tags=["社区"])
 
@@ -379,6 +380,19 @@ async def create_suggestion(
     ).scalar_one()
     if open_count >= SUGGESTION_MAX_OPEN:
         raise HTTPException(status_code=400, detail=f"你已经排队了 {SUGGESTION_MAX_OPEN} 个，等作者先处理")
+
+    # 内容审核（qwen-plus + 本地词表）：低俗、恐怖惊悚、暴力血腥、广告等一律不收
+    verdict = await check_suggestion(f"{title}\n{summary}")
+    if verdict["verdict"] == "violation":
+        raise HTTPException(
+            status_code=400,
+            detail=f"提交未通过审核：{verdict.get('reason') or '内容不符合规范'}。低俗、恐怖惊悚等题材不会收录，换个方向再提吧",
+        )
+    if verdict["verdict"] != "clean":
+        raise HTTPException(
+            status_code=503,
+            detail="审核服务暂时不可用，稍后再提交（内容没有丢，等会儿再点一次）",
+        )
 
     item = WorldSuggestion(user_id=user.id, title=title, summary=summary)
     db.add(item)
