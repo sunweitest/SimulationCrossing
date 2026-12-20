@@ -32,14 +32,14 @@ router = APIRouter(prefix="/api/community", tags=["社区"])
 
 # 候选题材：还没有做、但用户可能想要的
 VOTE_CANDIDATES = [
-    {"name": "聊斋志异", "hint": "志怪短篇，一局一个故事"},
-    {"name": "隋唐演义", "hint": "瓦岗英雄、隋末群雄"},
-    {"name": "镜花缘", "hint": "海外奇国，荒诞风物"},
-    {"name": "楚汉争霸", "hint": "项羽刘邦，四年定天下"},
-    {"name": "南宋抗金", "hint": "岳家军与十二道金牌"},
-    {"name": "丧尸末日", "hint": "城市群感染，生存与人性"},
-    {"name": "蒸汽朋克上海滩", "hint": "1930 年代 + 机械改造"},
-    {"name": "克苏鲁·民国诡事", "hint": "旧上海 + 不可名状"},
+    {"name": "商鞅变法", "hint": "前 356 秦国朝堂：变法还是守旧"},
+    {"name": "张骞出使西域", "hint": "前 138 被扣匈奴：使命与去留"},
+    {"name": "昭君出塞", "hint": "前 33 长安：谁去，换数十年边关"},
+    {"name": "玄武门之变", "hint": "626 长安：兄弟一战的清晨"},
+    {"name": "澶渊之盟", "hint": "1004 澶州：岁币换百年和平"},
+    {"name": "土木堡之变", "hint": "1449 京师：南迁还是死守"},
+    {"name": "虎门销烟", "hint": "1839 广州：钦差与洋商对峙"},
+    {"name": "马关谈判", "hint": "1895 马关：赔款、割地，签不签"},
 ]
 
 
@@ -212,7 +212,12 @@ async def list_world_votes(
         for c in VOTE_CANDIDATES
     ]
     items.sort(key=lambda x: -x["votes"])
-    return {"candidates": items, "my_votes": sorted(mine), "total_votes": sum(counts.values())}
+    # 只统计当前候选的票（旧候选改名/下架后的历史票不计入总数）
+    return {
+        "candidates": items,
+        "my_votes": sorted(mine),
+        "total_votes": sum(i["votes"] for i in items),
+    }
 
 
 @router.post("/world-vote", summary="给世界投票")
