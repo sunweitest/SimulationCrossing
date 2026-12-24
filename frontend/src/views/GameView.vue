@@ -2612,6 +2612,7 @@ const backToHome = () => {
 
 /* ===== 玩家头像与角色卡 ===== */
 .player-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2619,12 +2620,50 @@ const backToHome = () => {
   height: 34px;
   margin-right: 10px;
   padding: 0;
-  border: 1px solid rgba(255, 215, 150, 0.45);
+  border: 1px solid rgba(255, 215, 150, 0.55);
   border-radius: 50%;
   background: rgba(10, 10, 25, 0.35);
   cursor: pointer;
-  overflow: hidden;
+  /* 头像要露出一圈动画边框，所以不能把溢出裁掉（头像自己再圆角） */
+  overflow: visible;
   transition: transform 0.18s, border-color 0.18s;
+}
+
+/* 可点击提示：外圈一条缓慢旋转的金色弧光 */
+.player-chip::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(240, 192, 64, 0) 0deg,
+    rgba(240, 192, 64, 0.18) 50deg,
+    rgba(255, 226, 150, 0.95) 140deg,
+    rgba(240, 192, 64, 0.3) 210deg,
+    rgba(240, 192, 64, 0) 300deg,
+    rgba(240, 192, 64, 0) 360deg
+  );
+  animation: avatar-ring-spin 3.6s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 轻微的呼吸光晕，隔几秒提示一次「这里能点」 */
+.player-chip::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(240, 192, 64, 0.42);
+  animation: avatar-halo-pulse 2.8s ease-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.player-chip > * {
+  position: relative;
+  z-index: 1;
 }
 
 .player-chip:hover {
@@ -2632,20 +2671,47 @@ const backToHome = () => {
   border-color: #e8cf9a;
 }
 
+.player-chip:hover::before {
+  animation-duration: 1.5s;
+}
+
+.player-chip:hover::after {
+  animation-duration: 1.2s;
+}
+
 .player-avatar {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  border-radius: 50%;
 }
 
 .player-avatar-fallback {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
   font-size: 0.95rem;
   color: #f0e6d3;
   background: linear-gradient(135deg, rgba(201, 162, 39, 0.55), rgba(80, 62, 30, 0.65));
+}
+
+@keyframes avatar-ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes avatar-halo-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(240, 192, 64, 0.42); }
+  70% { box-shadow: 0 0 0 6px rgba(240, 192, 64, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(240, 192, 64, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-chip::before,
+  .player-chip::after { animation: none; }
 }
 
 .profile-modal {
