@@ -276,6 +276,33 @@ async def get_my_quota(
 
 
 BAN_MESSAGE = "账号因发布违规内容已被封禁。如有异议请联系作者 QQ 1306344250 申诉。"
+ACTION_REJECT_MESSAGE = "这段行动没通过内容审核，换个说法再试试。"
+ACTION_FLAG_LIMIT = 3
+ACTION_FLAG_WINDOW = 24 * 3600
+
+
+async def _record_action_flag(user_id: int) -> int:
+    """24 小时内累计的审核命中次数（Redis，从第一次命中起算 24h）。
+
+    Redis 不可用时返回 1：只拦这一条行动、不封号，避免误伤。
+    """
+    client = redis.Redis(
+        host=settings.REDIS_HOST,
+        port=settings.REDIS_PORT,
+        db=settings.REDIS_DB,
+        decode_responses=True,
+    )
+    try:
+        key = f"action_flag:{user_id}"
+        n = int(await client.incr(key))
+        if n == 1 or (await client.ttl(key)) < 0:
+            await client.expire(key, ACTION_FLAG_WINDOW)
+        return n
+    except RedisError as exc:
+        logger.warning("ACTION_FLAG_UNAVAILABLE: user_id=%s %s", user_id, exc)
+        return 1
+    finally:
+        await client.aclose()
 
 
 def _is_free_action(game_session, action_text: str) -> bool:
@@ -314,16 +341,34 @@ async def _guard_free_action(db, game_session, action_text: str, current_user):
     if not flagged:
         return cost
 
-    from datetime import datetime
-    if current_user is not None:
+    # 第一次只拦这一条行动，24 小时内累计 3 次才封号
+    strikes = 1 if current_user is None else await _record_action_flag(current_user.id)
+    if current_user is not None and strikes >= ACTION_FLAG_LIMIT:
+        from datetime import datetime
         current_user.is_active = False
         current_user.banned_at = datetime.now()
         current_user.ban_reason = f"{category}:{reason}"[:200]
         await db.commit()
-        logger.warning("ACCOUNT_BANNED: user_id=%s category=%s reason=%.60s",
-                       current_user.id, category, reason)
-    raise HTTPException(status_code=403, detail={
-        "code": "account_banned", "message": BAN_MESSAGE, "contact_qq": "1306344250"})
+        # 封禁后清掉计数，解封后重新计数
+        try:
+            cl = redis.Redis(host=settings.REDIS_HOST, port=settings.REDIS_PORT,
+                             db=settings.REDIS_DB, decode_responses=True)
+            await cl.delete(f"action_flag:{current_user.id}")
+            await cl.aclose()
+        except RedisError as exc:
+            logger.warning("ACTION_FLAG_CLEAR_FAILED: %s", exc)
+        logger.warning("ACCOUNT_BANNED: user_id=%s category=%s strikes=%s reason=%.60s",
+                       current_user.id, category, strikes, reason)
+        raise HTTPException(status_code=403, detail={
+            "code": "account_banned", "message": BAN_MESSAGE, "contact_qq": "1306344250"})
+
+    logger.info("ACTION_REJECTED: user_id=%s category=%s strikes=%s/%s reason=%.60s",
+                current_user.id if current_user else None, category, strikes,
+                ACTION_FLAG_LIMIT, reason)
+    raise HTTPException(status_code=400, detail={
+        "code": "action_rejected",
+        "message": f"{ACTION_REJECT_MESSAGE}（24 小时内第 {strikes}/{ACTION_FLAG_LIMIT} 次，满 {ACTION_FLAG_LIMIT} 次会封禁账号）",
+        "strikes": strikes, "limit": ACTION_FLAG_LIMIT})
 
 
 def _apply_free_cost(new_scene, cost: int):

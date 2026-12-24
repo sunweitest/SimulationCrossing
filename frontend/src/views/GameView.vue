@@ -1320,6 +1320,18 @@ const performAction = async (action) => {
       error.value = ''
       bannedNotice.value = true
       authStore.logout?.()
+    } else if (detailCode === 'action_rejected') {
+      // 审核未通过：只拦这一条行动，把原话放回输入框方便改写成别的说法
+      error.value = err.response.data.detail.message || '这段行动没通过内容审核，换个说法再试试。'
+      if (action) {
+        customAction.value = action
+        await nextTick()
+        if (actionTextarea.value) {
+          actionTextarea.value.style.height = 'auto'
+          actionTextarea.value.style.height = `${actionTextarea.value.scrollHeight}px`
+          actionTextarea.value.focus()
+        }
+      }
     } else if (detailCode === 'not_enough_points') {
       error.value = err.response.data.detail.message || '积分不足，先点选项攒积分'
     } else if (err.response?.status === 429) {
