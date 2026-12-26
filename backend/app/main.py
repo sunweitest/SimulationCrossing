@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import close_db, init_db
-from app.api import auth, game, admin, community, custom_characters, share, payments, custom_worlds, world_reviews, community_worlds
+from app.api import auth, game, admin, community, custom_characters, share, payments, custom_worlds, world_reviews, community_worlds, custom_timelines
 from app.middleware.rate_limit import RateLimitMiddleware
 from contextlib import asynccontextmanager
 
@@ -170,6 +170,7 @@ app.include_router(share.owner_router)
 app.include_router(share.site_router)
 app.include_router(payments.router, prefix="/api/payments", tags=["付款"])
 app.include_router(custom_worlds.router)
+app.include_router(custom_timelines.router)
 
 
 @app.get("/", tags=["系统"], summary="服务元信息")

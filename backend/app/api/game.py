@@ -70,6 +70,25 @@ async def _attach_custom_world(db, game_session, character_info: dict) -> dict:
     return character_info
 
 
+async def _attach_custom_timeline(db, game_session, character_info: dict) -> dict:
+    """给 system prompt 挂「时间节点设定」（玩家自建，仅本人可用）。
+
+    节点被删 / 未过审就不注入（老存档还能玩，但退回通用设定）。
+    """
+    tid = getattr(game_session, "custom_timeline_id", None)
+    if not tid:
+        return character_info
+    row = await db.get(CustomTimeline, tid)
+    if not row or row.status != "approved":
+        return character_info
+    if game_session.user_id is not None and row.user_id != game_session.user_id:
+        return character_info
+    character_info["timeline_setting"] = timeline_setting_text(
+        row.novel, row.name, row.setting, row.opening
+    )
+    return character_info
+
+
 def _campaign_view(pack: dict, state: dict) -> dict:
     """下发给前端的战役视图：只有公开进度，不含 NPC 私密目标。"""
     beat = campaign_beat_of(pack, state) or {}
@@ -113,7 +132,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, delete
 from app.core.database import get_db
 from app.api.deps import get_current_user, get_current_active_user
-from app.models.models import User, GameSession, SceneHistory, ChoiceHistory, NovelConfig, TimelineConfig, CustomWorld
+from app.models.models import User, GameSession, SceneHistory, ChoiceHistory, NovelConfig, TimelineConfig, CustomWorld, CustomTimeline
+from app.services.custom_timeline import timeline_setting_text
 from app.services.custom_world import find_timeline, world_setting_text
 from app.schemas.schemas import (
     GameSessionCreate, GameSessionResponse, UserAction,
@@ -433,6 +453,26 @@ async def create_game_session(
         character.rank = custom_world_char.get("rank") or character.rank
         character.background = custom_world_char.get("background") or character.background
 
+    # 自定义时间节点：仅本人 + 已过审 + 只能配自定义角色 + 不能和自建世界/战役叠加
+    custom_timeline_row = None
+    if data.custom_timeline_id:
+        if current_user is None:
+            raise HTTPException(status_code=401, detail="请先登录再玩自定义时间节点")
+        custom_timeline_row = await db.get(CustomTimeline, data.custom_timeline_id)
+        if not custom_timeline_row or custom_timeline_row.user_id != current_user.id:
+            raise HTTPException(status_code=404, detail="时间节点不存在")
+        if custom_timeline_row.status != "approved":
+            raise HTTPException(status_code=400, detail="这个时间节点还没通过审核，先回去看看审核结果")
+        if data.custom_world_id:
+            raise HTTPException(status_code=400, detail="自建世界已自带时间节点，不能再叠加自定义节点")
+        if data.campaign_id:
+            raise HTTPException(status_code=400, detail="战役不支持自定义时间节点")
+        if character.character_type != "custom":
+            raise HTTPException(status_code=400, detail="自定义时间节点只能搭配自定义角色，预设角色请用官方节点")
+        if character.novel != custom_timeline_row.novel:
+            raise HTTPException(status_code=400, detail="这个时间节点不属于当前世界")
+        character.timeline = custom_timeline_row.name
+
     # 战役模式：内容来自 content/campaigns/<id>.json，开局即专业模式
     pack = None
     campaign_state = None
@@ -552,6 +592,7 @@ async def create_game_session(
         mode=mode,
         is_trial=trial_granted,
         custom_world_id=custom_world_row.id if custom_world_row else None,
+        custom_timeline_id=custom_timeline_row.id if custom_timeline_row else None,
         campaign_id=(pack or {}).get("id") if pack else None,
         campaign_version=int(pack.get("version") or 1) if pack else None,
         campaign_state=campaign_state,
@@ -563,7 +604,7 @@ async def create_game_session(
         mission_def = custom_world_char.get("mission")
     if not mission_def and character.character_type != "preset":
         # 自定义角色：按姓名/身份/背景现拟一条使命
-        mission_def = await GameService.generate_custom_mission({
+        mission_ctx = {
             "name": session_character["name"],
             "rank": session_character["rank"],
             "age": session_character["age"],
@@ -571,7 +612,13 @@ async def create_game_session(
             "background": session_character.get("background") or "",
             "novel": character.novel,
             "timeline": character.timeline,
-        })
+        }
+        if custom_timeline_row:
+            mission_ctx["world_setting"] = timeline_setting_text(
+                custom_timeline_row.novel, custom_timeline_row.name,
+                custom_timeline_row.setting, custom_timeline_row.opening,
+            )
+        mission_def = await GameService.generate_custom_mission(mission_ctx)
     if pack:
         beat0 = campaign_beat_of(pack, campaign_state) or {}
         mission_def = {
@@ -600,6 +647,17 @@ async def create_game_session(
                 custom_world_row.name, custom_world_row.tagline or "", custom_world_row.worldview, custom_world_tl
             )
             choices_ctx["scene"] = (custom_world_tl or {}).get("opening_scene") or ""
+        if custom_timeline_row:
+            choices_ctx["world_setting"] = timeline_setting_text(
+                custom_timeline_row.novel, custom_timeline_row.name,
+                custom_timeline_row.setting, custom_timeline_row.opening,
+            )
+            choices_ctx["scene"] = custom_timeline_row.opening or ""
+            choices_ctx["background"] = (
+                (choices_ctx.get("background") or "")
+                + "\n时间节点：" + custom_timeline_row.name
+                + "；节点设定：" + (custom_timeline_row.setting or "")[:300]
+            )
         initial_choices = await GameService.generate_custom_choices(choices_ctx)
 
     # 创建初始场景
@@ -612,6 +670,8 @@ async def create_game_session(
         game_session.achievements.append(f"成为{session_character['name']}")
     else:
         opening = (custom_world_tl or {}).get("opening_scene") if custom_world_tl else ""
+        if not opening and custom_timeline_row:
+            opening = custom_timeline_row.opening or ""
         scene_text = opening or f"你穿越到了{character.novel}的{character.timeline}时期，成为了{character.rank}。你需要决定下一步的行动"
         initial_scene = {
             "scene_description": scene_text,
@@ -723,7 +783,7 @@ async def perform_action(
 
     # 验证会话所有权（如果用户已登录）
     await _claim_anonymous_session(db, game_session, current_user)
-    if current_user and game_session.user_id != current_user.id:
+    if game_session.user_id is not None and (current_user is None or game_session.user_id != current_user.id):
         logger.warning("ACTION: 权限拒绝 session_id=%d owner=%s requester=%s",
                        action_data.game_session_id, game_session.user_id, current_user.id)
         raise HTTPException(
@@ -769,6 +829,7 @@ async def perform_action(
                            game_session.novel, game_session.character_name, game_session.timeline)
 
     character_info = await _attach_custom_world(db, game_session, character_info)
+    character_info = await _attach_custom_timeline(db, game_session, character_info)
 
     # 构建对话上下文（含自动压缩逻辑）
     context = await GameService.build_conversation_history(
@@ -1007,7 +1068,7 @@ async def perform_action_stream(
         )
 
     await _claim_anonymous_session(db, game_session, current_user)
-    if current_user and game_session.user_id != current_user.id:
+    if game_session.user_id is not None and (current_user is None or game_session.user_id != current_user.id):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="无权访问此游戏会话",
@@ -1048,6 +1109,7 @@ async def perform_action_stream(
             character_info["dynamic_background"] = preset_info.get("dynamic_background")
 
     character_info = await _attach_custom_world(db, game_session, character_info)
+    character_info = await _attach_custom_timeline(db, game_session, character_info)
 
     context = await GameService.build_conversation_history(
         db,
@@ -1361,7 +1423,7 @@ async def get_game_session(
 
     # 验证会话所有权
     await _claim_anonymous_session(db, game_session, current_user)
-    if current_user and game_session.user_id != current_user.id:
+    if game_session.user_id is not None and (current_user is None or game_session.user_id != current_user.id):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="无权访问此游戏会话"
@@ -1560,7 +1622,7 @@ async def list_turns(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="游戏会话不存在")
 
     await _claim_anonymous_session(db, game_session, current_user)
-    if current_user and game_session.user_id != current_user.id:
+    if game_session.user_id is not None and (current_user is None or game_session.user_id != current_user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权访问此游戏会话")
 
     scenes = (await db.execute(
@@ -1610,7 +1672,7 @@ async def rewind_session(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="游戏会话不存在")
 
     await _claim_anonymous_session(db, game_session, current_user)
-    if current_user and game_session.user_id != current_user.id:
+    if game_session.user_id is not None and (current_user is None or game_session.user_id != current_user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权访问此游戏会话")
 
     scenes = (await db.execute(

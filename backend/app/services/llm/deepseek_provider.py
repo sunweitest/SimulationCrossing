@@ -621,6 +621,9 @@ def _world_block(character_info: Dict) -> str:
     ws = info.get("world_setting")
     if ws:
         parts.append(str(ws))
+    ts = info.get("timeline_setting")
+    if ts:
+        parts.append(str(ts))
     return ("\n\n" + "\n\n".join(parts)) if parts else ""
 
 

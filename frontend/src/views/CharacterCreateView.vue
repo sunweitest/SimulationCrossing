@@ -305,12 +305,106 @@
                   v-for="t in charTimelines"
                   :key="t.name"
                   class="tl-card"
-                  :class="{ active: form.timeline === t.name }"
-                  @click="form.timeline = t.name"
+                  :class="{ active: form.timeline === t.name && !form.customTimelineId }"
+                  @click="pickOfficialTimeline(t)"
                 >
                   <strong>{{ t.name }}</strong>
                   <span>{{ t.background }}</span>
                 </button>
+              </div>
+            </div>
+
+            <!-- 我的时间节点：只有自己能看见，只能配自定义角色 -->
+            <div v-if="characterType === 'custom'" class="my-tls">
+              <div class="my-tls-head">
+                <p class="my-chars-title">我的时间节点 · 只有你能看见</p>
+                <button
+                  v-if="authStore.isAuthenticated && !showTimelineForm"
+                  type="button"
+                  class="tl-new-btn"
+                  @click="openTimelineForm()"
+                >＋ 创建我的时间节点</button>
+              </div>
+              <p v-if="!authStore.isAuthenticated" class="my-tls-hint">
+                登录后可以为这个世界写自己的时间节点（仅自己可见，只能配自定义角色）。
+                <router-link :to="{ path: '/login', query: { redirect: route.fullPath } }">去登录</router-link>
+              </p>
+              <p v-else-if="!myTimelines.length && !showTimelineForm" class="my-tls-hint">
+                还没有：写清「哪一刻、在哪里、眼前什么事」，就能从这里开局。
+              </p>
+              <div v-if="myTimelines.length" class="my-tls-row">
+                <div
+                  v-for="t in myTimelines"
+                  :key="t.id"
+                  class="my-tl"
+                  :class="{ active: form.customTimelineId === t.id, disabled: t.status !== 'approved' }"
+                >
+                  <button
+                    type="button"
+                    class="my-tl-main"
+                    :disabled="t.status !== 'approved'"
+                    @click="selectMyTimeline(t)"
+                  >
+                    <strong>{{ t.name }}</strong>
+                    <span v-if="t.status === 'approved'">审核通过 · {{ (t.opening || t.setting || '').slice(0, 28) }}</span>
+                    <span v-else-if="t.status === 'pending_review'" class="tl-status pending">待审核</span>
+                    <span v-else class="tl-status rejected">未通过：{{ t.review_reason || '内容不符合规范' }}</span>
+                  </button>
+                  <button type="button" class="my-char-act" title="修改" @click.stop="openTimelineForm(t)">✎</button>
+                  <button
+                    v-if="t.status !== 'approved'"
+                    type="button"
+                    class="my-char-act"
+                    title="重新审核"
+                    :disabled="timelineSaving"
+                    @click.stop="recheckTimeline(t)"
+                  >⟳</button>
+                  <button type="button" class="my-char-act danger" title="删除" @click.stop="deleteTimeline(t)">✕</button>
+                </div>
+              </div>
+
+              <div v-if="showTimelineForm" class="tl-form">
+                <div class="input-group">
+                  <label>节点名称<span class="label-hint">2–12 字</span></label>
+                  <input
+                    v-model="timelineForm.name"
+                    type="text"
+                    class="input"
+                    maxlength="12"
+                    placeholder="例如：武松娶亲、梁山招安前夜"
+                  />
+                </div>
+                <div class="input-group">
+                  <label>节点设定<span class="label-hint">30–600 字</span></label>
+                  <textarea
+                    v-model="timelineForm.setting"
+                    class="input"
+                    rows="4"
+                    maxlength="600"
+                    placeholder="写清：哪一刻、在哪里、眼下什么局势、谁在场。例：武大郎死后三个月，阳谷县，潘金莲独居，武松刚办完丧事，西门庆在暗处盯着，你从灵堂那晚醒来。"
+                  ></textarea>
+                </div>
+                <div class="input-group">
+                  <label>开场白<span class="label-hint">选填，最多 400 字；留空由 AI 生成</span></label>
+                  <textarea
+                    v-model="timelineForm.opening"
+                    class="input"
+                    rows="3"
+                    maxlength="400"
+                    placeholder="留空即可：审核通过后自动生成一段 100–160 字的开场"
+                  ></textarea>
+                </div>
+                <p v-if="timelineFormMsg" class="tl-form-msg" :class="{ err: timelineFormIsErr }">{{ timelineFormMsg }}</p>
+                <div class="tl-form-actions">
+                  <button type="button" class="tl-save" :disabled="timelineSaving" @click="saveTimeline">
+                    {{ timelineSaving ? '提交审核中…' : '提交审核' }}
+                  </button>
+                  <button type="button" class="tl-cancel" @click="closeTimelineForm">取消</button>
+                </div>
+                <p class="tl-form-note">
+                  提交后会经过内容审核：低俗、恐怖、违法等不会通过；历史/名著里的婚嫁、宫廷、战争剧情可以写。
+                  通过后只能配「自定义角色」从这里开局，别人看不到。
+                </p>
               </div>
             </div>
           </template>
@@ -438,7 +532,7 @@ import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'
-import { gameAPI, communityAPI, customCharacterAPI, reviewAPI } from '@/api'
+import { gameAPI, communityAPI, customCharacterAPI, customTimelineAPI, reviewAPI } from '@/api'
 import { WORLD_ART, heroOf, thumbOf, captionOf, bgLayers } from '@/utils/worldArt'
 import AuthModal from '@/components/AuthModal.vue'
 import WorldReviews from '@/components/WorldReviews.vue'
@@ -493,7 +587,8 @@ const form = ref({
   age: 25,
   rank: '',
   background: '',
-  starting_points: 0
+  starting_points: 0,
+  customTimelineId: null
 })
 
 // 动态小说/时间节点数据（从 API 加载）
@@ -643,6 +738,7 @@ const previewCharacter = computed(() => {
 
 const resetForNovel = () => {
   form.value.timeline = timelines.value[0] || ''
+  form.value.customTimelineId = null
   selectedPresetCharacter.value = ''
   form.value.name = ''
   form.value.starting_points = 0
@@ -662,6 +758,7 @@ const selectWorld = (novel) => {
   if (!selectedChar.value) {
     loadWorldCharacters()
     loadMyCharacters()
+    loadMyTimelines()
   }
   // 埋点失败不影响进入游戏
   communityAPI.trackWorldClick(novel).catch(() => {})
@@ -693,6 +790,7 @@ const chooseCharacter = (c) => {
   form.value.rank = c.rank || '未知'
   form.value.background = c.background || ''
   form.value.starting_points = c.starting_points || 0
+  form.value.customTimelineId = null
   const wanted = challengeTimeline.value
   const supported = (c.timelines || []).some(t => t.name === wanted)
   form.value.timeline = supported ? wanted : (c.timelines?.[0]?.name || timelines.value[0] || '')
@@ -711,6 +809,129 @@ const loadMyCharacters = async () => {
   }
 }
 
+// ── 我的时间节点（私有，仅本人可见可用）───────────────────────────────
+const myTimelines = ref([])
+const showTimelineForm = ref(false)
+const editingTimelineId = ref(null)
+const timelineSaving = ref(false)
+const timelineFormMsg = ref('')
+const timelineFormIsErr = ref(false)
+const timelineForm = reactive({ name: '', setting: '', opening: '' })
+
+const loadMyTimelines = async () => {
+  if (!authStore.isAuthenticated) {
+    myTimelines.value = []
+    return
+  }
+  try {
+    const data = await customTimelineAPI.list(form.value.novel)
+    myTimelines.value = data?.timelines || []
+  } catch (e) {
+    myTimelines.value = []
+  }
+}
+
+const pickOfficialTimeline = (t) => {
+  form.value.timeline = t.name
+  form.value.customTimelineId = null
+}
+
+const selectMyTimeline = (t) => {
+  if (t.status !== 'approved') return
+  form.value.timeline = t.name
+  form.value.customTimelineId = t.id
+}
+
+const openTimelineForm = (t = null) => {
+  if (!authStore.isAuthenticated) return
+  editingTimelineId.value = t ? t.id : null
+  timelineForm.name = t?.name || ''
+  timelineForm.setting = t?.setting || ''
+  timelineForm.opening = t?.opening || ''
+  timelineFormMsg.value = ''
+  timelineFormIsErr.value = false
+  showTimelineForm.value = true
+}
+
+const closeTimelineForm = () => {
+  showTimelineForm.value = false
+  editingTimelineId.value = null
+  timelineFormMsg.value = ''
+  timelineFormIsErr.value = false
+}
+
+const saveTimeline = async () => {
+  timelineFormMsg.value = ''
+  timelineFormIsErr.value = false
+  const name = timelineForm.name.trim()
+  const setting = timelineForm.setting.trim()
+  if (name.length < 2 || name.length > 12) {
+    timelineFormIsErr.value = true
+    timelineFormMsg.value = '节点名称需要 2–12 个字'
+    return
+  }
+  if (setting.length < 30) {
+    timelineFormIsErr.value = true
+    timelineFormMsg.value = `节点设定至少 30 字（现在 ${setting.length} 字）：写清哪一刻、在哪里、什么局势`
+    return
+  }
+  timelineSaving.value = true
+  try {
+    const payload = {
+      novel: form.value.novel,
+      name,
+      setting,
+      opening: timelineForm.opening.trim(),
+    }
+    const res = editingTimelineId.value
+      ? await customTimelineAPI.update(editingTimelineId.value, payload)
+      : await customTimelineAPI.create(payload)
+    await loadMyTimelines()
+    const saved = res?.timeline
+    timelineFormMsg.value = res?.message || '已提交'
+    timelineFormIsErr.value = saved?.status === 'rejected'
+    if (saved && saved.status === 'approved') {
+      selectMyTimeline(saved)
+      timelineFormMsg.value = ''
+      showTimelineForm.value = false
+      editingTimelineId.value = null
+    }
+  } catch (e) {
+    timelineFormIsErr.value = true
+    timelineFormMsg.value = formatApiError(e)
+  } finally {
+    timelineSaving.value = false
+  }
+}
+
+const recheckTimeline = async (t) => {
+  timelineSaving.value = true
+  try {
+    const res = await customTimelineAPI.recheck(t.id)
+    await loadMyTimelines()
+    if (res?.timeline?.status === 'approved') selectMyTimeline(res.timeline)
+    error.value = res?.message || ''
+  } catch (e) {
+    error.value = formatApiError(e)
+  } finally {
+    timelineSaving.value = false
+  }
+}
+
+const deleteTimeline = async (t) => {
+  if (!confirm(`删除时间节点「${t.name}」？这个操作不会影响已开始的存档。`)) return
+  try {
+    await customTimelineAPI.remove(t.id)
+    myTimelines.value = myTimelines.value.filter((x) => x.id !== t.id)
+    if (form.value.customTimelineId === t.id) {
+      form.value.customTimelineId = null
+      form.value.timeline = timelines.value[0] || ''
+    }
+  } catch (e) {
+    error.value = formatApiError(e)
+  }
+}
+
 const fillCustomForm = (mc) => {
   form.value.name = mc.name || ''
   form.value.gender = mc.gender || '女性'
@@ -725,6 +946,8 @@ const selectMyCharacter = (mc) => {
   selectedChar.value = { custom: true, name: mc.name, timelines: [] }
   fillCustomForm(mc)
   if (!form.value.timeline) form.value.timeline = timelines.value[0] || ''
+  form.value.customTimelineId = null
+  loadMyTimelines()
   step.value = 'character'
 }
 
@@ -753,6 +976,8 @@ const chooseCustom = () => {
   form.value.background = ''
   form.value.starting_points = 0
   form.value.timeline = timelines.value[0] || ''
+  form.value.customTimelineId = null
+  loadMyTimelines()
   step.value = 'character'
 }
 
@@ -1013,9 +1238,13 @@ const startGame = async () => {
       }
     }
 
+    const extra = characterType.value === 'custom' && form.value.customTimelineId
+      ? { custom_timeline_id: form.value.customTimelineId }
+      : {}
     const session = await gameStore.createGameSession(
       characterData,
-      currentProAvailable.value ? createMode.value : 'fun'
+      currentProAvailable.value ? createMode.value : 'fun',
+      extra
     )
     // 必须把 id 带进 URL：否则刷新页面 / 登录回跳都会丢掉会话，被守卫打回主界面
     router.replace(`/game/${session.id}`)
@@ -1716,6 +1945,84 @@ textarea.input {
   padding-right: 4px;
   margin-bottom: 0.5rem;
 }
+
+/* ===== 我的时间节点（私有） ===== */
+.my-tls { margin: 16px 0 4px; padding-top: 14px; border-top: 1px dashed rgba(214, 178, 108, 0.22); }
+.my-tls-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.my-tls-head .my-chars-title { margin: 0; }
+.tl-new-btn {
+  border: 1px solid rgba(214, 178, 108, 0.4);
+  background: rgba(214, 178, 108, 0.12);
+  color: #efe2c6;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tl-new-btn:hover { background: rgba(214, 178, 108, 0.24); }
+.my-tls-hint { margin: 8px 0 0; font-size: 12px; color: rgba(240, 230, 211, 0.55); line-height: 1.6; }
+.my-tls-hint a { color: #e8cf9a; }
+.my-tls-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.my-tl {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid rgba(214, 178, 108, 0.28);
+  border-radius: 10px;
+  background: rgba(214, 178, 108, 0.08);
+  overflow: hidden;
+  max-width: 100%;
+}
+.my-tl.active { border-color: rgba(232, 207, 154, 0.85); background: rgba(214, 178, 108, 0.2); }
+.my-tl.disabled { opacity: 0.85; }
+.my-tl-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  max-width: 260px;
+}
+.my-tl-main:disabled { cursor: not-allowed; }
+.my-tl-main strong { font-size: 13.5px; color: #efe2c6; }
+.my-tl-main span { font-size: 11px; color: rgba(240, 230, 211, 0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; }
+.my-tl-main .tl-status.pending { color: #e8cf9a; }
+.my-tl-main .tl-status.rejected { color: #ffb3b3; white-space: normal; }
+.tl-form {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid rgba(214, 178, 108, 0.22);
+  border-radius: 10px;
+  background: rgba(10, 10, 25, 0.28);
+}
+.tl-form .input-group { margin-bottom: 10px; }
+.tl-form-msg { margin: 4px 0 8px; font-size: 12.5px; color: #cfe8c3; line-height: 1.6; }
+.tl-form-msg.err { color: #ffb3b3; }
+.tl-form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tl-save {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  background: linear-gradient(135deg, rgba(201, 162, 39, 0.9), rgba(232, 207, 154, 0.85));
+  color: #1c1608;
+  font-weight: 600;
+}
+.tl-save:disabled { opacity: 0.6; cursor: not-allowed; }
+.tl-cancel {
+  border: 1px solid rgba(214, 178, 108, 0.3);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  background: transparent;
+  color: rgba(240, 230, 211, 0.8);
+  cursor: pointer;
+}
+.tl-form-note { margin: 10px 0 0; font-size: 11.5px; color: rgba(240, 230, 211, 0.5); line-height: 1.6; }
 
 /* ===== 我的角色（私有） ===== */
 .my-chars { margin: 0 0 18px; }

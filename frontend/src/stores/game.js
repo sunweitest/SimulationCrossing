@@ -9,8 +9,8 @@ export const useGameStore = defineStore('game', () => {
   const mySessions = ref([])
   const isSessionsLoading = ref(false)
 
-  const createGameSession = async (characterData, mode = 'fun') => {
-    const response = await gameAPI.createSession({ character: characterData, mode })
+  const createGameSession = async (characterData, mode = 'fun', extra = {}) => {
+    const response = await gameAPI.createSession({ character: characterData, mode, ...(extra || {}) })
     currentSession.value = response
     return response
   }

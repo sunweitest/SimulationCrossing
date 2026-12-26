@@ -173,6 +173,8 @@ class GameSessionCreate(BaseModel):
     player_role_id: Optional[str] = None
     # 自建世界 id：传了就从该世界取角色/时间节点，并把世界观注入 prompt（只能本人用）
     custom_world_id: Optional[int] = None
+    # 自定义时间节点 id：仅本人可见、审核通过的节点，只能搭配自定义角色（pre 仅支持自定义角色）
+    custom_timeline_id: Optional[int] = None
     mode: Optional[str] = Field("fun", description="fun 娱乐 / pro 专业")
 
 

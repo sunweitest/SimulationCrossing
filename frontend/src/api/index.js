@@ -67,6 +67,15 @@ export const customCharacterAPI = {
   remove: (id) => api.delete(`/custom-characters/${id}`),
 }
 
+// 自定义时间节点（私有，只有自己能看见，只能配自定义角色）
+export const customTimelineAPI = {
+  list: (novel) => api.get('/custom-timelines', { params: novel ? { novel } : {} }),
+  create: (data) => api.post('/custom-timelines', data),
+  update: (id, data) => api.put(`/custom-timelines/${id}`, data),
+  recheck: (id) => api.post(`/custom-timelines/${id}/recheck`),
+  remove: (id) => api.delete(`/custom-timelines/${id}`),
+}
+
 // 社区 API：世界角色、点击埋点、投票、天梯
 export const communityAPI = {
   getWorldCharacters: (novel) => api.get(`/community/world/${encodeURIComponent(novel)}/characters`),

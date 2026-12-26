@@ -53,6 +53,8 @@ class GameSession(Base):
     campaign_state = Column(JSON, nullable=True)
     # 自建世界（custom_worlds.id）：非空时开局注入该世界的设定
     custom_world_id = Column(Integer, ForeignKey("custom_worlds.id", ondelete="SET NULL"), nullable=True, index=True)
+    # 玩家自建时间节点（custom_timelines.id）：非空时开局注入节点设定（仅本人可见可用）
+    custom_timeline_id = Column(Integer, ForeignKey("custom_timelines.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # 游戏状态
     points = Column(Integer, default=0)
@@ -424,3 +426,27 @@ class WorldReview(Base):
     content = Column(Text, nullable=False)
     created_at = Column(DateTime, default=now_cn)
     updated_at = Column(DateTime, default=now_cn, onupdate=now_cn)
+
+
+class CustomTimeline(Base):
+    """玩家自定义时间节点：只有创建者本人可见，可改可删。"""
+
+    __tablename__ = "custom_timelines"
+    __table_args__ = (
+        UniqueConstraint("user_id", "novel", "name", name="uq_custom_timeline_user_novel_name"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    novel = Column(String, nullable=False, index=True)
+    name = Column(String, nullable=False)
+    setting = Column(Text, nullable=False)          # 节点设定：时间点/地点/局势/在场人物
+    opening = Column(Text, nullable=True)          # 开场白（用户填或提交时 AI 生成）
+    status = Column(String, nullable=False, default="pending_review", server_default="pending_review")
+    review_category = Column(String, nullable=True)
+    review_reason = Column(String, nullable=True)
+    reviewed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=now_cn)
+    updated_at = Column(DateTime, default=now_cn, onupdate=now_cn)
+
+    user = relationship("User")
