@@ -5,7 +5,7 @@
  * 成本核算不对外展示（对外只讲「一回合 = 一次」）。
  */
 export const PRICING_META = {
-  updated: '2026-12-08',
+  updated: '2026-12-24',
   /** 各档单日硬上限，与后端 config 保持一致（standard/year 都是标准档） */
   monthlyDailyCap: 60,
   plusDailyCap: 120,
@@ -30,7 +30,7 @@ export const PLANS = [
   {
     id: 'month',
     name: '月卡',
-    price: '19.9',
+    price: '18',
     unit: '元',
     tier: 'standard',
     dailyCap: 60,

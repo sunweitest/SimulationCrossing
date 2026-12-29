@@ -90,7 +90,10 @@
             </div>
             <div class="stat-item">
               <span class="stat-label">成就</span>
-              <span class="stat-value">{{ session.achievements?.length || 0 }} 个</span>
+              <span class="stat-value">
+                {{ session.achievements?.length || 0 }} 个
+                <button class="ach-link" @click="openAchievements(session)">查看成就 ›</button>
+              </span>
             </div>
 
             <!-- 场景预览 -->
@@ -122,6 +125,28 @@
         </div>
       </div>
     </div>
+
+    <!-- 成就弹窗 -->
+    <Teleport to="body">
+      <Transition name="modal">
+        <div v-if="achTarget" class="modal-backdrop" @click.self="achTarget = null">
+          <div class="confirm-dialog ach-dialog" @click.stop>
+            <h3>🏅 {{ achTarget.character_name }} 的成就</h3>
+            <p class="ach-sub">{{ achTarget.novel }} · {{ achTarget.timeline }} · 共 {{ achTarget.achievements?.length || 0 }} 个</p>
+            <ul v-if="achTarget.achievements?.length" class="ach-list">
+              <li v-for="(a, i) in achTarget.achievements" :key="i">
+                <span class="ach-medal">🏅</span>
+                <span>{{ a }}</span>
+              </li>
+            </ul>
+            <p v-else class="text-muted">这一局还没有解锁成就，继续玩就会陆续拿到。</p>
+            <div class="confirm-actions">
+              <button class="btn btn-primary" @click="achTarget = null">关闭</button>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
 
     <!-- 删除确认弹窗 -->
     <Teleport to="body">
@@ -213,6 +238,11 @@ const formatDate = (dateStr) => {
   const d = new Date(dateStr)
   const pad = (n) => String(n).padStart(2, '0')
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+const achTarget = ref(null)
+const openAchievements = (session) => {
+  achTarget.value = session
 }
 
 const deleteTarget = ref(null)
@@ -506,4 +536,27 @@ onMounted(async () => {
   color: #b79a68;
   line-height: 1.5;
 }
+.ach-link {
+  margin-left: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #c9a227;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ach-link:hover { text-decoration: underline; }
+.ach-dialog { max-width: 420px; width: calc(100% - 32px); }
+.ach-sub { margin: 4px 0 12px !important; color: var(--text-secondary); font-size: 12.5px; }
+.ach-list { list-style: none; margin: 0 0 14px; padding: 0; max-height: 50vh; overflow-y: auto; text-align: left; }
+.ach-list li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border-color);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ach-medal { flex: none; }
 </style>

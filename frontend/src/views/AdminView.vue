@@ -79,6 +79,7 @@
           <div class="obs-turn" v-for="t in trace.turns" :key="t.turn_index">
             <div class="obs-turn-head">
               <span>T{{ t.turn_index }}</span>
+              <span v-if="t.created_at" class="turn-time">{{ fmtTurnTime(t.created_at) }}</span>
               <em>{{ t.action || '开局' }}</em>
             </div>
             <p>{{ (t.scene || '').slice(0, 160) }}</p>
@@ -662,6 +663,7 @@
               <div class="turn-row" v-for="t in sessModal.turns" :key="t.turn_index">
                 <div class="turn-index">T{{ t.turn_index }}</div>
                 <div class="turn-body">
+                  <div class="turn-time">{{ fmtTurnTime(t.created_at) || '时间未知' }}</div>
                   <div class="turn-in"><b>玩家</b>{{ t.input || '（开局）' }}</div>
                   <div class="turn-out"><b>系统</b>{{ t.output }}</div>
                 </div>
@@ -1140,6 +1142,8 @@ const refreshUser = async () => {
 
 
 const formatDate = (d) => d ? new Date(d).toLocaleString('zh-CN') : ''
+// 回合时间：2026-12-24 15:36（取到分钟，避免每行过长）
+const fmtTurnTime = (d) => (d || '').slice(0, 16).replace('T', ' ')
 
 const lookupUser = async () => {
   if (!searchQuery.value.trim()) { showMessage('请输入邮箱或手机号', 'error'); return }
@@ -1854,6 +1858,7 @@ textarea.input { resize: vertical; font-family: inherit; }
 .sess-item.active { border-color: var(--accent-color); }
 .sess-turns { overflow-y: auto; flex: 1; border-top: 1px solid var(--border-color); padding-top: 8px; }
 .turn-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--border-color); }
+.turn-time { font-size: 11px; color: var(--text-secondary); margin-bottom: 3px; letter-spacing: 0.2px; }
 .turn-index { width: 34px; color: var(--text-secondary); font-size: 12px; }
 .turn-body { flex: 1; font-size: 13px; line-height: 1.6; }
 .turn-in b, .turn-out b { display: inline-block; width: 44px; color: var(--text-secondary); font-weight: 600; }

@@ -34,7 +34,7 @@ router = APIRouter()
 
 # ── 套餐表（与前端 frontend/src/content/pricing.js 一一对应） ──────────────
 PAY_PLANS = {
-    "month": {"name": "月卡", "tier": "standard", "amount_cents": 1990, "days": 30,
+    "month": {"name": "月卡", "tier": "standard", "amount_cents": 1800, "days": 30,
               "desc": "30 天不限次，单日上限 60 次"},
     "plus": {"name": "Plus 月卡", "tier": "plus", "amount_cents": 3990, "days": 30,
              "desc": "30 天不限次，单日上限 120 次"},
