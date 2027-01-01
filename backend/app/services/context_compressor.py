@@ -5,6 +5,8 @@
 
 同时提取结构化的角色追踪数据，持久化到 JSON 字段。
 """
+import asyncio
+import os
 import json
 import re
 import time
@@ -132,7 +134,8 @@ async def call_summarization(prompt: str) -> Optional[str]:
             try:
                 t0 = time.perf_counter()
                 with obs.stage("summarize"):
-                    response = client.chat.completions.create(
+                    response = await asyncio.to_thread(
+                        client.chat.completions.create,
                         model=settings.DEEPSEEK_PRO_MODEL,
                         messages=messages,
                         temperature=0.3,
@@ -148,7 +151,8 @@ async def call_summarization(prompt: str) -> Optional[str]:
                 if not fallback:
                     raise
                 logger.warning("SUMMARIZE_FAILOVER: %s", str(primary_err)[:160])
-                response = fallback.chat.completions.create(
+                response = await asyncio.to_thread(
+                    fallback.chat.completions.create,
                     model=settings.LLM_FALLBACK_MODEL,
                     messages=messages,
                     temperature=0.3,
@@ -259,7 +263,8 @@ async def extract_characters(
             base_url=settings.DEEPSEEK_BASE_URL,
         )
 
-        response = client.chat.completions.create(
+        response = await asyncio.to_thread(
+            client.chat.completions.create,
             model=settings.CHARACTER_EXTRACTION_MODEL,
             messages=[
                 {"role": "system", "content": CHARACTER_EXTRACTION_SYSTEM_PROMPT},
@@ -308,7 +313,13 @@ def _save_character_raw_log(raw_text: str, last_turn: int) -> None:
         from pathlib import Path
         from datetime import datetime
         log_dir = Path(__file__).resolve().parent.parent.parent / "logs"
-        log_dir.mkdir(exist_ok=True)
+        try:
+            log_dir.mkdir(exist_ok=True)
+            if not os.access(log_dir, os.W_OK):
+                raise PermissionError("logs 目录不可写")
+        except Exception:
+            import tempfile
+            log_dir = Path(tempfile.gettempdir())
         ts = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         fname = log_dir / f"character_raw_{ts}_turn{last_turn}.txt"
         fname.write_text(raw_text, encoding="utf-8")

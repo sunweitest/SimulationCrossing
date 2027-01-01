@@ -47,6 +47,22 @@ async def get_db():
             await session.close()
 
 
+async def release_db(session) -> None:
+    """在等待 LLM 等长耗时操作前调用：结束当前事务，把连接还给连接池。
+
+    expire_on_commit=False，已加载的 ORM 对象属性仍可继续读；后续要写库时
+    session 会自动重新取一条连接。
+    """
+    try:
+        if session.in_transaction():
+            await session.commit()
+    except Exception:
+        try:
+            await session.rollback()
+        except Exception:
+            pass
+
+
 async def init_db():
     """开发兜底建表；正式流程请使用 Alembic migration。"""
     async with engine.begin() as conn:

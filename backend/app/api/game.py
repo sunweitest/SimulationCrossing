@@ -130,7 +130,7 @@ async def _save_campaign_state(db, session, plan) -> dict:
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, delete
-from app.core.database import get_db
+from app.core.database import get_db, release_db
 from app.api.deps import get_current_user, get_current_active_user
 from app.models.models import User, GameSession, SceneHistory, ChoiceHistory, NovelConfig, TimelineConfig, CustomWorld, CustomTimeline
 from app.services.custom_timeline import timeline_setting_text
@@ -357,6 +357,7 @@ async def _guard_free_action(db, game_session, action_text: str, current_user):
                        "可以先点选项行动攒积分。",
             "cost": cost, "points": game_session.points or 0})
 
+    await release_db(db)
     flagged, category, reason = await moderation.check_action(action_text)
     if not flagged:
         return cost
@@ -618,6 +619,7 @@ async def create_game_session(
                 custom_timeline_row.novel, custom_timeline_row.name,
                 custom_timeline_row.setting, custom_timeline_row.opening,
             )
+        await release_db(db)
         mission_def = await GameService.generate_custom_mission(mission_ctx)
     if pack:
         beat0 = campaign_beat_of(pack, campaign_state) or {}
@@ -658,6 +660,7 @@ async def create_game_session(
                 + "\n时间节点：" + custom_timeline_row.name
                 + "；节点设定：" + (custom_timeline_row.setting or "")[:300]
             )
+        await release_db(db)
         initial_choices = await GameService.generate_custom_choices(choices_ctx)
 
     # 创建初始场景
@@ -851,6 +854,7 @@ async def perform_action(
         campaign_ctx = _campaign_context_for(game_session)
         campaign_view = None
         try:
+            await release_db(db)
             pro_plan = await ProEngine.plan(db, game_session, action_data.action, campaign=campaign_ctx)
         except Exception as exc:  # noqa: BLE001
             logger.warning("PRO_PLAN_FALLBACK_SYNC: %s", exc)
@@ -861,6 +865,7 @@ async def perform_action(
                 campaign_view = await _save_campaign_state(db, game_session, pro_plan)
 
     # 调用LLM（使用预组装的 messages，启用按需角色查询）
+    await release_db(db)
     raw_response, new_session_id = await GameService.call_llm_api(
         action_data.action,
         character_info,
@@ -891,6 +896,7 @@ async def perform_action(
             )
             desc = text[:6000]  # 匹配 LLM 典型输出长度
             # 轻量调用 LLM 生成贴合场景的选项
+            await release_db(db)
             meta = await GameService.generate_scene_metadata(
                 desc, character_info, action_data.action, history=context.messages
             )
@@ -952,6 +958,7 @@ async def perform_action(
     mission_res = {"points": 0, "achievements": [], "mission": None}
     if isinstance(game_session.mission_state, dict):
         try:
+            await release_db(db)
             judged = await GameService.judge_mission(
                 new_scene["scene_description"], character_info, action_data.action
             )
@@ -1159,6 +1166,7 @@ async def perform_action_stream(
                 return
             yield _sse("status", {"phase": "pro_director", "message": "整理局势"})
             try:
+                await release_db(db)
                 pro_plan = await ProEngine.plan(db, game_session_local, action_data.action, campaign=campaign_ctx)
             except Exception as exc:  # noqa: BLE001
                 logger.warning("PRO_PLAN_FALLBACK: %s", exc)
@@ -1182,6 +1190,7 @@ async def perform_action_stream(
         yield _sse("status", {"phase": "story", "message": "剧情生成中"})
 
         try:
+            await release_db(db)
             story_iter, generated_session_id = await GameService.stream_story_text(
                 action_data.action,
                 scene_info,
@@ -1209,6 +1218,7 @@ async def perform_action_stream(
         yield _sse("status", {"phase": "metadata", "message": "行动选项生成中"})
 
         # 并行：场景元数据生成 + 图片匹配
+        await release_db(db)
         matcher = get_matcher()
         metadata_coro = GameService.generate_scene_metadata(
             scene_description,

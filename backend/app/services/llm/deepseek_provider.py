@@ -875,7 +875,7 @@ class DeepSeekProvider(LLMProvider):
         try:
             no_think_retry_done = False
             for round_idx in range(max_tool_rounds + 1):
-                response = self._create(
+                response = await self._acreate(
                     model=settings.DEEPSEEK_MODEL,
                     messages=messages,
                     stream=False,
@@ -893,7 +893,7 @@ class DeepSeekProvider(LLMProvider):
                         and not no_think_retry_done):
                     no_think_retry_done = True
                     logger.warning("DEEPSEEK_EMPTY_RETRY: 空响应，关闭思考重试")
-                    response = self._create(
+                    response = await self._acreate(
                         model=settings.DEEPSEEK_MODEL,
                         messages=messages,
                         stream=False,
@@ -1043,7 +1043,7 @@ class DeepSeekProvider(LLMProvider):
                     max_tool_rounds = 3
                     tool_messages = list(messages)  # 拷贝，避免污染外层
                     for _round_idx in range(max_tool_rounds + 1):
-                        response = self._create(
+                        response = await self._acreate(
                             model=settings.DEEPSEEK_MODEL,
                             messages=tool_messages,
                             stream=False,
@@ -1107,7 +1107,7 @@ class DeepSeekProvider(LLMProvider):
 
                     logger.warning("STREAM_TOOL_LOOP_EXHAUSTED: max_rounds=%d", max_tool_rounds)
                     # 兜底：超限后用没有 tools 的参数再请求一次
-                    fallback_resp = self._create(
+                    fallback_resp = await self._acreate(
                         model=settings.DEEPSEEK_MODEL,
                         messages=tool_messages,
                         stream=False,
@@ -1605,7 +1605,7 @@ class DeepSeekProvider(LLMProvider):
 - note 只写这一步实际发生了什么，不要复述剧情。"""
 
         try:
-            response = self._create(
+            response = await self._acreate(
                 model=settings.DEEPSEEK_MODEL,
                 messages=[{"role": "user", "content": prompt}],
                 stream=False,
@@ -1856,7 +1856,7 @@ class DeepSeekProvider(LLMProvider):
 只输出一个 JSON 数组，如：["选项A", "选项B", "选项C"]，不要其他内容。"""
 
         try:
-            response = self._create(
+            response = await self._acreate(
                 model=settings.DEEPSEEK_MODEL,
                 messages=[{"role": "user", "content": prompt}],
                 stream=False,

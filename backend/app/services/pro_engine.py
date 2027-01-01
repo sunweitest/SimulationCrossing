@@ -23,6 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.database import release_db
 from app.models.models import CharacterTimeline, GameSession, PresetCharacter, ProFact, ProTurnRun
 from app.services.game_service import get_provider
 
@@ -205,6 +206,8 @@ class ProEngine:
             present = campaign.get("npcs") or []
         else:
             present = await ProEngine.pick_present(db, session)
+        # 后面是导演/NPC/裁判的多次 LLM 调用，先把读事务结束、归还连接
+        await release_db(db)
         scene = (session.current_scene or {}).get("scene_description", "")
         names = "、".join(f"{p['name']}（{p['rank']}）" for p in present) or "无"
 
@@ -258,8 +261,14 @@ class ProEngine:
                 if len(acting) >= 2:
                     break
 
+        # 每个 NPC 知道的事实先查好，再释放连接，LLM 调用期间不占数据库
+        facts_map = {}
+        for _p in acting:
+            facts_map[_p["key"]] = await ProEngine.known_facts(db, session.id, _p["key"])
+        await release_db(db)
+
         async def npc_turn(p: Dict) -> Optional[Dict]:
-            facts = await ProEngine.known_facts(db, session.id, p["key"])
+            facts = facts_map.get(p["key"], [])
             fact_text = "\n".join(f"- {f}" for f in facts) or "（你只知道眼前看到的事）"
             role_block = ""
             if campaign:
