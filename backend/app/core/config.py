@@ -9,6 +9,14 @@ class Settings(BaseSettings):
 
     # 数据库配置
     DATABASE_URL: str = "postgresql+asyncpg://postgres:mysecretpassword@localhost:5432/simulation_crossing"
+    # 连接池：LLM 流式回合会长时间占用会话，池子必须留出足够余量，否则点击埋点这类轻请求会被排队
+    DB_POOL_SIZE: int = 20
+    DB_MAX_OVERFLOW: int = 30
+    DB_POOL_TIMEOUT: int = 10
+    DB_POOL_RECYCLE: int = 1800
+    # 兜底：僵尸事务（客户端断开后没人提交/回滚）超过 180s 由 PG 主动踢掉
+    DB_IDLE_IN_TX_TIMEOUT_MS: int = 180000
+    DB_STATEMENT_TIMEOUT_MS: int = 60000
     AUTO_CREATE_TABLES: bool = False
 
     # JWT配置

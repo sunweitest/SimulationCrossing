@@ -6,7 +6,19 @@ from app.core.config import settings
 engine = create_async_engine(
     settings.DATABASE_URL,
     echo=False,
-    future=True
+    future=True,
+    pool_size=settings.DB_POOL_SIZE,
+    max_overflow=settings.DB_MAX_OVERFLOW,
+    pool_timeout=settings.DB_POOL_TIMEOUT,
+    pool_recycle=settings.DB_POOL_RECYCLE,
+    pool_pre_ping=True,
+    connect_args={
+        "server_settings": {
+            "application_name": "novel-backend",
+            "idle_in_transaction_session_timeout": str(settings.DB_IDLE_IN_TX_TIMEOUT_MS),
+            "statement_timeout": str(settings.DB_STATEMENT_TIMEOUT_MS),
+        }
+    },
 )
 
 # 创建异步会话工厂
@@ -26,6 +38,12 @@ async def get_db():
         try:
             yield session
         finally:
+            # 出异常/被取消时确保不把事务挂在 idle in transaction 上占着连接
+            if session.in_transaction():
+                try:
+                    await session.rollback()
+                except Exception:
+                    pass
             await session.close()
 
 
