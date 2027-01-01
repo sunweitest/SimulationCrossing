@@ -1,0 +1,761 @@
+{
+  "id": "shanhaiguan",
+  "version": 1,
+  "title": "山海关：开关之议",
+  "world": "清代",
+  "timeline": "八旗入关",
+  "historical_cutoff": "崇祯十七年四月，北京已陷；吴三桂拥关宁军驻山海关，大顺与清两方使者先后抵关，开关与否尚未决定",
+  "summary": "崇祯十七年三月，李自成攻破北京，明朝覆亡。山海关总兵吴三桂夹在大顺、清与关宁军之间：父亲在北京被追赃拷打，大顺许以高官，多尔衮的八旗军兵临关外。开关的那一下，改变了此后三百年的中国。",
+  "warning": "基于《明史》《清史稿》的 AI 推演：史料为骨，剧情可改写；改写后的后果由本局承担。",
+  "estimated_turns": "8–16 回合",
+  "player_roles": [
+    "wu_sangui",
+    "duoergun",
+    "li_zicheng",
+    "liu_zongmin",
+    "wu_xiang",
+    "hong_chengchou"
+  ],
+  "characters": [
+    {
+      "id": "wu_sangui",
+      "name": "吴三桂",
+      "rank": "明平西伯、宁远总兵",
+      "gender": "男性",
+      "age": 32,
+      "background": "辽东人，将门之后，率关宁军镇守山海关，手头不过数万兵马与一座孤关。北京陷落的消息刚到，父亲被大顺扣住追赃，爱妾的传闻也在军中流传。他既不能为大顺守关，也不敢轻易为清人开门——每一条路都有人会骂他。",
+      "goals": [
+        "保住关宁军与自己的身家性命",
+        "在山海关、北京与沈阳之间选一个能活下去的主",
+        "不让父亲因自己的抉择送命"
+      ],
+      "relationships": {
+        "duoergun": "关外的强邻，正在等他开口",
+        "li_zicheng": "杀君灭国的流寇，也是父亲的扣押者",
+        "liu_zongmin": "在北京拷掠明官的人，与自己的家仇有关",
+        "wu_xiang": "父亲，被困在北京",
+        "hong_chengchou": "父亲旧部，如今在清营为多尔衮出谋"
+      },
+      "resources": [
+        "数万关宁军与山海关城防",
+        "山海关作为关内外咽喉的地形",
+        "明朝平西伯的名分",
+        "三四十门红衣大炮与关防粮饷"
+      ],
+      "knowledge_ids": [
+        "fact_beijing_fall",
+        "fact_wu_father_hostage",
+        "fact_liu_ransom",
+        "fact_datong_amnesty"
+      ],
+      "voice_rules": [
+        "说话不多，先问条件和代价",
+        "对部下不提私仇，对亲近者才吐真话",
+        "反复权衡，不愿先被人看成叛臣"
+      ],
+      "source_refs": [
+        "qingshigao.wusangui"
+      ]
+    },
+    {
+      "id": "duoergun",
+      "name": "多尔衮",
+      "rank": "大清摄政王、睿亲王",
+      "gender": "男性",
+      "age": 32,
+      "background": "皇太极之弟，拥立幼帝顺治，专断朝政。此次率满蒙汉八旗十余万南下，原打算绕道入塞；接到吴三桂的求援信后立刻改道直趋山海关。他要的不是一个吴三桂的臣服，而是入主中原的名分与机会。",
+      "goals": [
+        "一战打开山海关，把八旗带入关内",
+        "收服吴三桂和关宁军，不让自己变成替人打工的刀",
+        "定下开国之名，不让后方诸王掣肘"
+      ],
+      "relationships": {
+        "wu_sangui": "可以结盟也必须拿捏的明将",
+        "hong_chengchou": "降清汉臣，最会看汉人心理的谋士",
+        "li_zicheng": "北京的新主，真正的争夺对象",
+        "liu_zongmin": "大顺的猛将，阵前对手",
+        "wu_xiang": "人质，也是劝降的筹码"
+      },
+      "resources": [
+        "十余万八旗精锐",
+        "山海关外的机动骑兵",
+        "洪承畴等汉臣的谋略",
+        "“为明讨贼”的政治名义"
+      ],
+      "knowledge_ids": [
+        "fact_beijing_fall",
+        "fact_duo_march",
+        "fact_hong_strategy",
+        "fact_wu_letter"
+      ],
+      "voice_rules": [
+        "话少而直接，爱先定条件",
+        "以大局称天下，不谈私人恩怨",
+        "不容对方讨价还价，但会给台阶"
+      ],
+      "source_refs": [
+        "qingshigao.duoergun"
+      ]
+    },
+    {
+      "id": "li_zicheng",
+      "name": "李自成",
+      "rank": "大顺永昌皇帝",
+      "gender": "男性",
+      "age": 37,
+      "background": "陕西米脂人，从驿卒拉起义军，十余年转战，今年三月终于进了北京。他得到一座空了的皇城、一群嗷嗷待饷的兵和一个不肯降的关外总兵。他亲自率军东讨吴三桂，是要在清军反应过来之前把山海关拿在手里。",
+      "goals": [
+        "收降吴三桂，守住山海关",
+        "安定京城与追赃饷以养大军",
+        "不让关外的清军趁乱入关"
+      ],
+      "relationships": {
+        "wu_sangui": "必须收服的山海关守将",
+        "liu_zongmin": "心腹大将，也是北京追赃的主事者",
+        "duoergun": "关外的强敌，不敢轻视",
+        "wu_xiang": "扣在京中的人质，可用作劝降",
+        "hong_chengchou": "降清的旧明大臣，听说过其名"
+      },
+      "resources": [
+        "大顺军十余万东征主力",
+        "北京城与大顺朝廷",
+        "唐通等降将的部众",
+        "吴襄等在京人质"
+      ],
+      "knowledge_ids": [
+        "fact_beijing_fall",
+        "fact_liu_ransom",
+        "fact_datong_amnesty",
+        "fact_liu_lessons"
+      ],
+      "voice_rules": [
+        "带陕西口音，话里常用流民与兵的口吻",
+        "讲情分也讲利害，不喜文人绕弯",
+        "发怒时声音不大，威胁很实"
+      ],
+      "source_refs": [
+        "mingshi.lizicheng"
+      ]
+    },
+    {
+      "id": "liu_zongmin",
+      "name": "刘宗敏",
+      "rank": "大顺权将军",
+      "gender": "男性",
+      "age": 38,
+      "background": "陕西蓝田人，铁匠出身，跟着李自成从商洛山里杀出来，是大顺军中最能打也最狠的将领。进北京后他主掌追赃助饷，夹棍夹遍明朝旧官；关于陈圆圆的事，京中传言和他脱不了关系。他信刀，不信士大夫。",
+      "goals": [
+        "替大顺军筹足饷银",
+        "在战场上压住关宁军与清军",
+        "不让李自成被吴三桂这种明将玩弄"
+      ],
+      "relationships": {
+        "li_zicheng": "主公，肯为他拼命",
+        "wu_sangui": "看不上眼的边将",
+        "wu_xiang": "追赃拷问的对象",
+        "duoergun": "没交过手的满洲骑兵",
+        "hong_chengchou": "最恨的降臣一类人"
+      },
+      "resources": [
+        "大顺军精锐老营",
+        "北京城内的拷掠与追赃网络",
+        "对明官与降将的震慑力"
+      ],
+      "knowledge_ids": [
+        "fact_liu_ransom",
+        "fact_wu_father_hostage",
+        "fact_chen_yuanyuan",
+        "fact_beijing_fall"
+      ],
+      "voice_rules": [
+        "粗声粗气，爱用骂人的话开头",
+        "看不起拖泥带水的谈判",
+        "认死理，认了就干到底"
+      ],
+      "source_refs": [
+        "mingshi.lizicheng"
+      ]
+    },
+    {
+      "id": "wu_xiang",
+      "name": "吴襄",
+      "rank": "明提督、吴三桂之父",
+      "gender": "男性",
+      "age": 60,
+      "background": "辽东老将，吴三桂的父亲，官至提督，北京城破后落在李自成手里。大顺要他写信劝儿子归顺，他一边被追赃拷打，一边知道这封信写下去，儿子就再没有退路。他比谁都清楚关宁军的分量。",
+      "goals": [
+        "保住吴氏满门性命",
+        "让儿子不要为了自己误了军中生路",
+        "在两边都留一点余地"
+      ],
+      "relationships": {
+        "wu_sangui": "儿子，也是全家的指望",
+        "li_zicheng": "现下的扣押者",
+        "liu_zongmin": "拷掠他的人",
+        "duoergun": "从未见过的关外之主",
+        "hong_chengchou": "旧日同僚"
+      },
+      "resources": [
+        "对吴三桂的影响力",
+        "对明朝军政内情的了解",
+        "人质与劝降者的双重身份"
+      ],
+      "knowledge_ids": [
+        "fact_wu_father_hostage",
+        "fact_liu_ransom",
+        "fact_datong_amnesty",
+        "fact_beijing_fall"
+      ],
+      "voice_rules": [
+        "老臣口吻，话说得软里带硬",
+        "先谈家族，再谈忠义",
+        "提到儿子时尽量不露软肋"
+      ],
+      "source_refs": [
+        "mingshi.lizicheng"
+      ]
+    },
+    {
+      "id": "hong_chengchou",
+      "name": "洪承畴",
+      "rank": "大清秘书院大学士",
+      "gender": "男性",
+      "age": 51,
+      "background": "福建南安人，松锦之战兵败降清，如今是皇太极、多尔衮两代都倚重的汉臣。他知道八旗的兵锋与汉地的民心都是什么分量，也知道入关之后最怕的不是打仗，而是杀戮过重失去天下。他在清营里为多尔衮定下入关方略。",
+      "goals": [
+        "让清军以最小代价入关定鼎",
+        "约束八旗烧杀，保住民心与城市",
+        "在清廷里为汉臣争一个长久的位置"
+      ],
+      "relationships": {
+        "duoergun": "主君与谋主",
+        "wu_sangui": "可以拉拢的明将",
+        "li_zicheng": "流寇的首领，必须除掉的对手",
+        "wu_xiang": "旧时同僚，如今是阶下之囚",
+        "liu_zongmin": "乱军之将，不足与谋"
+      },
+      "resources": [
+        "多尔衮的信任与咨询之权",
+        "对明军将领与民心向背的了解",
+        "入关方略的文字与名分"
+      ],
+      "knowledge_ids": [
+        "fact_duo_march",
+        "fact_hong_strategy",
+        "fact_wu_letter",
+        "fact_beijing_fall"
+      ],
+      "voice_rules": [
+        "说话斯文，喜欢用典",
+        "谈天下大势多于谈一城一池",
+        "劝人时不逼迫，只把利害摆出来"
+      ],
+      "source_refs": [
+        "qingshigao.hongchengchou"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1_three_letters",
+      "title": "三书临关",
+      "objective": "在关宁军军心浮动时，弄清三方条件：大顺的招安、父亲的劝降信、关外清军的动向",
+      "conflict": "大顺许官却扣着父亲，清军许兵却要入关，吴三桂既不能马上降，也不能一直拖",
+      "active_characters": [
+        "wu_sangui",
+        "wu_xiang",
+        "liu_zongmin",
+        "hong_chengchou"
+      ],
+      "public_info": "山海关城内粮饷吃紧，关外八旗的马蹄声越来越近；大顺使者带着银两与诏书抵关，京中家书也在同日送到",
+      "private_info": {
+        "wu_sangui": [
+          "父亲的信里字迹发抖，京中说刘宗敏已经动了夹棍"
+        ],
+        "wu_xiang": [
+          "他们要我写这封信，不写，全家就在北京等死"
+        ],
+        "liu_zongmin": [
+          "吴三桂若不肯降，先拿他父亲开刀"
+        ],
+        "hong_chengchou": [
+          "关宁军是明军残部中最能打的一支，值得用名分去换"
+        ]
+      },
+      "key_nodes": [
+        "node_read_letters",
+        "node_stall_envoy",
+        "node_test_army"
+      ],
+      "failure_cost": "军心先散，关宁军有人开城降顺或私逃",
+      "next_beats": [
+        "b2_pact"
+      ]
+    },
+    {
+      "id": "b2_pact",
+      "title": "关外议盟",
+      "objective": "与多尔衮谈条件：借兵还是降清，谁是主、谁是客，事成之后怎么分",
+      "conflict": "吴三桂要的是为明讨贼、保全家门；多尔衮要的是入关的名分与关宁军的效忠",
+      "active_characters": [
+        "wu_sangui",
+        "duoergun",
+        "hong_chengchou"
+      ],
+      "public_info": "多尔衮率军抵达山海关外，约吴三桂出关议事；八旗列阵十余里，帐中只设一席",
+      "private_info": {
+        "wu_sangui": [
+          "若引清兵入关，天下后世都会说我是明臣还是汉奸"
+        ],
+        "duoergun": [
+          "借兵可以，但若不为我所用，开关之后我照样可以自己进"
+        ],
+        "hong_chengchou": [
+          "给他一个平西王的位子，也给他一个为君父报仇的说法"
+        ]
+      },
+      "key_nodes": [
+        "node_demand_terms",
+        "node_offer_silver",
+        "node_agree_borrow"
+      ],
+      "failure_cost": "谈崩后多尔衮自行攻关，或者吴三桂退回孤城被两方夹击",
+      "next_beats": [
+        "b3_oath"
+      ]
+    },
+    {
+      "id": "b3_oath",
+      "title": "歃血与剃发",
+      "objective": "把口头约定变成能约束两军的仪式与名分：歃血、剃发、封号、出兵顺序",
+      "conflict": "关宁军将士不愿剃发，八旗诸王不愿替明臣打仗；吴三桂要一个说法，多尔衮要一个臣服",
+      "active_characters": [
+        "wu_sangui",
+        "duoergun",
+        "hong_chengchou",
+        "li_zicheng"
+      ],
+      "public_info": "关外大帐中摆下牲血与酒，八旗与关宁军将领分列两边；李自成的使者在远处被拒之门外",
+      "private_info": {
+        "wu_sangui": [
+          "只要八旗从侧翼出手，我仍可以关宁军为主去救北京"
+        ],
+        "duoergun": [
+          "吴三桂若不剃发，就不是我的前锋，只是我的客兵"
+        ],
+        "hong_chengchou": [
+          "名分定下来，明军才会大批来投"
+        ],
+        "li_zicheng": [
+          "吴三桂在和清人勾连，不能再等，必须立刻东征"
+        ]
+      },
+      "key_nodes": [
+        "node_swear_oath",
+        "node_shave_hair",
+        "node_seat_order"
+      ],
+      "failure_cost": "盟约不过是口头，次日两军不相救应",
+      "next_beats": [
+        "b4_yipianshi"
+      ]
+    },
+    {
+      "id": "b4_yipianshi",
+      "title": "一片石",
+      "objective": "在山海关下一战定胜负：关宁军守关、大顺军仰攻、八旗军侧击",
+      "conflict": "大顺军兵力占优，吴三桂守得艰难；多尔衮要等两边打得最狠时再出手",
+      "active_characters": [
+        "wu_sangui",
+        "li_zicheng",
+        "liu_zongmin",
+        "duoergun"
+      ],
+      "public_info": "四月二十二日，大顺军在山海关前排开数重阵，自辰至午战声不绝；关外的八旗军一直按兵未动",
+      "private_info": {
+        "wu_sangui": [
+          "关宁军已经打到第三阵，再没有预备队了"
+        ],
+        "li_zicheng": [
+          "吴三桂的兵快顶不住了，只要再压一次就能破关"
+        ],
+        "liu_zongmin": [
+          "关外那些辫子兵怎么还不出手，先打穿城再说"
+        ],
+        "duoergun": [
+          "等他们两败俱伤，八旗从一片石侧翼冲出去"
+        ]
+      },
+      "key_nodes": [
+        "node_hold_gate",
+        "node_break_left",
+        "node_cavalry_charge"
+      ],
+      "failure_cost": "山海关破，大顺军直入关内，清军退守关外",
+      "next_beats": [
+        "b5_beijing"
+      ]
+    },
+    {
+      "id": "b5_beijing",
+      "title": "北京撤离",
+      "objective": "决定北京城与城中人质的去向：大顺军是守是走，吴三桂的父亲与家眷能否活着出城",
+      "conflict": "李自成在山海关大败，北京仍有数万兵马与满城金银；吴三桂追到城下，心里还有被扣的家人",
+      "active_characters": [
+        "li_zicheng",
+        "liu_zongmin",
+        "wu_sangui",
+        "wu_xiang"
+      ],
+      "public_info": "大顺军退回北京，京城内人心惶惶；吴三桂的追兵已到近郊，城中开始有人焚香准备迎降",
+      "private_info": {
+        "li_zicheng": [
+          "北京守不住，但走之前得把文官、银子和人心都处理掉"
+        ],
+        "liu_zongmin": [
+          "吴襄还在我们手里，他还敢追吗"
+        ],
+        "wu_sangui": [
+          "父亲要是死在乱军里，这天下我替谁打"
+        ],
+        "wu_xiang": [
+          "我若落在乱军手里，不要让三桂为我退兵"
+        ]
+      },
+      "key_nodes": [
+        "node_retreat_beijing",
+        "node_ransom_father",
+        "node_enter_city"
+      ],
+      "failure_cost": "大顺军据城死守，或吴襄被杀、吴三桂与清军之间生出嫌隙",
+      "next_beats": [
+        "b6_throne"
+      ]
+    },
+    {
+      "id": "b6_throne",
+      "title": "定鼎与封王",
+      "objective": "在清军进入北京之后定下新朝的规矩：谁为天下之主，吴三桂与关宁军换来什么",
+      "conflict": "多尔衮要入主北京、推行安抚与薙发；吴三桂立了首功，却只是八旗的前驱；洪承畴要在汉地与满洲之间搭桥",
+      "active_characters": [
+        "duoergun",
+        "wu_sangui",
+        "hong_chengchou",
+        "li_zicheng"
+      ],
+      "public_info": "五月二日八旗入北京，城中官民出迎；多尔衮命为崇祯发丧，命吴三桂继续西追大顺军",
+      "private_info": {
+        "duoergun": [
+          "天下是打下来的，规矩得由我来定"
+        ],
+        "wu_sangui": [
+          "借来的兵现在成了主人，我这一开关到底换来了什么"
+        ],
+        "hong_chengchou": [
+          "安抚百姓、约束军纪，才能让这个新朝站稳"
+        ],
+        "li_zicheng": [
+          "丢了北京，还得回陕西去，只要老营还在就还有将来"
+        ]
+      },
+      "key_nodes": [
+        "node_capital_rule",
+        "node_grant_title",
+        "node_pursue_south"
+      ],
+      "failure_cost": "入关后的军队失控，北京大乱，清军与降将离心",
+      "next_beats": []
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact_beijing_fall",
+      "text": "崇祯十七年三月，李自成军攻入北京，崇祯帝自缢于煤山，明朝中央政权覆亡",
+      "kind": "史载",
+      "source_ref": "mingshi.zhuanglie",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "wu_sangui",
+        "duoergun",
+        "li_zicheng",
+        "liu_zongmin",
+        "wu_xiang",
+        "hong_chengchou"
+      ],
+      "public_at_start": true
+    },
+    {
+      "id": "fact_shanhaiguan_force",
+      "text": "吴三桂所部关宁军约数万人，据守山海关，是明末关外唯一成建制的边防力量",
+      "kind": "概括",
+      "source_ref": "qingshigao.wusangui",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "wu_sangui",
+        "duoergun",
+        "li_zicheng",
+        "hong_chengchou"
+      ],
+      "public_at_start": true
+    },
+    {
+      "id": "fact_wu_father_hostage",
+      "text": "吴三桂之父吴襄及家眷被大顺扣留于北京，大顺借吴襄写信劝降",
+      "kind": "史载",
+      "source_ref": "mingshi.lizicheng",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "wu_sangui",
+        "wu_xiang",
+        "li_zicheng",
+        "liu_zongmin"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_liu_zongmin_ransom",
+      "text": "刘宗敏进北京后主持追赃助饷，对明朝旧官严刑拷打，索取白银",
+      "kind": "史载",
+      "source_ref": "mingshi.lizicheng",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "li_zicheng",
+        "liu_zongmin",
+        "wu_xiang",
+        "wu_sangui"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_liu_ransom",
+      "text": "吴襄在北京被大顺追赃，据称被刘宗敏拷掠，吴三桂因此对大顺心存疑惧",
+      "kind": "概括",
+      "source_ref": "mingshi.lizicheng",
+      "source_quote": "",
+      "confidence": "medium",
+      "time_scope": "before",
+      "known_by": [
+        "wu_sangui",
+        "wu_xiang",
+        "li_zicheng",
+        "liu_zongmin"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_chen_yuanyuan",
+      "text": "相传吴三桂爱妾陈圆圆被刘宗敏所掠，成为吴三桂冲冠一怒的重要原因之一；此说多见于野史与诗作",
+      "kind": "传闻",
+      "source_ref": "yuanyuanqu",
+      "source_quote": "恸哭六军俱缟素，冲冠一怒为红颜。",
+      "confidence": "low",
+      "time_scope": "before",
+      "known_by": [
+        "wu_sangui",
+        "liu_zongmin",
+        "wu_xiang"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_datong_amnesty",
+      "text": "大顺派降将唐通到山海关招降吴三桂，许以侯爵与粮饷，另以白银犒军",
+      "kind": "概括",
+      "source_ref": "mingshi.lizicheng",
+      "source_quote": "",
+      "confidence": "medium",
+      "time_scope": "before",
+      "known_by": [
+        "wu_sangui",
+        "li_zicheng",
+        "wu_xiang"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_duo_march",
+      "text": "多尔衮率八旗军十余万自沈阳南下，原拟绕道入塞，接吴三桂书后改道直趋山海关",
+      "kind": "史载",
+      "source_ref": "qingshigao.duoergun",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "duoergun",
+        "hong_chengchou",
+        "wu_sangui"
+      ],
+      "public_at_start": true
+    },
+    {
+      "id": "fact_hong_strategy",
+      "text": "洪承畴主张清军入关以「为明讨贼」为名，严申军纪、不杀不掠，收汉地人心",
+      "kind": "概括",
+      "source_ref": "qingshigao.hongchengchou",
+      "source_quote": "",
+      "confidence": "medium",
+      "time_scope": "before",
+      "known_by": [
+        "duoergun",
+        "hong_chengchou"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_wu_letter",
+      "text": "吴三桂遣使向多尔衮求兵，请求清军入关共击大顺，并许事成之后以土地财帛相酬",
+      "kind": "史载",
+      "source_ref": "qingshigao.wusangui",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "wu_sangui",
+        "duoergun",
+        "hong_chengchou"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_yipianshi",
+      "text": "四月二十二日，清军与关宁军在山海关下一片石与大顺军交战，清军骑兵从侧翼突袭，大顺军溃败",
+      "kind": "史载",
+      "source_ref": "qingshigao.shizu",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "after",
+      "known_by": [
+        "wu_sangui",
+        "duoergun",
+        "li_zicheng",
+        "liu_zongmin"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_li_retreat",
+      "text": "大顺军退回北京，四月二十九日李自成在武英殿称帝，次日焚宫殿西走",
+      "kind": "概括",
+      "source_ref": "mingshi.lizicheng",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "after",
+      "known_by": [
+        "li_zicheng",
+        "liu_zongmin",
+        "wu_sangui"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_qing_enter_beijing",
+      "text": "五月二日清军进入北京，多尔衮为崇祯发丧；十月顺治帝迁都北京",
+      "kind": "史载",
+      "source_ref": "qingshigao.shizu",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "after",
+      "known_by": [
+        "duoergun",
+        "hong_chengchou",
+        "wu_sangui"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_wu_prince",
+      "text": "清廷封吴三桂为平西王，命其继续追击大顺军；关宁军从此成为清军前驱",
+      "kind": "史载",
+      "source_ref": "qingshigao.wusangui",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "after",
+      "known_by": [
+        "wu_sangui",
+        "duoergun",
+        "hong_chengchou"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_liu_lessons",
+      "text": "李自成进北京后对官绅追赃过急，军纪松弛，被认为削弱了招抚吴三桂与稳定华北的机会",
+      "kind": "推演",
+      "source_ref": "play.shanhaiguan.b1",
+      "source_quote": "",
+      "confidence": "medium",
+      "time_scope": "before",
+      "known_by": [
+        "li_zicheng",
+        "liu_zongmin",
+        "hong_chengchou"
+      ],
+      "public_at_start": false
+    }
+  ],
+  "historical_anchors": [
+    {
+      "id": "anchor_cutoff",
+      "text": "开局时北京已陷、崇祯已死；吴三桂仍在山海关拥兵观望，清顺双方都已派人来接触",
+      "can_change": false
+    },
+    {
+      "id": "anchor_forces",
+      "text": "关宁军兵力远少于大顺东征军与清军，山海关是唯一屏障",
+      "can_change": false
+    },
+    {
+      "id": "anchor_switch",
+      "text": "吴三桂可以降顺、可以降清、可以据关自守，或另立名目；开关与否由玩家选择决定",
+      "can_change": true
+    },
+    {
+      "id": "anchor_yipianshi",
+      "text": "一片石之战谁胜谁败、清军是否入关，可由玩家改写",
+      "can_change": true
+    },
+    {
+      "id": "anchor_aftermath",
+      "text": "若清军未能入关或吴三桂选择降顺，南北格局将全面改写，剧情必须承接新的因果",
+      "can_change": true
+    }
+  ],
+  "source_manifest": [
+    {
+      "id": "mingshi",
+      "title": "《明史》李自成传、庄烈帝纪",
+      "author": "张廷玉等（清）",
+      "license": "public-domain",
+      "note": "原文属公有领域；本包只摘录短句作锚点，未收录白话译文。",
+      "verified_at": "2027-01-01"
+    },
+    {
+      "id": "qingshigao",
+      "title": "《清史稿》世祖本纪、吴三桂传、多尔衮传、洪承畴传",
+      "author": "赵尔巽等（民国）",
+      "license": "public-domain",
+      "note": "用于校准时间线与清方决策。",
+      "verified_at": "2027-01-01"
+    },
+    {
+      "id": "yuanyuanqu",
+      "title": "吴伟业《圆圆曲》",
+      "author": "吴伟业（明末清初）",
+      "license": "public-domain",
+      "note": "陈圆圆说属文学与野史传统，已标注为传闻、低置信度。",
+      "verified_at": "2027-01-01"
+    }
+  ],
+  "cover": "shanhaiguan",
+  "image_tags": [
+    "通用"
+  ]
+}

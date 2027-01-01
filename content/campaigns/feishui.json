@@ -1,0 +1,743 @@
+{
+  "id": "feishui",
+  "version": 1,
+  "title": "淝水之战：投鞭断流",
+  "world": "东晋",
+  "timeline": "淝水之战",
+  "historical_cutoff": "太元八年十一月，寿阳已陷，洛涧初捷；秦晋两军隔淝水对峙，决战尚未开始",
+  "summary": "公元 383 年，前秦天王苻坚统一北方后倾国南下，声称投鞭断流。东晋以谢安为征讨大都督，谢玄率八万北府兵迎击。寿阳失守、洛涧小胜之后，两军在淝水两岸对峙——这一战决定江左百年衣冠，也决定北方是否会在一夜间崩解。",
+  "warning": "基于《晋书》《资治通鉴》的 AI 推演：史料为骨，剧情可改写；改写后的后果由本局承担。",
+  "estimated_turns": "8–16 回合",
+  "player_roles": [
+    "xie_an",
+    "xie_xuan",
+    "fu_jian",
+    "fu_rong",
+    "zhu_xu",
+    "murong_chui"
+  ],
+  "characters": [
+    {
+      "id": "xie_an",
+      "name": "谢安",
+      "rank": "征讨大都督、中书监、录尚书事",
+      "gender": "男性",
+      "age": 65,
+      "background": "陈郡阳夏人，早年隐居东山，四十余岁才出仕，如今是建康朝堂的顶梁柱。他手里只有八万北府兵，对面的苻坚号称百万。朝野都在看他会不会先崩，他却照旧去游山、下棋、会客——镇定既是他的名士风度，也是他唯一能拿出来稳住人心的东西。",
+      "goals": [
+        "保住江左，不让秦军渡过长江",
+        "稳住建康朝局，不让朝中对手借战事夺走谢氏兵权",
+        "在战后给江左留下一套能继续运转的秩序"
+      ],
+      "relationships": {
+        "xie_xuan": "侄子，也是前线最信任的统帅",
+        "fu_jian": "从未谋面的对手，只知道对方自恃兵多",
+        "zhu_xu": "曾在襄阳失陷的旧将，如今的消息来源可疑",
+        "murong_chui": "秦军中唯一可能不愿效死的人",
+        "fu_rong": "苻坚的臂膀，前线的实际指挥者"
+      },
+      "resources": [
+        "征讨大都督的调兵权",
+        "陈郡谢氏在建康的门阀声望",
+        "北府兵八万与长江水师",
+        "朝中仍愿意听他说话的尚书台"
+      ],
+      "knowledge_ids": [
+        "fact_bing_ratio",
+        "fact_shouyang",
+        "fact_bagongshan",
+        "fact_zhuxu_secret"
+      ],
+      "voice_rules": [
+        "说话不急，常以旁事作比",
+        "越到危急越少谈军务",
+        "不把真实惧意露给下属"
+      ],
+      "source_refs": [
+        "jinshu.xiean.079",
+        "zizhitongjian.jinji.105"
+      ]
+    },
+    {
+      "id": "xie_xuan",
+      "name": "谢玄",
+      "rank": "前锋都督、兖州刺史",
+      "gender": "男性",
+      "age": 41,
+      "background": "谢安之侄，镇广陵多年，招募刘牢之等骁勇编练成北府兵。这支队伍能打硬仗，但一共只有八万人。此刻他刚刚在洛涧尝到一场小胜，正盯着对岸铺天盖地的秦军营火，盘算怎样把一场不可能的大会战拖成一次短促的突击。",
+      "goals": [
+        "在秦军主力完全展开前打掉其前锋",
+        "把八万人的仗打成一次短促的决战",
+        "不让北府兵在消耗战中被一点点耗光"
+      ],
+      "relationships": {
+        "xie_an": "叔父，也是最大的后盾",
+        "fu_jian": "对手，对方显然轻敌",
+        "fu_rong": "前线的正面之敌",
+        "zhu_xu": "从对岸来的旧人，可以试探",
+        "murong_chui": "传闻秦军内部并不齐心的证据"
+      },
+      "resources": [
+        "八万北府兵与刘牢之等猛将",
+        "洛涧小胜带来的士气",
+        "对淝水渡口与浅滩的熟悉"
+      ],
+      "knowledge_ids": [
+        "fact_bing_ratio",
+        "fact_luojian",
+        "fact_zhuxu_secret",
+        "fact_half_cross"
+      ],
+      "voice_rules": [
+        "说话干脆，先说打法再说理由",
+        "对士兵极熟，常提具体人名",
+        "焦虑时会反复推演同一个细节"
+      ],
+      "source_refs": [
+        "jinshu.xiexuan.079",
+        "zizhitongjian.jinji.105"
+      ]
+    },
+    {
+      "id": "fu_jian",
+      "name": "苻坚",
+      "rank": "大秦天王",
+      "gender": "男性",
+      "age": 46,
+      "background": "氐人略阳临渭出身，杀害暴君苻生自立后，用王猛治国二十年，灭前燕、前凉、代国，取巴蜀，一统北方。他相信人心可以被恩义收服，也相信自己的兵多到能把长江填平。王猛临终劝他不要伐晋，他没有听——此刻他站在寿阳城头，仍觉得自己胜券在握。",
+      "goals": [
+        "一举吞并东晋，完成大一统",
+        "用一场速胜压住国内各族的异心",
+        "既要胜，也要保住自己「宽仁之主」的名声"
+      ],
+      "relationships": {
+        "fu_rong": "同族兄弟，最倚重的前锋统帅",
+        "zhu_xu": "襄阳降将，愿意给一个立功的机会",
+        "murong_chui": "前燕故王子，表面恭顺的旧敌",
+        "xie_an": "听闻名士，却只是「南人」",
+        "xie_xuan": "对岸只会守河的小将"
+      },
+      "resources": [
+        "倾国南下的数十万大军",
+        "统一北方的威名",
+        "氐人宗室与各族的联军",
+        "寿阳城内的粮草与辎重"
+      ],
+      "knowledge_ids": [
+        "fact_wangmeng_warning",
+        "fact_bing_ratio",
+        "fact_toubian",
+        "fact_shouyang",
+        "fact_luojian"
+      ],
+      "voice_rules": [
+        "居高临下，但愿意表现宽厚",
+        "爱以兵力与人心论胜败",
+        "被轻慢时容易动怒"
+      ],
+      "source_refs": [
+        "jinshu.fujian.113",
+        "jinshu.fujian.114"
+      ]
+    },
+    {
+      "id": "fu_rong",
+      "name": "苻融",
+      "rank": "征南大将军、阳平公",
+      "gender": "男性",
+      "age": 44,
+      "background": "苻坚的同族兄弟，前秦宗室中最能打也最清醒的人。他一路攻下寿阳，把晋军压到淝水以东，却始终担心大军铺得太开、各族不能齐心。他既要在兄长面前拿出胜算，又得盯住身后那些并不真正效忠前秦的军队。",
+      "goals": [
+        "守住寿阳，不让晋军越过淝水",
+        "把各族军队捏成一支能打的队伍",
+        "在苻坚轻敌时尽到劝谏的本分"
+      ],
+      "relationships": {
+        "fu_jian": "族兄与君王，既敬重又担忧",
+        "zhu_xu": "降将，可用但不可尽信",
+        "murong_chui": "鲜卑旧王族，必须盯着",
+        "xie_xuan": "正面的晋军前锋",
+        "xie_an": "远处的晋廷主帅"
+      },
+      "resources": [
+        "前锋大军与寿阳城",
+        "对淝水两岸地形的掌握",
+        "宗室身份带来的调兵权"
+      ],
+      "knowledge_ids": [
+        "fact_bing_ratio",
+        "fact_shouyang",
+        "fact_luojian",
+        "fact_bagongshan"
+      ],
+      "voice_rules": [
+        "说话务实，爱报具体数字",
+        "对苻坚直谏，但保留分寸",
+        "警惕心重，习惯先问退路"
+      ],
+      "source_refs": [
+        "jinshu.fujian.114"
+      ]
+    },
+    {
+      "id": "zhu_xu",
+      "name": "朱序",
+      "rank": "前秦尚书、原东晋襄阳守将",
+      "gender": "男性",
+      "age": 50,
+      "background": "义阳人，曾任东晋梁州刺史，镇守襄阳多年，城破被俘后降秦，苻坚仍给了他尚书之位。现在他被派去晋营劝降，营中却有人是他当年旧识。他知道秦军真正的虚实，也知道自己只要说一句话，就可能改变整场战争的走向。",
+      "goals": [
+        "回到晋营，把秦军的真实部署送出去",
+        "保住襄阳旧部的性命与名声",
+        "不让苻坚察觉自己已经变心"
+      ],
+      "relationships": {
+        "fu_jian": "恩主，也是要骗过的人",
+        "fu_rong": "谨慎的监军者",
+        "xie_xuan": "可以托付军情的晋将",
+        "xie_an": "晋廷主帅，素未谋面",
+        "murong_chui": "同在秦营的异族将领，彼此心照不宣"
+      },
+      "resources": [
+        "秦军前锋的部署与粮道情报",
+        "对晋营旧部的旧情",
+        "在秦营中的尚书身份"
+      ],
+      "knowledge_ids": [
+        "fact_shouyang",
+        "fact_luojian",
+        "fact_zhuxu_secret",
+        "fact_half_cross"
+      ],
+      "voice_rules": [
+        "说话滴水不漏，先套近乎再给实话",
+        "在秦人面前恭顺，在晋人面前急切",
+        "习惯用旧事做担保"
+      ],
+      "source_refs": [
+        "jinshu.zhuxu.081"
+      ]
+    },
+    {
+      "id": "murong_chui",
+      "name": "慕容垂",
+      "rank": "前秦冠军将军、前燕故王子",
+      "gender": "男性",
+      "age": 58,
+      "background": "前燕皇族，亡国后投奔苻坚，被王猛视为心腹之患。他在秦军中战功赫赫，却始终没有忘记复国之志。此刻他奉命经营侧翼，远离淝水主战场——无论前秦胜败，他都必须让三万鲜卑部众活着回去。",
+      "goals": [
+        "保存鲜卑部众与自己的实力",
+        "在秦败时既不背恩，也不陪葬",
+        "为将来复燕留一条后路"
+      ],
+      "relationships": {
+        "fu_jian": "有知遇之恩，但国仇未消",
+        "fu_rong": "忌惮他的秦军宗室",
+        "zhu_xu": "同被秦人防范的降将",
+        "xie_xuan": "尚未交手的南军统帅",
+        "xie_an": "不熟悉的晋廷人物"
+      },
+      "resources": [
+        "三万鲜卑骑兵",
+        "多年征战的名声",
+        "在秦军中左右逢源的身份"
+      ],
+      "knowledge_ids": [
+        "fact_wangmeng_warning",
+        "fact_bing_ratio",
+        "fact_shouyang",
+        "fact_murong_chui_escort"
+      ],
+      "voice_rules": [
+        "谦恭有礼，从不把野心说出口",
+        "善于用「大局」说服大家",
+        "谈到慕容氏旧事时会沉默片刻"
+      ],
+      "source_refs": [
+        "jinshu.murongchui.123"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1_shouyang_pressure",
+      "title": "寿阳压境",
+      "objective": "在秦军铺天盖地压向淝水时，稳住自己的阵脚与判断：晋军要摸清对方虚实，秦军要确认这次南下究竟是速胜还是泥潭",
+      "conflict": "苻坚要速战速决，苻融担心大军太多、进退不灵；晋军只有八万，退一步就是长江",
+      "active_characters": [
+        "fu_jian",
+        "fu_rong",
+        "zhu_xu",
+        "xie_xuan"
+      ],
+      "public_info": "寿阳城头旌旗蔽日，秦军营寨一直铺到八公山下；晋军背靠淝水列阵，河对岸的号角日夜不停",
+      "private_info": {
+        "fu_jian": [
+          "寿阳已经拿下，晋军主力不过数万，可以逼他们出来决战"
+        ],
+        "fu_rong": [
+          "各族营头都在观望，真打硬仗时未必肯先上"
+        ],
+        "zhu_xu": [
+          "苻坚要我写劝降书，这是我接近晋将的机会"
+        ],
+        "xie_xuan": [
+          "刘牢之已在洛涧小胜一场，秦军的前锋并未站稳"
+        ]
+      },
+      "key_nodes": [
+        "node_probe_camp",
+        "node_hold_line",
+        "node_send_envoy"
+      ],
+      "failure_cost": "被秦军逼成退守建康，江左人心先散",
+      "next_beats": [
+        "b2_bagongshan"
+      ]
+    },
+    {
+      "id": "b2_bagongshan",
+      "title": "草木皆兵",
+      "objective": "察觉或利用对手的误判：苻坚把八公山上的草木看成晋兵，晋军要把这种疑惧放大",
+      "conflict": "苻坚的自负第一次动摇，苻融却仍相信兵力可以压死对方；朱序在两边传递不同版本的情报",
+      "active_characters": [
+        "fu_jian",
+        "fu_rong",
+        "zhu_xu",
+        "xie_xuan"
+      ],
+      "public_info": "苻坚与苻融登上寿阳城头北望，八公山上草木摇动，晋军阵列严整，秦王面上第一次有了惧色",
+      "private_info": {
+        "fu_jian": [
+          "若山上真有伏兵，这一战或许不能只靠人多"
+        ],
+        "fu_rong": [
+          "我军不知城北地形，不可被虚影吓住，也不能不防"
+        ],
+        "zhu_xu": [
+          "可以借劝降之名进入晋营，把秦军前锋未齐的实情告诉他们"
+        ],
+        "xie_xuan": [
+          "苻坚已经开始迟疑，最怕的是他稳住不战"
+        ]
+      },
+      "key_nodes": [
+        "node_confirm_illusion",
+        "node_mislead_king",
+        "node_seek_contact"
+      ],
+      "failure_cost": "被秦军稳住阵脚，八万北府兵在消耗战中失去先手",
+      "next_beats": [
+        "b3_secret_message"
+      ]
+    },
+    {
+      "id": "b3_secret_message",
+      "title": "朱序密语",
+      "objective": "让朱序把秦军的虚实送到晋营，并决定是否相信这个降将",
+      "conflict": "朱序只能独身入晋营，既要取信谢玄，又要赶在苻坚起疑前回去",
+      "active_characters": [
+        "zhu_xu",
+        "xie_xuan",
+        "xie_an",
+        "fu_jian"
+      ],
+      "public_info": "寿阳城内设宴，苻坚命朱序为使者前往晋营；晋营军帐灯火彻夜不灭，淝水上的巡船来回",
+      "private_info": {
+        "zhu_xu": [
+          "秦军号称百万，真正抵达前锋的不过十余万，其余的还在路上"
+        ],
+        "xie_xuan": [
+          "若乘其未集先破前锋，后面的大军就未必敢压上来"
+        ],
+        "xie_an": [
+          "建康不能等，必须在冬天之前打出结果"
+        ],
+        "fu_jian": [
+          "朱序劝降若成，也许不用打这一仗"
+        ]
+      },
+      "key_nodes": [
+        "node_trust_zhuxu",
+        "node_strike_front",
+        "node_return_safely"
+      ],
+      "failure_cost": "晋军被蒙在鼓里，等秦军百万之众全部展开",
+      "next_beats": [
+        "b4_crossing_bargain"
+      ]
+    },
+    {
+      "id": "b4_crossing_bargain",
+      "title": "淝水约退",
+      "objective": "把两军对峙变成一场短促的决战：要么约秦军后撤、趁其半渡而击，要么识破这个圈套并稳住阵脚",
+      "conflict": "晋军请秦军稍退以决胜负；苻坚想将计就计趁晋军半渡而击，苻融担心二十万人的阵一退就收不住",
+      "active_characters": [
+        "xie_xuan",
+        "fu_jian",
+        "fu_rong",
+        "zhu_xu"
+      ],
+      "public_info": "晋使渡河请秦军稍退，好让晋兵渡河决战；苻坚大笑后答应，秦军阵后响起了第一通退鼓",
+      "private_info": {
+        "fu_jian": [
+          "等晋军渡到一半，我就用铁骑冲杀，他们连岸都上不来"
+        ],
+        "fu_rong": [
+          "大军一退，后面的各族营头未必知道是诈退"
+        ],
+        "xie_xuan": [
+          "只要他们一动，八千人渡河先冲，后面全军跟上"
+        ],
+        "zhu_xu": [
+          "阵一乱，我就在后面喊出那两个字"
+        ]
+      },
+      "key_nodes": [
+        "node_propose_retreat",
+        "node_hold_crossing",
+        "node_trigger_panic"
+      ],
+      "failure_cost": "秦军没有退，晋军被压在河岸上，八万北府兵撞上数十万大军",
+      "next_beats": [
+        "b5_collapse"
+      ]
+    },
+    {
+      "id": "b5_collapse",
+      "title": "风声鹤唳",
+      "objective": "在阵脚大乱的一刻决定谁先崩、谁收得住：晋军要扩大战果，秦军要保住还能走的人",
+      "conflict": "秦军后军不知道为何后退，听见「秦兵败了」便先跑；苻融想稳住阵列，苻坚想找回自己的中军",
+      "active_characters": [
+        "zhu_xu",
+        "fu_rong",
+        "fu_jian",
+        "xie_xuan"
+      ],
+      "public_info": "淝水岸上烟尘蔽日，秦军阵形自后而乱，呼喊声像潮水一样漫过来；晋军八千人趁势抢渡",
+      "private_info": {
+        "fu_rong": [
+          "中军还在，只要能拦住越阵而逃的人就还有机会"
+        ],
+        "fu_jian": [
+          "我若先退，各族就会各自去抢自己的路"
+        ],
+        "zhu_xu": [
+          "现在喊出去，他们连看都不会回头看"
+        ],
+        "xie_xuan": [
+          "不能停，追到淮北去，把这一仗变成一场溃败"
+        ]
+      },
+      "key_nodes": [
+        "node_shout_rout",
+        "node_hold_rear",
+        "node_press_pursuit"
+      ],
+      "failure_cost": "让秦军重整旗鼓，或者让晋军自己陷入溃兵的反冲",
+      "next_beats": [
+        "b6_aftermath"
+      ]
+    },
+    {
+      "id": "b6_aftermath",
+      "title": "淮北残局",
+      "objective": "决定谁把这一仗带回自己的命运里：苻坚能不能活着回洛阳，慕容垂要不要在这一刻翻脸，建康如何接收这场胜利",
+      "conflict": "苻坚带残兵北走，慕容垂的三万鲜卑军在侧；建康的报捷与朝中的猜忌同时到达",
+      "active_characters": [
+        "fu_jian",
+        "murong_chui",
+        "xie_an",
+        "xie_xuan"
+      ],
+      "public_info": "淝水大捷的消息传回建康，谢安正与客下棋；淮北道上，苻坚的残军闻风声鹤唳而夜惊，慕容垂引兵来迎",
+      "private_info": {
+        "murong_chui": [
+          "苻坚此刻身边只有千余骑，我若动手，谁也不能拦"
+        ],
+        "fu_jian": [
+          "慕容垂来迎，是最后的体面，也是最后的危险"
+        ],
+        "xie_an": [
+          "捷报到了，但北府兵是谁的兵、这把胜仗记在谁头上，才是朝堂要谈的事"
+        ],
+        "xie_xuan": [
+          "仗打完了，北伐还要不要继续，得看叔父怎么定"
+        ]
+      },
+      "key_nodes": [
+        "node_spare_fujian",
+        "node_report_victory",
+        "node_plan_north"
+      ],
+      "failure_cost": "胜利变成新的内斗，或者苻坚被清算后北方各族提前撕裂",
+      "next_beats": []
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact_wangmeng_warning",
+      "text": "王猛临终前劝苻坚不要图谋东晋，认为晋室虽僻处江左，仍是正朔所在",
+      "kind": "史载",
+      "source_ref": "jinshu.fujian.114",
+      "source_quote": "晋虽僻陋吴越，乃正朔相承。亲仁善邻，国之宝也。臣没之后，愿不以晋为图。",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "fu_jian",
+        "fu_rong",
+        "murong_chui"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_bing_ratio",
+      "text": "前秦倾国南下，号称百万；东晋以谢玄统领的八万北府兵为主力迎击",
+      "kind": "史载",
+      "source_ref": "zizhitongjian.jinji.105",
+      "source_quote": "秦王坚下诏大举入寇，民每十丁遣一兵……众号百万。",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "xie_an",
+        "xie_xuan",
+        "fu_jian",
+        "fu_rong",
+        "zhu_xu",
+        "murong_chui"
+      ],
+      "public_at_start": true
+    },
+    {
+      "id": "fact_toubian",
+      "text": "苻坚轻视长江天险，声称以己军之众，投鞭于江便可断流",
+      "kind": "史载",
+      "source_ref": "jinshu.fujian.114",
+      "source_quote": "以吾之众旅，投鞭于江，足断其流。",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "fu_jian",
+        "fu_rong",
+        "xie_an",
+        "xie_xuan"
+      ],
+      "public_at_start": true
+    },
+    {
+      "id": "fact_shouyang",
+      "text": "苻融攻占寿阳，晋军退守淝水东岸，两军夹河对峙",
+      "kind": "史载",
+      "source_ref": "zizhitongjian.jinji.105",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "fu_jian",
+        "fu_rong",
+        "xie_xuan",
+        "xie_an",
+        "zhu_xu"
+      ],
+      "public_at_start": true
+    },
+    {
+      "id": "fact_luojian",
+      "text": "刘牢之率北府兵五千夜袭洛涧，斩秦将梁成，秦军前锋受挫",
+      "kind": "史载",
+      "source_ref": "jinshu.xiexuan.079",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "before",
+      "known_by": [
+        "xie_xuan",
+        "xie_an",
+        "fu_rong",
+        "zhu_xu"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_bagongshan",
+      "text": "苻坚登寿阳城北望，望见八公山上草木，误以为都是晋兵，开始有惧色",
+      "kind": "史载",
+      "source_ref": "jinshu.fujian.114",
+      "source_quote": "又望八公山上草木，皆以为晋兵。",
+      "confidence": "high",
+      "time_scope": "at",
+      "known_by": [
+        "fu_jian",
+        "fu_rong",
+        "zhu_xu"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_zhuxu_secret",
+      "text": "朱序奉命劝降谢石，却私下告诉晋军：秦军百万之众尚未集齐，应趁其前锋未稳速战",
+      "kind": "史载",
+      "source_ref": "jinshu.zhuxu.081",
+      "source_quote": "若坚百万之众悉到，莫可与敌。及其未会，击之，可以得志。",
+      "confidence": "high",
+      "time_scope": "at",
+      "known_by": [
+        "zhu_xu",
+        "xie_xuan",
+        "xie_an"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_half_cross",
+      "text": "晋军请秦军稍后撤以便渡河决战；苻坚打算将计就计，趁晋军半渡时以铁骑突击",
+      "kind": "史载",
+      "source_ref": "jinshu.fujian.114",
+      "source_quote": "但引兵少却，使之半渡，我以铁骑蹙而杀之，蔑不胜矣。",
+      "confidence": "high",
+      "time_scope": "at",
+      "known_by": [
+        "fu_jian",
+        "fu_rong",
+        "xie_xuan",
+        "zhu_xu"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_zhuxu_shout",
+      "text": "秦军后撤时，朱序在阵后高喊秦军败了，后军不知就里，争相奔逃，阵势大乱",
+      "kind": "史载",
+      "source_ref": "jinshu.zhuxu.081",
+      "source_quote": "序时在其军后，唱云：坚败！众遂大奔。",
+      "confidence": "high",
+      "time_scope": "at",
+      "known_by": [
+        "zhu_xu",
+        "xie_xuan",
+        "fu_jian",
+        "fu_rong"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_furong_death",
+      "text": "苻融驰马于阵中弹压溃兵，坐骑倒地被杀，秦军失去前线主将",
+      "kind": "史载",
+      "source_ref": "jinshu.fujian.114",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "at",
+      "known_by": [
+        "fu_jian",
+        "zhu_xu",
+        "xie_xuan"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_flee_night",
+      "text": "秦军余众弃甲夜遁，听见风声鹤唳，都以为晋军追到",
+      "kind": "史载",
+      "source_ref": "jinshu.fujian.114",
+      "source_quote": "闻风声鹤唳，皆以为王师已至。",
+      "confidence": "high",
+      "time_scope": "after",
+      "known_by": [
+        "fu_jian",
+        "murong_chui"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_murong_chui_escort",
+      "text": "苻坚败走淮北，慕容垂率三万鲜卑军护其回洛阳；其部属劝他趁机自立，他念旧恩没有动手",
+      "kind": "史载",
+      "source_ref": "jinshu.murongchui.123",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "after",
+      "known_by": [
+        "murong_chui",
+        "fu_jian"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_xie_an_chess",
+      "text": "建康收到捷报时谢安正与客人下棋，看完随手放在一边；客人走后他回内室，过门槛时欢喜得连屐齿都折断了",
+      "kind": "史载",
+      "source_ref": "jinshu.xiean.079",
+      "source_quote": "既罢，还内，过户限，心喜甚，不觉屐齿之折。",
+      "confidence": "high",
+      "time_scope": "after",
+      "known_by": [
+        "xie_an",
+        "xie_xuan"
+      ],
+      "public_at_start": false
+    },
+    {
+      "id": "fact_aftermath_north",
+      "text": "淝水败后前秦在北方的统治迅速瓦解，慕容垂等各族首领相继自立",
+      "kind": "史载",
+      "source_ref": "jinshu.murongchui.123",
+      "source_quote": "",
+      "confidence": "high",
+      "time_scope": "after",
+      "known_by": [
+        "fu_jian",
+        "murong_chui"
+      ],
+      "public_at_start": false
+    }
+  ],
+  "historical_anchors": [
+    {
+      "id": "anchor_cutoff",
+      "text": "决战开始时寿阳在秦军手中，晋军仅有八万，秦军兵力远多，但主力尚未全部展开",
+      "can_change": false
+    },
+    {
+      "id": "anchor_wangmeng",
+      "text": "王猛生前的警告没有改变苻坚南下的决心",
+      "can_change": false
+    },
+    {
+      "id": "anchor_retreat",
+      "text": "谁提出后撤、秦军是否真的后撤、后撤时是否大乱，可由玩家推动或改写",
+      "can_change": true
+    },
+    {
+      "id": "anchor_furong",
+      "text": "苻融的生死与前秦是否当场溃败，取决于玩家在这一战里的选择",
+      "can_change": true
+    },
+    {
+      "id": "anchor_aftermath",
+      "text": "若苻坚稳住了阵脚或赢得了决战，江左与北方各族的走向将全部改写，剧情必须承接新因果",
+      "can_change": true
+    }
+  ],
+  "source_manifest": [
+    {
+      "id": "jinshu",
+      "title": "《晋书》苻坚载记、谢安传、谢玄传、朱序传、慕容垂载记",
+      "author": "房玄龄等（唐）",
+      "license": "public-domain",
+      "note": "原文属公有领域；本包只摘录短句作锚点，未收录白话译文。",
+      "verified_at": "2027-01-01"
+    },
+    {
+      "id": "zizhitongjian",
+      "title": "《资治通鉴》卷一百五·晋纪二十七",
+      "author": "司马光（北宋）",
+      "license": "public-domain",
+      "note": "用于校准时间线与兵力规模。",
+      "verified_at": "2027-01-01"
+    }
+  ],
+  "cover": "feishui",
+  "image_tags": [
+    "通用"
+  ]
+}

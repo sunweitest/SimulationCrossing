@@ -494,6 +494,8 @@ async def create_game_session(
         character.background = role.get("background") or character.background
         character.age = int(role.get("age") or character.age or 30)
         character.gender = role.get("gender") or character.gender or "男"
+        # 战役角色与预设角色一样要有初始积分，否则开局 0 分连自由行动都点不了
+        character.starting_points = int(role.get("starting_points") or 30)
         campaign_state = campaign_initial_state(pack)
         campaign_state["player_role"] = role_id
 
