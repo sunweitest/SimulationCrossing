@@ -75,6 +75,9 @@ class GameSession(Base):
     is_shared = Column(Boolean, nullable=False, default=False, server_default=text("false"), index=True)
     shared_at = Column(DateTime, nullable=True)
 
+    # 积分兑换的本局额外行动次数：仅当前存档可用、不随每日 0 点重置；删档不退
+    bonus_actions = Column(Integer, nullable=False, default=0, server_default=text("0"))
+
     created_at = Column(DateTime, default=now_cn)
     updated_at = Column(DateTime, default=now_cn, onupdate=now_cn)
 
@@ -118,6 +121,21 @@ class ChoiceHistory(Base):
 
     # 关系
     game_session = relationship("GameSession", back_populates="choices")
+
+
+class ActionExchange(Base):
+    """积分兑换行动次数流水（每日兑换上限按 user_id + 当天统计）"""
+
+    __tablename__ = "action_exchanges"
+    __table_args__ = (
+        Index("ix_action_exchanges_user_created", "user_id", "created_at"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    game_session_id = Column(Integer, ForeignKey("game_sessions.id", ondelete="SET NULL"), nullable=True, index=True)
+    points_spent = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, default=now_cn)
 
 
 class PresetCharacter(Base):

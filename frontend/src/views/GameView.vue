@@ -17,11 +17,11 @@
         <span v-if="gameStore.isGenerating" class="top-streaming-dot" :title="streamStatus"></span>
       </div>
       <div class="top-bar-right">
-        <span v-if="quota" :class="['top-stat', 'quota-stat', { 'quota-empty': quota.remaining === 0 }]" :title="quotaTitle">
+        <span v-if="quota" :class="['top-stat', 'quota-stat', { 'quota-empty': quota.remaining === 0 && !quota.bonus_actions }]" :title="quotaTitle">
           <template v-if="quota.is_unlimited">♾️ {{ tierLabel }}</template>
           <template v-else-if="quota.plan && quota.plan !== 'none'">♾️ {{ quota.unlimited_used }}/{{ quota.unlimited_cap }}</template>
           <template v-else-if="quota.remaining === null || quota.remaining === undefined">💬 —</template>
-          <template v-else>💬 剩 {{ quota.remaining }} 次</template>
+          <template v-else>💬 剩 {{ quota.remaining }} 次<template v-if="quota.bonus_actions"> · 🎁{{ quota.bonus_actions }}</template></template>
         </span>
         <span class="top-stat hide-sm">⭐ {{ gameStore.currentSession?.points || 0 }}</span>
         <span class="top-stat hide-sm">🏅 {{ gameStore.currentSession?.achievements?.length || 0 }}</span>
@@ -238,7 +238,6 @@
     </Transition>
 
     <!-- 登录用户次数用完：弹窗直接给三档价 + 一键复制开通信息 -->
-    <Transition name="fade">
       <div v-if="showQuotaModal" class="quota-modal-mask" @click.self="showQuotaModal = false">
         <div class="quota-modal">
           <div class="quota-modal-icon">{{ capReached ? '🛡️' : '⏳' }}</div>
@@ -256,6 +255,45 @@
           <p v-else class="quota-modal-desc">
             每天 0 点自动恢复。想现在继续，选一档，扫码付款后把「付款成功」截图传上来，我核对后开通。
           </p>
+
+          <!-- 积分兑换行动次数：仅娱乐模式非战役；入口只在次数用完后出现 -->
+          <div v-if="authStore.isAuthenticated && exchangeInfo" class="exchange-box">
+            <div class="exchange-title">🎁 用积分兑换行动次数</div>
+
+            <div v-if="exchangeSuccess" class="exchange-ok">
+              <p>✅ 已成功兑换 1 次行动：扣除 {{ exchangeInfo.price }} 积分，本局现有 {{ exchangeInfo.bonus_actions }} 次兑换行动可用。</p>
+              <div class="exchange-actions">
+                <button class="btn-exchange" @click="showQuotaModal = false">去行动</button>
+              </div>
+            </div>
+
+            <template v-else-if="exchangeInfo.eligible">
+              <p class="exchange-desc">
+                {{ exchangeInfo.price }} 积分 = 本局 1 次行动；只能用于当前存档，删档不退。战役与专业模式不支持兑换。
+              </p>
+              <p class="exchange-meta">
+                当前积分 <strong>{{ exchangeInfo.points }}</strong> · 今日已兑换 {{ exchangeInfo.exchanged_today }}/{{ exchangeInfo.daily_limit }} 次 · 本局已有 {{ exchangeInfo.bonus_actions }} 次
+              </p>
+              <div v-if="!showExchangeConfirm" class="exchange-actions">
+                <button class="btn-exchange" @click="showExchangeConfirm = true">用 {{ exchangeInfo.price }} 积分换 1 次行动</button>
+              </div>
+              <div v-else class="exchange-confirm">
+                <p>
+                  确认扣 <strong>{{ exchangeInfo.price }} 积分</strong>，获得本局 1 次行动？<br>
+                  兑换后积分与天梯分数立即减少；次数只能用于当前存档，删除存档不退还；行动失败或被内容审核拦截不扣这次数。
+                </p>
+                <p v-if="exchangeError" class="exchange-err">{{ exchangeError }}</p>
+                <div class="exchange-actions">
+                  <button class="btn-exchange" :disabled="exchangeSubmitting" @click="doExchange">
+                    {{ exchangeSubmitting ? '兑换中…' : '确认兑换' }}
+                  </button>
+                  <button class="btn-exchange-cancel" :disabled="exchangeSubmitting" @click="showExchangeConfirm = false">取消</button>
+                </div>
+              </div>
+            </template>
+
+            <p v-else class="exchange-desc exchange-na">{{ exchangeReason }}</p>
+          </div>
 
           <div v-if="modalPlans.length" class="plan-list">
             <button
@@ -339,7 +377,6 @@
           </p>
         </div>
       </div>
-    </Transition>
 
     <!-- 当前角色详情 -->
     <Transition name="fade">
@@ -1105,15 +1142,89 @@ const quotaTitle = computed(() => {
   if (q.daily_limit == null) return '次数信息暂不可用'
   let t = `今日已用 ${q.used_today}/${q.daily_limit}`
   if (q.extra_quota > 0) t += `，额外配额 ${q.extra_quota} 次`
+  if (q.bonus_actions > 0) t += `，本局积分兑换 ${q.bonus_actions} 次`
   if (q.is_guest) t += `（未登录每日 ${q.daily_limit} 次，登录后 ${q.login_limit ?? q.daily_limit} 次）`
   return t
 })
 
 const loadQuota = async () => {
   try {
-    quota.value = await gameAPI.getQuota()
+    quota.value = await gameAPI.getQuota(gameStore.currentSession?.id)
   } catch (e) {
     // 次数展示失败不影响游戏本身
+  }
+}
+
+// ---- 积分兑换行动次数 ----
+const exchangeInfo = ref(null)
+const exchangeSubmitting = ref(false)
+const showExchangeConfirm = ref(false)
+const exchangeError = ref('')
+const exchangeSuccess = ref(false)
+
+const loadExchangeInfo = async () => {
+  exchangeError.value = ''
+  exchangeSuccess.value = false
+  showExchangeConfirm.value = false
+  const sid = gameStore.currentSession?.id
+  if (!authStore.isAuthenticated || !sid) {
+    exchangeInfo.value = null
+    return
+  }
+  try {
+    exchangeInfo.value = await gameAPI.exchangeInfo(sid)
+  } catch (e) {
+    exchangeInfo.value = null
+  }
+}
+
+const exchangeReason = computed(() => {
+  const info = exchangeInfo.value
+  if (!info) return ''
+  switch (info.reason) {
+    case 'not_enough_points':
+      return `积分不足 ${info.price}（当前 ${info.points} 积分），先用选项行动攒积分。`
+    case 'daily_limit':
+      return `今天已兑换 ${info.daily_limit} 次，明天 0 点再来。`
+    case 'pro_not_allowed':
+      return '专业模式不支持积分兑换行动次数。'
+    case 'campaign_not_allowed':
+      return '战役模式不支持积分兑换行动次数。'
+    case 'login_required':
+      return '登录后才能用积分兑换行动次数。'
+    default:
+      return '当前存档暂不支持积分兑换行动次数。'
+  }
+})
+
+const doExchange = async () => {
+  const sid = gameStore.currentSession?.id
+  if (!sid || exchangeSubmitting.value) return
+  exchangeSubmitting.value = true
+  exchangeError.value = ''
+  try {
+    const res = await gameAPI.exchangeAction(sid)
+    exchangeInfo.value = {
+      ...(exchangeInfo.value || {}),
+      eligible: false,
+      reason: null,
+      points: res.points,
+      bonus_actions: res.bonus_actions,
+      exchanged_today: res.exchanged_today,
+      price: res.price,
+      daily_limit: res.daily_limit
+    }
+    exchangeSuccess.value = true
+    showExchangeConfirm.value = false
+    if (gameStore.currentSession) {
+      gameStore.currentSession.points = res.points
+    }
+    await loadQuota()
+  } catch (err) {
+    const detail = err.response?.data?.detail
+    exchangeError.value = detail?.message || (typeof detail === 'string' ? detail : '兑换失败，请稍后重试')
+  } finally {
+    exchangeSubmitting.value = false
   }
 }
 
@@ -1236,6 +1347,9 @@ onMounted(async () => {
     return
   }
 
+  // 存档加载后再查一次次数：带上 session_id 才能拿到本局积分兑换次数
+  await loadQuota()
+
   if (currentScene.value?.scene_description) {
     typewriterEffect(currentScene.value.scene_description)
   }
@@ -1349,6 +1463,7 @@ const performAction = async (action) => {
         capValue.value = Number(detail.cap) || (detail.is_plus ? 120 : 60)
         selectedPlan.value = detail.cap_reached ? (modalPlans.value[0]?.id || 'plus') : 'month'
         showQuotaModal.value = true
+        loadExchangeInfo()
       }
     } else if (err.response?.status === 409 && err.response?.data?.detail?.ended) {
       // 主角已死：不弹错误，直接把终局面板显示出来
@@ -1973,6 +2088,73 @@ const backToHome = () => {
   user-select: all;
 }
 .quota-modal-tip { margin: 0 0 16px; font-size: 0.81rem; line-height: 1.6; color: #a6a29a; }
+
+/* 积分兑换行动次数 */
+.exchange-box {
+  margin: 0 0 14px;
+  padding: 11px 12px;
+  text-align: left;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 215, 150, 0.26);
+  background: rgba(255, 215, 150, 0.06);
+}
+.exchange-title {
+  margin-bottom: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #ffe0b0;
+}
+.exchange-desc {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: #d6d0c4;
+}
+.exchange-meta {
+  margin: 0 0 9px;
+  font-size: 0.77rem;
+  line-height: 1.6;
+  color: #b9b2a4;
+}
+.exchange-meta strong { color: #ffe0b0; }
+.exchange-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-exchange {
+  flex: 1;
+  min-width: 140px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 9px;
+  background: #e8d9a8;
+  color: #1d2029;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-exchange:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-exchange-cancel {
+  flex: 0 0 auto;
+  padding: 9px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #d5d3cf;
+  font-size: 0.83rem;
+  cursor: pointer;
+}
+.exchange-confirm p {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: #e2dccf;
+}
+.exchange-confirm .exchange-err { color: #ff9b9b; }
+.exchange-ok {
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: #bfe3b5;
+}
+.exchange-ok p { margin: 0 0 9px; }
+.exchange-na { margin: 0; color: #a6a29a; }
 .plan-list { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
 .plan-row {
   display: grid;

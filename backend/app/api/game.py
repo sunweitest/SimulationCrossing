@@ -130,10 +130,10 @@ async def _save_campaign_state(db, session, plan) -> dict:
     return _campaign_view(pack, state)
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, delete
+from sqlalchemy import select, func, delete, update, text
 from app.core.database import get_db, release_db
 from app.api.deps import get_current_user, get_current_active_user
-from app.models.models import User, GameSession, SceneHistory, ChoiceHistory, NovelConfig, TimelineConfig, CustomWorld, CustomTimeline
+from app.models.models import User, GameSession, SceneHistory, ChoiceHistory, NovelConfig, TimelineConfig, CustomWorld, CustomTimeline, ActionExchange
 from app.services.custom_timeline import timeline_setting_text
 from app.services.custom_world import find_timeline, world_setting_text
 from app.schemas.schemas import (
@@ -141,6 +141,7 @@ from app.schemas.schemas import (
     Scene, GameStateResponse, GameSessionListItem,
     CharacterInfoResponse, CharacterEntry, NovelTimelineResponse, RewindRequest,
     ShareSessionRequest,
+    ExchangeActionResponse, ExchangeInfoResponse,
 )
 from sqlalchemy.orm import selectinload
 from app.services.game_service import GameService, get_provider
@@ -260,6 +261,8 @@ async def get_novels(db: AsyncSession = Depends(get_db)):
 @router.get("/quota", summary="查询今日剩余次数")
 async def get_my_quota(
     request: Request,
+    session_id: Optional[int] = None,
+    db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user),
 ):
     """
@@ -277,7 +280,15 @@ async def get_my_quota(
         decode_responses=True,
     )
     try:
-        return await get_quota_status(client, request, current_user)
+        status = await get_quota_status(client, request, current_user)
+        status["bonus_actions"] = 0
+        if current_user is not None and session_id:
+            s = (await db.execute(
+                select(GameSession).where(GameSession.id == session_id, GameSession.user_id == current_user.id)
+            )).scalar_one_or_none()
+            if s:
+                status["bonus_actions"] = int(s.bonus_actions or 0)
+        return status
     except RedisError as exc:
         logger.warning("QUOTA_UNAVAILABLE: %s", exc)
         # Redis 挂了不影响游戏，前端按“未知”处理
@@ -289,6 +300,7 @@ async def get_my_quota(
             "extra_quota": 0,
             "is_unlimited": False,
             "remaining": None,
+            "bonus_actions": 0,
             "unavailable": True,
         }
     finally:
@@ -296,6 +308,9 @@ async def get_my_quota(
 
 
 
+
+EXCHANGE_PRICE = 50          # 积分 / 1 次行动
+EXCHANGE_DAILY_LIMIT = 10    # 每人每天最多兑换次数
 
 BAN_MESSAGE = "账号因发布违规内容已被封禁。如有异议请联系作者 QQ 1306344250 申诉。"
 ACTION_REJECT_MESSAGE = "这段行动没通过内容审核，换个说法再试试。"
@@ -1559,6 +1574,128 @@ async def set_session_shared(
         "is_shared": bool(game_session.is_shared),
         "shared_at": game_session.shared_at.isoformat() if game_session.shared_at else None,
     }
+
+
+async def _exchanges_today(db: AsyncSession, user_id: int) -> int:
+    """该用户北京时间今天已兑换次数。"""
+    start = now_cn().replace(hour=0, minute=0, second=0, microsecond=0)
+    n = (await db.execute(
+        select(func.count(ActionExchange.id)).where(
+            ActionExchange.user_id == user_id,
+            ActionExchange.created_at >= start,
+        )
+    )).scalar()
+    return int(n or 0)
+
+
+@router.get("/session/{session_id}/exchange-info", response_model=ExchangeInfoResponse, summary="查询当前存档能否积分兑换行动次数")
+async def get_exchange_info(
+    session_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user),
+):
+    """
+    兑换入口展示用：返回是否可兑换、不可兑换原因、当前积分/本局剩余兑换次数、今日已兑换次数。
+
+    - **规则**：仅娱乐模式、非战役、本人存档；50 积分 = 本局 1 次行动；每人每天最多 10 次
+    """
+    if current_user is None:
+        return ExchangeInfoResponse(
+            eligible=False, reason="login_required", price=EXCHANGE_PRICE,
+            daily_limit=EXCHANGE_DAILY_LIMIT, exchanged_today=0, points=0, bonus_actions=0,
+        )
+    s = (await db.execute(select(GameSession).where(GameSession.id == session_id))).scalar_one_or_none()
+    if not s:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="游戏会话不存在")
+    if s.user_id is None or s.user_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权访问此游戏会话")
+
+    used = await _exchanges_today(db, current_user.id)
+    reason = None
+    if (s.mode or "fun") == "pro":
+        reason = "pro_not_allowed"
+    elif s.campaign_id:
+        reason = "campaign_not_allowed"
+    elif used >= EXCHANGE_DAILY_LIMIT:
+        reason = "daily_limit"
+    elif int(s.points or 0) < EXCHANGE_PRICE:
+        reason = "not_enough_points"
+    return ExchangeInfoResponse(
+        eligible=reason is None,
+        reason=reason,
+        price=EXCHANGE_PRICE,
+        daily_limit=EXCHANGE_DAILY_LIMIT,
+        exchanged_today=used,
+        points=int(s.points or 0),
+        bonus_actions=int(s.bonus_actions or 0),
+    )
+
+
+@router.post("/session/{session_id}/exchange", response_model=ExchangeActionResponse, summary="用积分兑换当前存档的行动次数")
+async def exchange_action(
+    session_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """
+    50 积分兑换本局 1 次行动次数（只存在当前存档，删档不退）。
+
+    - **限制**：仅本人娱乐模式非战役存档；每人每天最多 10 次
+    - **并发**：同用户兑换用事务级 advisory lock 串行化，扣分用 `points >= 50` 条件更新，防双花/扣成负数
+    - **错误**：`400 exchange_not_allowed` / `exchange_daily_limit` / `not_enough_points_exchange`
+    """
+    s = (await db.execute(select(GameSession).where(GameSession.id == session_id))).scalar_one_or_none()
+    if not s:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="游戏会话不存在")
+    if s.user_id is None or s.user_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权访问此游戏会话")
+    if (s.mode or "fun") == "pro":
+        raise HTTPException(status_code=400, detail={"code": "exchange_not_allowed", "message": "专业模式不支持积分兑换行动次数"})
+    if s.campaign_id:
+        raise HTTPException(status_code=400, detail={"code": "exchange_not_allowed", "message": "战役模式不支持积分兑换行动次数"})
+
+    # 同一用户并发兑换串行：保证每日 10 次上限不被突破
+    await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": 520000000 + int(current_user.id)})
+    used = await _exchanges_today(db, current_user.id)
+    if used >= EXCHANGE_DAILY_LIMIT:
+        raise HTTPException(status_code=400, detail={
+            "code": "exchange_daily_limit",
+            "message": f"今天已兑换 {EXCHANGE_DAILY_LIMIT} 次行动次数，明天 0 点再来",
+        })
+
+    res = await db.execute(
+        update(GameSession)
+        .where(
+            GameSession.id == session_id,
+            GameSession.user_id == current_user.id,
+            GameSession.points >= EXCHANGE_PRICE,
+            GameSession.mode == "fun",
+            GameSession.campaign_id.is_(None),
+        )
+        .values(
+            points=GameSession.points - EXCHANGE_PRICE,
+            bonus_actions=GameSession.bonus_actions + 1,
+        )
+        .returning(GameSession.points, GameSession.bonus_actions)
+    )
+    row = res.first()
+    if not row:
+        await db.rollback()
+        raise HTTPException(status_code=400, detail={
+            "code": "not_enough_points_exchange",
+            "message": f"积分不足 {EXCHANGE_PRICE}，无法兑换行动次数",
+        })
+
+    db.add(ActionExchange(user_id=current_user.id, game_session_id=session_id, points_spent=EXCHANGE_PRICE))
+    await db.commit()
+    return ExchangeActionResponse(
+        session_id=session_id,
+        points=int(row[0]),
+        bonus_actions=int(row[1]),
+        price=EXCHANGE_PRICE,
+        exchanged_today=used + 1,
+        daily_limit=EXCHANGE_DAILY_LIMIT,
+    )
 
 
 @router.get("/session/{session_id}/state", response_model=GameStateResponse, summary="存档统计", responses={403: {"description": "无权访问该存档"}})

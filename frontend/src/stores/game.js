@@ -44,6 +44,10 @@ export const useGameStore = defineStore('game', () => {
       if (token) {
         headers.Authorization = `Bearer ${token}`
       }
+      // 限流中间件据此判断本次是否使用「本局积分兑换次数」
+      if (currentSession.value?.id) {
+        headers['X-Game-Session-Id'] = String(currentSession.value.id)
+      }
 
       const response = await fetch('/api/game/action/stream', {
         method: 'POST',

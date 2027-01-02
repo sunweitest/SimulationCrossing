@@ -246,6 +246,27 @@ class ShareSessionRequest(BaseModel):
     shared: bool
 
 
+class ExchangeActionResponse(BaseModel):
+    """积分兑换行动次数结果"""
+    session_id: int
+    points: int
+    bonus_actions: int
+    price: int
+    exchanged_today: int
+    daily_limit: int
+
+
+class ExchangeInfoResponse(BaseModel):
+    """当前存档是否可积分兑换行动次数"""
+    eligible: bool
+    reason: Optional[str] = None
+    price: int
+    daily_limit: int
+    exchanged_today: int
+    points: int
+    bonus_actions: int
+
+
 # ===== 使用限制相关 =====
 class UsageLimitResponse(BaseModel):
     """使用限制响应"""
