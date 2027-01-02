@@ -114,6 +114,15 @@
               ▶ 继续游戏
             </button>
 
+            <!-- 分享按钮 -->
+            <button
+              class="btn-share"
+              :class="{ 'is-on': session.is_shared }"
+              @click="confirmShare(session)"
+            >
+              {{ session.is_shared ? '✓ 已分享 · 取消分享' : '分享存档' }}
+            </button>
+
             <!-- 删除按钮 -->
             <button
               class="btn-delete"
@@ -164,6 +173,28 @@
           </div>
         </div>
       </Transition>
+    </Teleport>
+
+    <!-- 分享确认弹窗 -->
+    <Teleport to="body">
+        <div v-if="shareTarget" class="modal-backdrop" @click.self="cancelShare">
+          <div class="confirm-dialog" @click.stop>
+            <h3>{{ shareTarget.is_shared ? '取消分享存档' : '分享存档' }}</h3>
+            <p v-if="shareTarget.is_shared">
+              取消后，天梯上会立刻看不到角色 <strong>{{ shareTarget.character_name }}</strong>（{{ shareTarget.novel }}·{{ shareTarget.timeline }}）的「查看对话」入口，已经打开的分享链接也会失效。
+            </p>
+            <p v-else>
+              分享后，<strong>所有人</strong>都能在天梯查看角色 <strong>{{ shareTarget.character_name }}</strong>（{{ shareTarget.novel }}·{{ shareTarget.timeline }}）这局的对话记录，包括你的行动与剧情正文。
+                <br><span class="share-warn">请确认对话里没有姓名、联系方式等个人信息；之后可随时回来取消分享。</span>
+            </p>
+            <div class="confirm-actions">
+              <button class="btn" @click="cancelShare" :disabled="isSharing">取消</button>
+              <button class="btn btn-primary" @click="doShare" :disabled="isSharing">
+                {{ isSharing ? '处理中...' : (shareTarget.is_shared ? '确认取消分享' : '确认分享') }}
+              </button>
+            </div>
+          </div>
+        </div>
     </Teleport>
 
     <!-- 错误提示 -->
@@ -268,6 +299,33 @@ const doDelete = async () => {
     setTimeout(() => { error.value = '' }, 3000)
   } finally {
     isDeleting.value = false
+  }
+}
+
+const shareTarget = ref(null)
+const isSharing = ref(false)
+
+const confirmShare = (session) => {
+  if (!session) return
+  shareTarget.value = session
+}
+
+const cancelShare = () => {
+  if (!isSharing.value) shareTarget.value = null
+}
+
+const doShare = async () => {
+  if (!shareTarget.value || isSharing.value) return
+  const target = shareTarget.value
+  isSharing.value = true
+  try {
+    await gameStore.setSessionShared(target.id, !target.is_shared)
+    shareTarget.value = null
+  } catch (err) {
+    error.value = err.response?.data?.detail || '操作失败，请稍后重试'
+    setTimeout(() => { error.value = '' }, 3000)
+  } finally {
+    isSharing.value = false
   }
 }
 
@@ -449,6 +507,40 @@ onMounted(async () => {
   color: var(--error-color);
   border-color: var(--error-color);
   background: rgba(245, 34, 45, 0.05);
+}
+
+/* 分享按钮 */
+.btn-share {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  background: transparent;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-share:hover {
+  color: var(--primary-color);
+  border-color: var(--primary-color);
+  background: rgba(44, 62, 80, 0.05);
+}
+
+.btn-share.is-on {
+  color: #3f8f5e;
+  border-color: rgba(63, 143, 94, 0.55);
+  background: rgba(63, 143, 94, 0.08);
+}
+
+.share-warn {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+  color: #b36b3f;
 }
 
 /* 确认弹窗 */

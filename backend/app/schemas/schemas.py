@@ -232,11 +232,18 @@ class GameSessionListItem(BaseModel):
     campaign_beat_index: Optional[int] = None
     campaign_beat_count: Optional[int] = None
     campaign_finished: Optional[bool] = None
+    # 是否已分享到天梯（分享后其他人可查看只读对话记录）
+    is_shared: bool = False
     created_at: datetime
     updated_at: datetime
 
     class Config:
         from_attributes = True
+
+
+class ShareSessionRequest(BaseModel):
+    """分享 / 取消分享存档"""
+    shared: bool
 
 
 # ===== 使用限制相关 =====

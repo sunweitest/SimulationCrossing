@@ -71,6 +71,10 @@ class GameSession(Base):
     # 使命进度：{title, goal, stages, stage_index, deadline_turns, days_left, status, last_note}
     mission_state = Column(JSON, nullable=True)
 
+    # 存档分享：本人主动开启后，天梯上可查看该存档的只读对话记录
+    is_shared = Column(Boolean, nullable=False, default=False, server_default=text("false"), index=True)
+    shared_at = Column(DateTime, nullable=True)
+
     created_at = Column(DateTime, default=now_cn)
     updated_at = Column(DateTime, default=now_cn, onupdate=now_cn)
 

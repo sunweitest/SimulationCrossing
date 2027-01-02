@@ -52,6 +52,7 @@ export const gameAPI = {
   getTurns: (id) => api.get(`/game/session/${id}/turns`),
   rewind: (id, turnIndex) => api.post(`/game/session/${id}/rewind`, { turn_index: turnIndex }),
   deleteSession: (id) => api.delete(`/game/session/${id}`),
+  shareSession: (id, shared) => api.post(`/game/session/${id}/share`, { shared }),
   getCharacters: (params) => api.get('/game/characters', { params }),
   getCharacterDetail: (novel, name, timeline) => api.get(`/game/character/${encodeURIComponent(novel)}/${encodeURIComponent(name)}`, { params: { timeline } }),
   getNovels: () => api.get('/game/novels'),
@@ -86,6 +87,7 @@ export const communityAPI = {
   createSuggestion: (data) => api.post('/community/suggestions', data),
   voteSuggestion: (id) => api.post(`/community/suggestions/${id}/vote`),
   getLadder: (params) => api.get('/community/ladder', { params }),
+  getSharedDialog: (sessionId) => api.get(`/community/shared/${sessionId}/dialog`),
   // 社区分享世界（公开浏览，不需要登录）
   worlds: (params) => api.get('/community/worlds', { params }),
   worldDetail: (id) => api.get(`/community/worlds/${id}`),

@@ -13,6 +13,8 @@ from app.api.deps import get_current_user
 from app.core.database import get_db
 from app.models.models import (
     CharacterTimeline,
+    ChoiceHistory,
+    SceneHistory,
     User,
     GameSession,
     NovelConfig,
@@ -530,8 +532,78 @@ async def ladder(
             "novel": s.novel,
             "timeline": s.timeline,
             "points": s.points,
+            "is_shared": bool(s.is_shared),
             "updated_at": s.updated_at.isoformat() if s.updated_at else None,
         }
         for i, (s, uid, nick) in enumerate((await db.execute(tq)).all())
     ]
     return {"worlds": worlds, "top": top, "world": world or "all"}
+
+
+@router.get("/shared/{session_id}/dialog", summary="查看分享存档的对话记录")
+async def shared_dialog(
+    session_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    公开只读对话记录。
+
+    - **权限**：无需登录；仅当存档所有者已开启分享、且世界仍上架时返回
+    - **隐私**：只返回玩家昵称/角色/世界/积分与回合记录，不含邮箱、手机号、user_id
+    - **错误**：未分享、世界已下架或不存在一律 `404`（不泄露存档是否存在）
+    """
+    row = (await db.execute(
+        select(GameSession, User.nickname)
+        .outerjoin(User, User.id == GameSession.user_id)
+        .where(GameSession.id == session_id)
+    )).first()
+    not_found = HTTPException(status_code=404, detail="分享的存档不存在或已取消分享")
+    if not row:
+        raise not_found
+    s, nick = row
+    if not s.is_shared:
+        raise not_found
+    novel = (await db.execute(select(NovelConfig).where(NovelConfig.name == s.novel))).scalar_one_or_none()
+    if not novel or not novel.is_active:
+        raise not_found
+
+    if s.user_id is None:
+        player = "游客"
+    else:
+        player = nick or f"闯关者{s.user_id:04d}"
+
+    scenes = (await db.execute(
+        select(SceneHistory)
+        .where(SceneHistory.game_session_id == session_id)
+        .order_by(SceneHistory.turn_index.asc(), SceneHistory.id.asc())
+    )).scalars().all()
+    choices = (await db.execute(
+        select(ChoiceHistory).where(ChoiceHistory.game_session_id == session_id)
+    )).scalars().all()
+    choice_by_turn = {c.turn_index: c.choice for c in choices}
+
+    return {
+        "session": {
+            "session_id": s.id,
+            "player": player,
+            "is_guest": s.user_id is None,
+            "novel": s.novel,
+            "timeline": s.timeline,
+            "character_name": s.character_name,
+            "character_rank": s.character_rank,
+            "points": s.points,
+            "shared_at": s.shared_at.isoformat() if s.shared_at else None,
+            "updated_at": s.updated_at.isoformat() if s.updated_at else None,
+        },
+        "turns": [
+            {
+                "turn_index": sc.turn_index,
+                "action": choice_by_turn.get(sc.turn_index),
+                "scene": sc.scene_description or "",
+                "scene_image": sc.scene_image,
+                "points_awarded": sc.points_awarded or 0,
+                "created_at": sc.created_at.isoformat() if sc.created_at else None,
+            }
+            for sc in scenes
+        ],
+    }

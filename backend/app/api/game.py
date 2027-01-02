@@ -6,6 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 import redis.asyncio as redis
 from redis.exceptions import RedisError
 from app.core.config import settings
+from app.core.timeutil import now_cn
 from app.services.pro_engine import ProEngine, enabled_for
 from app.services.quota import charge_units, consume_pro_trial, get_quota_status, is_paid_user
 from app.services.campaigns import (
@@ -139,6 +140,7 @@ from app.schemas.schemas import (
     GameSessionCreate, GameSessionResponse, UserAction,
     Scene, GameStateResponse, GameSessionListItem,
     CharacterInfoResponse, CharacterEntry, NovelTimelineResponse, RewindRequest,
+    ShareSessionRequest,
 )
 from sqlalchemy.orm import selectinload
 from app.services.game_service import GameService, get_provider
@@ -1517,11 +1519,46 @@ async def list_game_sessions(
                 else None
             ),
             **_campaign_list_fields(s),
+            is_shared=bool(s.is_shared),
             created_at=s.created_at,
             updated_at=s.updated_at,
         )
         for s in sessions
     ]
+
+
+@router.post("/session/{session_id}/share", summary="分享/取消分享存档")
+async def set_session_shared(
+    session_id: int,
+    payload: ShareSessionRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """
+    本人主动分享存档后，天梯上会出现「查看对话」入口（只读）。
+
+    - **权限**：仅存档所有者；未登录/非本人 `403`
+    - **副作用**：只改 `is_shared` / `shared_at`，不动存档内容
+    """
+    result = await db.execute(select(GameSession).where(GameSession.id == session_id))
+    game_session = result.scalar_one_or_none()
+    if not game_session:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="游戏会话不存在")
+    if game_session.user_id is None or game_session.user_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权分享此游戏会话")
+
+    if payload.shared:
+        game_session.is_shared = True
+        game_session.shared_at = now_cn()
+    else:
+        game_session.is_shared = False
+        game_session.shared_at = None
+    await db.commit()
+    return {
+        "session_id": game_session.id,
+        "is_shared": bool(game_session.is_shared),
+        "shared_at": game_session.shared_at.isoformat() if game_session.shared_at else None,
+    }
 
 
 @router.get("/session/{session_id}/state", response_model=GameStateResponse, summary="存档统计", responses={403: {"description": "无权访问该存档"}})

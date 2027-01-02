@@ -167,6 +167,13 @@ export const useGameStore = defineStore('game', () => {
     }
   }
 
+  const setSessionShared = async (sessionId, shared) => {
+    const data = await gameAPI.shareSession(sessionId, shared)
+    const item = mySessions.value.find(s => s.id === sessionId)
+    if (item) item.is_shared = !!data.is_shared
+    return data
+  }
+
   const resetGame = () => {
     currentSession.value = null
     gameState.value = null
@@ -187,6 +194,7 @@ export const useGameStore = defineStore('game', () => {
     loadExistingSession,
     listSessions,
     deleteSession,
+    setSessionShared,
     resetGame
   }
 })
