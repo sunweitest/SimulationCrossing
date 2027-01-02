@@ -219,6 +219,7 @@ const worldImageMap = {
   '水浒传': '/images/covers/shuihu.webp',
   '明代': '/images/covers/mingdai.webp',
   '清代': '/images/covers/qingdai.webp',
+  '辛亥革命': '/images/covers/xinhai.webp',
   '西游记': '/images/covers/xiyou.webp',
   '金瓶梅': '/images/covers/jinpingmei.webp',
   '废土末世': '/images/covers/wasteland.webp',

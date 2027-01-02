@@ -30,6 +30,7 @@ export const WORLD_ART = {
   '五代十国': { slug: 'wudai', caption: '五十三年，八姓十四君' },
   '北宋': { slug: 'bianjing', caption: '汴河千帆，文治之盛' },
   '南宋': { slug: 'nansong', caption: '西湖歌舞，崖山落日' },
+  '辛亥革命': { slug: 'xinhai', caption: '武昌枪响，共和初立' },
 }
 
 export const FALLBACK_SLUG = 'sanguo'

@@ -88,7 +88,7 @@ const totalSessions = computed(() => worlds.value.reduce((s, w) => s + w.session
 const totalPlayers = computed(() => worlds.value.reduce((s, w) => s + w.players, 0))
 
 const COVERS = {
-  '三国演义': 'sanguo', '水浒传': 'shuihu', '明代': 'mingdai', '清代': 'qingdai',
+  '三国演义': 'sanguo', '水浒传': 'shuihu', '明代': 'mingdai', '清代': 'qingdai', '辛亥革命': 'xinhai',
   '西游记': 'xiyou', '金瓶梅': 'jinpingmei', '废土末世': 'wasteland',
   '红楼梦': 'hongloumeng', '封神演义': 'fengshen', '武侠江湖': 'wuxia',
   '仙侠修真': 'xianxia', '大唐长安·天宝末年': 'datang', '北宋汴京之变': 'bianjing',
